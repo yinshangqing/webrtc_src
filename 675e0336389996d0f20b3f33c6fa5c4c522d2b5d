@@ -16,6 +16,24 @@
       "message": "micro-nit: I prefer using statements at the top, and maybe a newline separator between the vector methods and the methods unique to this new class?",
       "revId": "675e0336389996d0f20b3f33c6fa5c4c522d2b5d",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "09183fda_cea9bd7d",
+        "filename": "media/base/codec_list.h",
+        "patchSetId": 2
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2024-12-16T20:05:18Z",
+      "side": 1,
+      "message": "Heh - I asked Gemini how to write this, and didn\u0027t think about where the using statements it suggested went. Looks better the way you suggest it!",
+      "parentUuid": "321d9a33_4140fba9",
+      "revId": "675e0336389996d0f20b3f33c6fa5c4c522d2b5d",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
