@@ -346,14 +346,14 @@ class UnitTest(unittest.TestCase):
             '--store-tombstones',
         ])
 
-    def test_gen_swarming_android_junit_test(self):
+    def test_gen_swarming_android_test(self):
         test_files = {
             '/tmp/swarming_targets':
             'foo_unittests\n',
             '/fake_src/testing/buildbot/gn_isolate_map.pyl':
             ("{'foo_unittests': {"
              "  'label': '//foo:foo_unittests',"
-             "  'type': 'junit_test',"
+             "  'type': 'console_test_launcher',"
              "}}\n"),
             '/fake_src/out/Default/foo_unittests.runtime_deps':
             ("foo_unittests\n"),

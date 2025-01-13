@@ -84,14 +84,22 @@ class WebRTCMetaBuildWrapper(mb.MetaBuildWrapper):
                 '../../' + self.ToSrcRelPath(isolate_map[target]['script'])
             ]
         elif is_android:
-            cmdline += [
-                'luci-auth', 'context', '--', vpython_exe,
-                '../../build/android/test_wrapper/logdog_wrapper.py',
-                '--target', target, '--logdog-bin-cmd',
-                '../../.task_template_packages/logdog_butler',
-                '--logcat-output-file', '${ISOLATED_OUTDIR}/logcats',
-                '--store-tombstones'
-            ]
+            if test_type == 'junit_test':
+                cmdline += [
+                    'luci-auth', 'context', '--', vpython_exe,
+                    '../../build/android/test_wrapper/logdog_wrapper.py',
+                    '--target', target, '--logdog-bin-cmd',
+                    '../../.task_template_packages/logdog_butler'
+                ]
+            else:
+                cmdline += [
+                    'luci-auth', 'context', '--', vpython_exe,
+                    '../../build/android/test_wrapper/logdog_wrapper.py',
+                    '--target', target, '--logdog-bin-cmd',
+                    '../../.task_template_packages/logdog_butler',
+                    '--logcat-output-file', '${ISOLATED_OUTDIR}/logcats',
+                    '--store-tombstones'
+                ]
         elif is_ios or is_fuchsia or test_type == 'raw':
             if is_win:
                 cmdline += ['bin\\run_{}.bat'.format(target)]
