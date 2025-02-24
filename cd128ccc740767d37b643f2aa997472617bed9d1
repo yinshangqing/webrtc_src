@@ -39,6 +39,30 @@
       },
       "revId": "cd128ccc740767d37b643f2aa997472617bed9d1",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c688faa5_067c0be5",
+        "filename": "modules/video_coding/utility/qp_parser_unittest.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 3485001
+      },
+      "writtenOn": "2025-02-24T10:43:20Z",
+      "side": 1,
+      "message": "The parser for H265 does not allow `pred_weight_table` (https://source.chromium.org/chromium/chromium/src/+/main:third_party/webrtc/common_video/h265/h265_bitstream_parser.cc;l\u003d371;bpv\u003d1;bpt\u003d0). With this flag we can disable this. \n\nTried without this to start with and got error. Could track it back to this. Dont know why the parser does not allow `pred_weight_table` though. Maybe we should add it?",
+      "parentUuid": "e0ac7598_5cb617d2",
+      "range": {
+        "startLine": 56,
+        "startChar": 16,
+        "endLine": 56,
+        "endChar": 43
+      },
+      "revId": "cd128ccc740767d37b643f2aa997472617bed9d1",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
