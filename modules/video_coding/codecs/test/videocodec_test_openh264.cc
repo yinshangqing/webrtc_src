@@ -33,6 +33,7 @@ VideoCodecTestFixture::Config CreateConfig() {
   config.num_frames = kNumFrames;
   // Only allow encoder/decoder to use single core, for predictability.
   config.use_single_core = true;
+  config.codec_name = cricket::kH264CodecName;
   return config;
 }
 }  // namespace
@@ -41,8 +42,7 @@ TEST(VideoCodecTestOpenH264, ConstantHighBitrate) {
   auto frame_checker =
       std::make_unique<VideoCodecTestFixtureImpl::H264KeyframeChecker>();
   auto config = CreateConfig();
-  config.SetCodecSettings(cricket::kH264CodecName, 1, 1, 1, false, true, false,
-                          kCifWidth, kCifHeight);
+  config.SetCodecSettings(1, 1, 1, false, true, false, kCifWidth, kCifHeight);
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
 
@@ -65,8 +65,7 @@ TEST(VideoCodecTestOpenH264, SingleNalUnit) {
   config.h264_codec_settings.packetization_mode =
       H264PacketizationMode::SingleNalUnit;
   config.max_payload_size_bytes = 500;
-  config.SetCodecSettings(cricket::kH264CodecName, 1, 1, 1, false, true, false,
-                          kCifWidth, kCifHeight);
+  config.SetCodecSettings(1, 1, 1, false, true, false, kCifWidth, kCifHeight);
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
 

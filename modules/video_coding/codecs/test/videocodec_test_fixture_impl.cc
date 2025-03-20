@@ -202,7 +202,6 @@ SdpVideoFormat CreateSdpVideoFormat(
 VideoCodecTestFixtureImpl::Config::Config() = default;
 
 void VideoCodecTestFixtureImpl::Config::SetCodecSettings(
-    std::string codec_name,
     size_t num_simulcast_streams,
     size_t num_spatial_layers,
     size_t num_temporal_layers,
@@ -211,7 +210,7 @@ void VideoCodecTestFixtureImpl::Config::SetCodecSettings(
     bool spatial_resize_on,
     size_t width,
     size_t height) {
-  this->codec_name = codec_name;
+  RTC_DCHECK(!codec_name.empty());
   VideoCodecType codec_type = PayloadStringToCodecType(codec_name);
   webrtc::test::CodecSettings(codec_type, &codec_settings);
 

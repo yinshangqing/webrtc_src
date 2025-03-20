@@ -55,12 +55,13 @@ class QpFrameChecker : public VideoCodecTestFixture::EncodedFrameChecker {
   }
 };
 
-VideoCodecTestFixture::Config CreateConfig() {
+VideoCodecTestFixture::Config CreateConfig(const std::string codec_name) {
   VideoCodecTestFixture::Config config;
   config.filename = "foreman_cif";
   config.filepath = ResourcePath(config.filename, "yuv");
   config.num_frames = kNumFramesLong;
   config.use_single_core = true;
+  config.codec_name = codec_name;
   return config;
 }
 
@@ -90,9 +91,8 @@ void PrintRdPerf(std::map<size_t, std::vector<VideoStatistics>> rd_stats) {
 
 #if defined(RTC_ENABLE_VP9)
 TEST(VideoCodecTestLibvpx, HighBitrateVP9) {
-  auto config = CreateConfig();
-  config.SetCodecSettings(cricket::kVp9CodecName, 1, 1, 1, false, true, false,
-                          kCifWidth, kCifHeight);
+  auto config = CreateConfig(cricket::kVp9CodecName);
+  config.SetCodecSettings(1, 1, 1, false, true, false, kCifWidth, kCifHeight);
   config.num_frames = kNumFramesShort;
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
@@ -109,9 +109,8 @@ TEST(VideoCodecTestLibvpx, HighBitrateVP9) {
 }
 
 TEST(VideoCodecTestLibvpx, ChangeBitrateVP9) {
-  auto config = CreateConfig();
-  config.SetCodecSettings(cricket::kVp9CodecName, 1, 1, 1, false, true, false,
-                          kCifWidth, kCifHeight);
+  auto config = CreateConfig(cricket::kVp9CodecName);
+  config.SetCodecSettings(1, 1, 1, false, true, false, kCifWidth, kCifHeight);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
@@ -133,9 +132,8 @@ TEST(VideoCodecTestLibvpx, ChangeBitrateVP9) {
 }
 
 TEST(VideoCodecTestLibvpx, ChangeFramerateVP9) {
-  auto config = CreateConfig();
-  config.SetCodecSettings(cricket::kVp9CodecName, 1, 1, 1, false, true, false,
-                          kCifWidth, kCifHeight);
+  auto config = CreateConfig(cricket::kVp9CodecName);
+  config.SetCodecSettings(1, 1, 1, false, true, false, kCifWidth, kCifHeight);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
@@ -159,9 +157,8 @@ TEST(VideoCodecTestLibvpx, ChangeFramerateVP9) {
 }
 
 TEST(VideoCodecTestLibvpx, DenoiserOnVP9) {
-  auto config = CreateConfig();
-  config.SetCodecSettings(cricket::kVp9CodecName, 1, 1, 1, true, true, false,
-                          kCifWidth, kCifHeight);
+  auto config = CreateConfig(cricket::kVp9CodecName);
+  config.SetCodecSettings(1, 1, 1, true, true, false, kCifWidth, kCifHeight);
   config.num_frames = kNumFramesShort;
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
@@ -178,9 +175,8 @@ TEST(VideoCodecTestLibvpx, DenoiserOnVP9) {
 }
 
 TEST(VideoCodecTestLibvpx, VeryLowBitrateVP9) {
-  auto config = CreateConfig();
-  config.SetCodecSettings(cricket::kVp9CodecName, 1, 1, 1, false, true, true,
-                          kCifWidth, kCifHeight);
+  auto config = CreateConfig(cricket::kVp9CodecName);
+  config.SetCodecSettings(1, 1, 1, false, true, true, kCifWidth, kCifHeight);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
@@ -201,9 +197,8 @@ TEST(VideoCodecTestLibvpx, VeryLowBitrateVP9) {
 #endif  // defined(RTC_ENABLE_VP9)
 
 TEST(VideoCodecTestLibvpx, HighBitrateVP8) {
-  auto config = CreateConfig();
-  config.SetCodecSettings(cricket::kVp8CodecName, 1, 1, 1, true, true, false,
-                          kCifWidth, kCifHeight);
+  auto config = CreateConfig(cricket::kVp8CodecName);
+  config.SetCodecSettings(1, 1, 1, true, true, false, kCifWidth, kCifHeight);
   config.num_frames = kNumFramesShort;
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
@@ -223,9 +218,8 @@ TEST(VideoCodecTestLibvpx, HighBitrateVP8) {
 }
 
 TEST(VideoCodecTestLibvpx, MAYBE_ChangeBitrateVP8) {
-  auto config = CreateConfig();
-  config.SetCodecSettings(cricket::kVp8CodecName, 1, 1, 1, true, true, false,
-                          kCifWidth, kCifHeight);
+  auto config = CreateConfig(cricket::kVp8CodecName);
+  config.SetCodecSettings(1, 1, 1, true, true, false, kCifWidth, kCifHeight);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
@@ -251,9 +245,8 @@ TEST(VideoCodecTestLibvpx, MAYBE_ChangeBitrateVP8) {
 }
 
 TEST(VideoCodecTestLibvpx, MAYBE_ChangeFramerateVP8) {
-  auto config = CreateConfig();
-  config.SetCodecSettings(cricket::kVp8CodecName, 1, 1, 1, true, true, false,
-                          kCifWidth, kCifHeight);
+  auto config = CreateConfig(cricket::kVp8CodecName);
+  config.SetCodecSettings(1, 1, 1, true, true, false, kCifWidth, kCifHeight);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
@@ -291,9 +284,8 @@ TEST(VideoCodecTestLibvpx, MAYBE_ChangeFramerateVP8) {
 #define MAYBE_TemporalLayersVP8 TemporalLayersVP8
 #endif
 TEST(VideoCodecTestLibvpx, MAYBE_TemporalLayersVP8) {
-  auto config = CreateConfig();
-  config.SetCodecSettings(cricket::kVp8CodecName, 1, 1, 3, true, true, false,
-                          kCifWidth, kCifHeight);
+  auto config = CreateConfig(cricket::kVp8CodecName);
+  config.SetCodecSettings(1, 1, 3, true, true, false, kCifWidth, kCifHeight);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
@@ -324,12 +316,11 @@ TEST(VideoCodecTestLibvpx, MAYBE_TemporalLayersVP8) {
 #define MAYBE_MultiresVP8 MultiresVP8
 #endif
 TEST(VideoCodecTestLibvpx, MAYBE_MultiresVP8) {
-  auto config = CreateConfig();
+  auto config = CreateConfig(cricket::kVp8CodecName);
   config.filename = "ConferenceMotion_1280_720_50";
   config.filepath = ResourcePath(config.filename, "yuv");
   config.num_frames = 100;
-  config.SetCodecSettings(cricket::kVp8CodecName, 3, 1, 3, true, true, false,
-                          1280, 720);
+  config.SetCodecSettings(3, 1, 3, true, true, false, 1280, 720);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
@@ -353,12 +344,11 @@ TEST(VideoCodecTestLibvpx, MAYBE_MultiresVP8) {
 #define MAYBE_SimulcastVP8 SimulcastVP8
 #endif
 TEST(VideoCodecTestLibvpx, MAYBE_SimulcastVP8) {
-  auto config = CreateConfig();
+  auto config = CreateConfig(cricket::kVp8CodecName);
   config.filename = "ConferenceMotion_1280_720_50";
   config.filepath = ResourcePath(config.filename, "yuv");
   config.num_frames = 100;
-  config.SetCodecSettings(cricket::kVp8CodecName, 3, 1, 3, true, true, false,
-                          1280, 720);
+  config.SetCodecSettings(3, 1, 3, true, true, false, 1280, 720);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
 
@@ -389,12 +379,11 @@ TEST(VideoCodecTestLibvpx, MAYBE_SimulcastVP8) {
 #define MAYBE_SvcVP9 SvcVP9
 #endif
 TEST(VideoCodecTestLibvpx, MAYBE_SvcVP9) {
-  auto config = CreateConfig();
+  auto config = CreateConfig(cricket::kVp9CodecName);
   config.filename = "ConferenceMotion_1280_720_50";
   config.filepath = ResourcePath(config.filename, "yuv");
   config.num_frames = 100;
-  config.SetCodecSettings(cricket::kVp9CodecName, 1, 3, 3, true, true, false,
-                          1280, 720);
+  config.SetCodecSettings(1, 3, 3, true, true, false, 1280, 720);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
@@ -409,13 +398,12 @@ TEST(VideoCodecTestLibvpx, MAYBE_SvcVP9) {
 }
 
 TEST(VideoCodecTestLibvpx, DISABLED_MultiresVP8RdPerf) {
-  auto config = CreateConfig();
+  auto config = CreateConfig(cricket::kVp8CodecName);
   config.filename = "FourPeople_1280x720_30";
   config.filepath = ResourcePath(config.filename, "yuv");
   config.num_frames = 300;
   config.print_frame_level_stats = true;
-  config.SetCodecSettings(cricket::kVp8CodecName, 3, 1, 3, true, true, false,
-                          1280, 720);
+  config.SetCodecSettings(3, 1, 3, true, true, false, 1280, 720);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);
@@ -435,13 +423,12 @@ TEST(VideoCodecTestLibvpx, DISABLED_MultiresVP8RdPerf) {
 }
 
 TEST(VideoCodecTestLibvpx, DISABLED_SvcVP9RdPerf) {
-  auto config = CreateConfig();
+  auto config = CreateConfig(cricket::kVp9CodecName);
   config.filename = "FourPeople_1280x720_30";
   config.filepath = ResourcePath(config.filename, "yuv");
   config.num_frames = 300;
   config.print_frame_level_stats = true;
-  config.SetCodecSettings(cricket::kVp9CodecName, 1, 3, 3, true, true, false,
-                          1280, 720);
+  config.SetCodecSettings(1, 3, 3, true, true, false, 1280, 720);
   const auto frame_checker = std::make_unique<QpFrameChecker>();
   config.encoded_frame_checker = frame_checker.get();
   auto fixture = CreateVideoCodecTestFixture(config);

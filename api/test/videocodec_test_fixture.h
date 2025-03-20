@@ -70,8 +70,7 @@ class VideoCodecTestFixture {
 
   struct Config {
     Config();
-    void SetCodecSettings(std::string codec_name,
-                          size_t num_simulcast_streams,
+    void SetCodecSettings(size_t num_simulcast_streams,
                           size_t num_spatial_layers,
                           size_t num_temporal_layers,
                           bool denoising_on,
