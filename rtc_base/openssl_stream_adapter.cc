@@ -163,6 +163,7 @@ int GetForceDtls13(const FieldTrialsView* field_trials) {
   return kForceDtls13Off;
 }
 
+constexpr int kMtu = 1200;  // see also kVideoMtu.
 }  // namespace
 
 //////////////////////////////////////////////////////////////////////
@@ -277,12 +278,12 @@ static long stream_ctrl(BIO* b, int cmd, long num, void* ptr) {
       }
       return 1;
     }
+#ifndef OPENSSL_IS_BORINGSSL
     case BIO_CTRL_DGRAM_QUERY_MTU:
-      // openssl defaults to mtu=256 unless we return something here.
-      // The handshake doesn't actually need to send packets above 1k,
-      // so this seems like a sensible value that should work in most cases.
+      // For BoringSSL we prefer SSL_set_mtu().
       // Webrtc uses the same value for video packets.
-      return 1200;
+      return kMtu;
+#endif
     default:
       return 0;
   }
@@ -891,6 +892,8 @@ int OpenSSLStreamAdapter::BeginSSL() {
 
   SSL_set_bio(ssl_, bio, bio);  // the SSL object owns the bio now.
 #ifdef OPENSSL_IS_BORINGSSL
+  SSL_set_mtu(ssl_, kMtu);
+
   if (ssl_mode_ == webrtc::SSL_MODE_DTLS) {
     DTLSv1_set_initial_timeout_duration(ssl_, dtls_handshake_timeout_ms_);
   }
