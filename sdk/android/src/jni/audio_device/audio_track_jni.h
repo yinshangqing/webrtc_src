@@ -16,7 +16,9 @@
 #include <memory>
 #include <optional>
 
+#include "absl/base/nullability.h"
 #include "api/audio/audio_device_defines.h"
+#include "api/environment/environment.h"
 #include "api/sequence_checker.h"
 #include "modules/audio_device/audio_device_buffer.h"
 #include "sdk/android/src/jni/audio_device/audio_common.h"
@@ -46,7 +48,11 @@ class AudioTrackJni : public AudioOutput {
       const jni_zero::JavaRef<jobject>& j_context,
       const jni_zero::JavaRef<jobject>& j_audio_manager);
 
+  // TODO: bugs.webrtc.org/413413572 - Pass webrtc_env by reference when all
+  // calls to java AudioDeviceModule.getNativeAudioDeviceModulePointer are
+  // replaced with AudioDeviceModule.getNative(webrtcEnv)
   AudioTrackJni(JNIEnv* env,
+                const webrtc::Environment* absl_nullable webrtc_env,
                 const AudioParameters& audio_parameters,
                 const jni_zero::JavaRef<jobject>& j_webrtc_audio_track);
   ~AudioTrackJni() override;
@@ -85,6 +91,9 @@ class AudioTrackJni : public AudioOutput {
   void GetPlayoutData(JNIEnv* env, size_t length);
 
  private:
+  // TODO: bugs.webrtc.org/413413572 - Make non-optional when always provided.
+  std::optional<Environment> webrtc_env_;
+
   // Stores thread ID in constructor.
   SequenceChecker thread_checker_;
 

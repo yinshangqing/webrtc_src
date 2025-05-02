@@ -35,9 +35,12 @@ ScopedJavaLocalRef<jobject> AudioTrackJni::CreateJavaWebRtcAudioTrack(
 
 AudioTrackJni::AudioTrackJni(
     JNIEnv* env,
+    const webrtc::Environment* absl_nullable webrtc_env,
     const AudioParameters& audio_parameters,
     const jni_zero::JavaRef<jobject>& j_webrtc_audio_track)
-    : j_audio_track_(env, j_webrtc_audio_track),
+    : webrtc_env_(webrtc_env != nullptr ? std::optional(*webrtc_env)
+                                        : std::nullopt),
+      j_audio_track_(env, j_webrtc_audio_track),
       audio_parameters_(audio_parameters),
       direct_buffer_address_(nullptr),
       direct_buffer_capacity_in_bytes_(0),
@@ -84,9 +87,12 @@ int32_t AudioTrackJni::InitPlayout() {
     return 0;
   }
   RTC_DCHECK(!playing_);
+  static constexpr absl::string_view kFieldTrialName =
+      "WebRTC-AudioDevicePlayoutBufferSizeFactor";
   double buffer_size_factor =
-      strtod(webrtc::field_trial::FindFullName(
-                 "WebRTC-AudioDevicePlayoutBufferSizeFactor")
+      strtod((webrtc_env_.has_value()
+                  ? webrtc_env_->field_trials().Lookup(kFieldTrialName)
+                  : webrtc::field_trial::FindFullName(kFieldTrialName))
                  .c_str(),
              nullptr);
   if (buffer_size_factor == 0)

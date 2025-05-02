@@ -386,11 +386,26 @@ public class JavaAudioDeviceModule implements AudioDeviceModule {
   }
 
   @Override
+  @Deprecated
   public long getNativeAudioDeviceModulePointer() {
+    return getNative(0);
+  }
+
+  @Override
+  public long getNative(long webrtcEnvRef) {
     synchronized (nativeLock) {
       if (nativeAudioDeviceModule == 0) {
-        nativeAudioDeviceModule = nativeCreateAudioDeviceModule(context, audioManager, audioInput,
-            audioOutput, inputSampleRate, outputSampleRate, useStereoInput, useStereoOutput);
+        nativeAudioDeviceModule =
+            nativeCreateAudioDeviceModule(
+                context,
+                audioManager,
+                audioInput,
+                audioOutput,
+                webrtcEnvRef,
+                inputSampleRate,
+                outputSampleRate,
+                useStereoInput,
+                useStereoOutput);
       }
       return nativeAudioDeviceModule;
     }
@@ -436,7 +451,14 @@ public class JavaAudioDeviceModule implements AudioDeviceModule {
     audioInput.setPreferredDevice(preferredInputDevice);
   }
 
-  private static native long nativeCreateAudioDeviceModule(Context context,
-      AudioManager audioManager, WebRtcAudioRecord audioInput, WebRtcAudioTrack audioOutput,
-      int inputSampleRate, int outputSampleRate, boolean useStereoInput, boolean useStereoOutput);
+  private static native long nativeCreateAudioDeviceModule(
+      Context context,
+      AudioManager audioManager,
+      WebRtcAudioRecord audioInput,
+      WebRtcAudioTrack audioOutput,
+      long webrtcEnvRef,
+      int inputSampleRate,
+      int outputSampleRate,
+      boolean useStereoInput,
+      boolean useStereoOutput);
 }

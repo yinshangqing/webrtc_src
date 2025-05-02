@@ -14,6 +14,7 @@
 #include <memory>
 #include <numeric>
 
+#include "api/environment/environment_factory.h"
 #include "api/scoped_refptr.h"
 #include "modules/audio_device/include/mock_audio_transport.h"
 #include "rtc_base/arraysize.h"
@@ -467,7 +468,7 @@ class AudioDeviceTest : public ::testing::Test {
     // Creates an audio device using a default audio layer.
     jni_ = AttachCurrentThreadIfNeeded();
     context_ = GetAppContext(jni_);
-    audio_device_ = CreateJavaAudioDeviceModule(jni_, context_.obj());
+    audio_device_ = CreateJavaAudioDeviceModule(jni_, context_.obj(), env_);
     EXPECT_NE(audio_device_.get(), nullptr);
     EXPECT_EQ(0, audio_device_->Init());
     audio_manager_ = GetAudioManager(jni_, context_);
@@ -491,7 +492,7 @@ class AudioDeviceTest : public ::testing::Test {
   }
 
   void SetActiveAudioLayer(AudioDeviceModule::AudioLayer audio_layer) {
-    audio_device_ = CreateAndroidAudioDeviceModule(audio_layer);
+    audio_device_ = CreateAndroidAudioDeviceModule(env_, audio_layer);
     EXPECT_NE(audio_device_.get(), nullptr);
     EXPECT_EQ(0, audio_device_->Init());
     UpdateParameters();
@@ -542,7 +543,7 @@ class AudioDeviceTest : public ::testing::Test {
   int TestDelayOnAudioLayer(
       const AudioDeviceModule::AudioLayer& layer_to_test) {
     webrtc::scoped_refptr<AudioDeviceModule> audio_device;
-    audio_device = CreateAndroidAudioDeviceModule(layer_to_test);
+    audio_device = CreateAndroidAudioDeviceModule(env_, layer_to_test);
     EXPECT_NE(audio_device.get(), nullptr);
     uint16_t playout_delay;
     EXPECT_EQ(0, audio_device->PlayoutDelay(&playout_delay));
@@ -552,7 +553,7 @@ class AudioDeviceTest : public ::testing::Test {
   AudioDeviceModule::AudioLayer TestActiveAudioLayer(
       const AudioDeviceModule::AudioLayer& layer_to_test) {
     webrtc::scoped_refptr<AudioDeviceModule> audio_device;
-    audio_device = CreateAndroidAudioDeviceModule(layer_to_test);
+    audio_device = CreateAndroidAudioDeviceModule(env_, layer_to_test);
     EXPECT_NE(audio_device.get(), nullptr);
     AudioDeviceModule::AudioLayer active;
     EXPECT_EQ(0, audio_device->ActiveAudioLayer(&active));
@@ -668,6 +669,7 @@ class AudioDeviceTest : public ::testing::Test {
 
   JNIEnv* jni_;
   ScopedJavaLocalRef<jobject> context_;
+  Environment env_ = CreateEnvironment();
   webrtc::Event test_is_done_;
   webrtc::scoped_refptr<AudioDeviceModule> audio_device_;
   ScopedJavaLocalRef<jobject> audio_manager_;
@@ -1158,10 +1160,11 @@ TEST_F(AudioDeviceTest, DISABLED_MeasureLoopbackLatency) {
 TEST(JavaAudioDeviceTest, DISABLED_TestRunningTwoAdmsSimultaneously) {
   JNIEnv* jni = AttachCurrentThreadIfNeeded();
   ScopedJavaLocalRef<jobject> context = GetAppContext(jni);
+  const Environment webrtc_env = CreateEnvironment();
 
   // Create and start the first ADM.
   webrtc::scoped_refptr<AudioDeviceModule> adm_1 =
-      CreateJavaAudioDeviceModule(jni, context.obj());
+      CreateJavaAudioDeviceModule(jni, context.obj(), webrtc_env);
   EXPECT_EQ(0, adm_1->Init());
   EXPECT_EQ(0, adm_1->InitRecording());
   EXPECT_EQ(0, adm_1->StartRecording());
@@ -1169,7 +1172,7 @@ TEST(JavaAudioDeviceTest, DISABLED_TestRunningTwoAdmsSimultaneously) {
   // Create and start a second ADM. Expect this to fail due to the microphone
   // already being in use.
   webrtc::scoped_refptr<AudioDeviceModule> adm_2 =
-      CreateJavaAudioDeviceModule(jni, context.obj());
+      CreateJavaAudioDeviceModule(jni, context.obj(), webrtc_env);
   int32_t err = adm_2->Init();
   err |= adm_2->InitRecording();
   err |= adm_2->StartRecording();

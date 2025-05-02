@@ -20,32 +20,34 @@ namespace webrtc {
 namespace jni {
 
 static jlong JNI_JavaAudioDeviceModule_CreateAudioDeviceModule(
-    JNIEnv* env,
+    JNIEnv* jni_env,
     const jni_zero::JavaParamRef<jobject>& j_context,
     const jni_zero::JavaParamRef<jobject>& j_audio_manager,
     const jni_zero::JavaParamRef<jobject>& j_webrtc_audio_record,
     const jni_zero::JavaParamRef<jobject>& j_webrtc_audio_track,
+    jlong webrtc_env_ref,
     int input_sample_rate,
     int output_sample_rate,
     jboolean j_use_stereo_input,
     jboolean j_use_stereo_output) {
   AudioParameters input_parameters;
   AudioParameters output_parameters;
-  GetAudioParameters(env, j_context, j_audio_manager, input_sample_rate,
+  GetAudioParameters(jni_env, j_context, j_audio_manager, input_sample_rate,
                      output_sample_rate, j_use_stereo_input,
                      j_use_stereo_output, &input_parameters,
                      &output_parameters);
+  const auto* webrtc_env = reinterpret_cast<const Environment*>(webrtc_env_ref);
   auto audio_input = std::make_unique<AudioRecordJni>(
-      env, input_parameters, kHighLatencyModeDelayEstimateInMilliseconds,
+      jni_env, input_parameters, kHighLatencyModeDelayEstimateInMilliseconds,
       j_webrtc_audio_record);
-  auto audio_output = std::make_unique<AudioTrackJni>(env, output_parameters,
-                                                      j_webrtc_audio_track);
-  return jlongFromPointer(CreateAudioDeviceModuleFromInputAndOutput(
-                              AudioDeviceModule::kAndroidJavaAudio,
-                              j_use_stereo_input, j_use_stereo_output,
-                              kHighLatencyModeDelayEstimateInMilliseconds,
-                              std::move(audio_input), std::move(audio_output))
-                              .release());
+  auto audio_output = std::make_unique<AudioTrackJni>(
+      jni_env, webrtc_env, output_parameters, j_webrtc_audio_track);
+  return NativeToJavaPointer(
+      CreateAudioDeviceModuleFromInputAndOutput(
+          AudioDeviceModule::kAndroidJavaAudio, j_use_stereo_input,
+          j_use_stereo_output, kHighLatencyModeDelayEstimateInMilliseconds,
+          std::move(audio_input), std::move(audio_output))
+          .release());
 }
 
 }  // namespace jni
