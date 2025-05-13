@@ -52,6 +52,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "35a71f89_d696b887",
+        "filename": "modules/desktop_capture/linux/x11/x_server_pixel_buffer.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 237,
+      "author": {
+        "id": 6911
+      },
+      "writtenOn": "2025-05-13T21:44:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d1250631_6939ad50",
+      "revId": "77456831cca3a31e3b18117d4b1513dd6b0f84fa",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8c1bb55b_1dc33970",
@@ -65,6 +83,24 @@
       "writtenOn": "2025-05-13T20:21:17Z",
       "side": 1,
       "message": "Do you need to `ReleaseSharedMemorySegment()` here?  Or does `false` mean no shared memory was attached?",
+      "revId": "77456831cca3a31e3b18117d4b1513dd6b0f84fa",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c0f74199_1215d6ac",
+        "filename": "modules/desktop_capture/linux/x11/x_server_pixel_buffer.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 240,
+      "author": {
+        "id": 6911
+      },
+      "writtenOn": "2025-05-13T21:44:16Z",
+      "side": 1,
+      "message": "Yes, this is now done on L251",
+      "parentUuid": "8c1bb55b_1dc33970",
       "revId": "77456831cca3a31e3b18117d4b1513dd6b0f84fa",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }

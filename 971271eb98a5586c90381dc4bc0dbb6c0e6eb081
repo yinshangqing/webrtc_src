@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aa242c4a_14772826",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 6911
+      },
+      "writtenOn": "2025-05-13T21:44:16Z",
+      "side": 1,
+      "message": "It seems approval is required from @mfoltz and @alcooper again since another patch set was uploaded",
+      "revId": "971271eb98a5586c90381dc4bc0dbb6c0e6eb081",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
