@@ -616,10 +616,22 @@ RTCErrorOr<std::vector<Codec>> CodecVendor::GetNegotiatedCodecsForOffer(
         }
         const MediaContentDescription* mcd =
             current_content->media_description();
-        for (const Codec& codec : mcd->codecs()) {
-          if (FindMatchingCodec(mcd->codecs(), codecs.codecs(), codec)) {
-            filtered_codecs.push_back(codec);
-          }
+        // Even though filtered_codecs is empty, MergeCodecs will take
+        // care of multiple possible issues.
+        RTCErrorOr<CodecList> mcd_codecs = CodecList::Create(mcd->codecs());
+        if (!mcd_codecs.ok()) {
+          return mcd_codecs.MoveError();
+        }
+        MergeCodecs(mcd_codecs.value(), mid, filtered_codecs, pt_suggester);
+      }
+      // Note payload types in use. This should be a no-op.
+      for (auto& codec : filtered_codecs) {
+        auto pt_or_error = pt_suggester.SuggestPayloadType(mid, codec);
+        // Quickfix
+        RTC_CHECK(pt_or_error.ok());
+        if (pt_or_error.value() != codec.id) {
+          RTC_LOG(LS_ERROR) << "Suspicious: " << codec
+                            << " wants to change id to " << pt_or_error.value();
         }
       }
       // Add other supported codecs.
