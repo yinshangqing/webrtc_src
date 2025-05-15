@@ -28,8 +28,8 @@ MediaConstraints::Constraints PopulateConstraintsFromJavaPairList(
   MediaConstraints::Constraints constraints;
   for (const JavaRef<jobject>& entry : Iterable(env, j_list)) {
     constraints.emplace_back(
-        JavaToStdString(env, Java_KeyValuePair_getKey(env, entry)),
-        JavaToStdString(env, Java_KeyValuePair_getValue(env, entry)));
+        JavaToNativeString(env, Java_KeyValuePair_getKey(env, entry)),
+        JavaToNativeString(env, Java_KeyValuePair_getValue(env, entry)));
   }
   return constraints;
 }

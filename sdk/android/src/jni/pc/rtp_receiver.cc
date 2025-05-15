@@ -50,7 +50,7 @@ ScopedJavaLocalRef<jobject> NativeToJavaRtpReceiver(
     scoped_refptr<RtpReceiverInterface> receiver) {
   // Receiver is now owned by Java object, and will be freed from there.
   return Java_RtpReceiver_Constructor(env,
-                                      jlongFromPointer(receiver.release()));
+                                      NativeToJavaPointer(receiver.release()));
 }
 
 JavaRtpReceiverGlobalOwner::JavaRtpReceiverGlobalOwner(
@@ -70,7 +70,7 @@ static jlong JNI_RtpReceiver_GetTrack(JNIEnv* jni,
                                       jlong j_rtp_receiver_pointer) {
   // MediaStreamTrack will have shared ownership by the MediaStreamTrack Java
   // object.
-  return jlongFromPointer(
+  return NativeToJavaPointer(
       reinterpret_cast<RtpReceiverInterface*>(j_rtp_receiver_pointer)
           ->track()
           .release());
@@ -101,7 +101,7 @@ static jlong JNI_RtpReceiver_SetObserver(
       new RtpReceiverObserverJni(jni, j_observer);
   reinterpret_cast<RtpReceiverInterface*>(j_rtp_receiver_pointer)
       ->SetObserver(rtpReceiverObserver);
-  return jlongFromPointer(rtpReceiverObserver);
+  return NativeToJavaPointer(rtpReceiverObserver);
 }
 
 static void JNI_RtpReceiver_UnsetObserver(JNIEnv* jni,

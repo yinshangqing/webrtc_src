@@ -83,7 +83,7 @@ int32_t VideoEncoderWrapper::InitEncodeInternal(JNIEnv* jni) {
 
   ScopedJavaLocalRef<jobject> callback =
       Java_VideoEncoderWrapper_createEncoderCallback(jni,
-                                                     jlongFromPointer(this));
+                                                     NativeToJavaPointer(this));
 
   int32_t status = JavaToNativeVideoCodecStatus(
       jni, Java_VideoEncoder_initEncode(jni, encoder_, settings, callback));
@@ -102,7 +102,7 @@ int32_t VideoEncoderWrapper::InitEncodeInternal(JNIEnv* jni) {
 void VideoEncoderWrapper::UpdateEncoderInfo(JNIEnv* jni) {
   encoder_info_.supports_native_handle = true;
 
-  encoder_info_.implementation_name = JavaToStdString(
+  encoder_info_.implementation_name = JavaToNativeString(
       jni, Java_VideoEncoder_getImplementationName(jni, encoder_));
 
   encoder_info_.is_hardware_accelerated =

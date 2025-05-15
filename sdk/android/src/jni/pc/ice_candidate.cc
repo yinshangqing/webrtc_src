@@ -40,9 +40,9 @@ ScopedJavaLocalRef<jobject> CreateJavaIceCandidate(JNIEnv* env,
 Candidate JavaToNativeCandidate(JNIEnv* jni,
                                 const JavaRef<jobject>& j_candidate) {
   std::string sdp_mid =
-      JavaToStdString(jni, Java_IceCandidate_getSdpMid(jni, j_candidate));
+      JavaToNativeString(jni, Java_IceCandidate_getSdpMid(jni, j_candidate));
   std::string sdp =
-      JavaToStdString(jni, Java_IceCandidate_getSdp(jni, j_candidate));
+      JavaToNativeString(jni, Java_IceCandidate_getSdp(jni, j_candidate));
   Candidate candidate;
   if (!SdpDeserializeCandidate(sdp_mid, sdp, &candidate, NULL)) {
     RTC_LOG(LS_ERROR) << "SdpDescrializeCandidate failed with sdp " << sdp;

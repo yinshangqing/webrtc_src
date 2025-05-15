@@ -152,7 +152,7 @@ RtpParameters JavaToNativeRtpParameters(JNIEnv* jni,
   for (const JavaRef<jobject>& j_header_extension :
        Iterable(jni, j_header_extensions)) {
     RtpExtension header_extension;
-    header_extension.uri = JavaToStdString(
+    header_extension.uri = JavaToNativeString(
         jni, Java_HeaderExtension_getUri(jni, j_header_extension));
     header_extension.id = Java_HeaderExtension_getId(jni, j_header_extension);
     header_extension.encrypt =
@@ -176,7 +176,7 @@ RtpParameters JavaToNativeRtpParameters(JNIEnv* jni,
   for (const JavaRef<jobject>& j_codec : Iterable(jni, j_codecs)) {
     RtpCodecParameters codec;
     codec.payload_type = Java_Codec_getPayloadType(jni, j_codec);
-    codec.name = JavaToStdString(jni, Java_Codec_getName(jni, j_codec));
+    codec.name = JavaToNativeString(jni, Java_Codec_getName(jni, j_codec));
     codec.kind = JavaToNativeMediaType(jni, Java_Codec_getKind(jni, j_codec));
     codec.clock_rate =
         JavaToNativeOptionalInt(jni, Java_Codec_getClockRate(jni, j_codec));

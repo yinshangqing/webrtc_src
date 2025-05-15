@@ -51,9 +51,9 @@ JNI_FUNCTION_DECLARATION(void,
                          jstring j_tag,
                          jstring j_message) {
   std::string message =
-      JavaToStdString(jni, jni_zero::JavaParamRef<jstring>(jni, j_message));
+      JavaToNativeString(jni, jni_zero::JavaParamRef<jstring>(jni, j_message));
   std::string tag =
-      JavaToStdString(jni, jni_zero::JavaParamRef<jstring>(jni, j_tag));
+      JavaToNativeString(jni, jni_zero::JavaParamRef<jstring>(jni, j_tag));
   RTC_LOG_TAG(static_cast<LoggingSeverity>(j_severity), tag.c_str()) << message;
 }
 

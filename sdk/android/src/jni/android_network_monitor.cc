@@ -167,7 +167,7 @@ static NetworkInformation GetNetworkInformationFromJava(
     JNIEnv* jni,
     const JavaRef<jobject>& j_network_info) {
   NetworkInformation network_info;
-  network_info.interface_name = JavaToStdString(
+  network_info.interface_name = JavaToNativeString(
       jni, Java_NetworkInformation_getName(jni, j_network_info));
   network_info.handle = static_cast<NetworkHandle>(
       Java_NetworkInformation_getHandle(jni, j_network_info));
@@ -261,7 +261,8 @@ void AndroidNetworkMonitor::Start() {
 
   JNIEnv* env = AttachCurrentThreadIfNeeded();
   Java_NetworkMonitor_startMonitoring(
-      env, j_network_monitor_, j_application_context_, jlongFromPointer(this),
+      env, j_network_monitor_, j_application_context_,
+      NativeToJavaPointer(this),
       NativeToJavaString(
           env, field_trials_.Lookup("WebRTC-NetworkMonitorAutoDetect")));
 }
@@ -288,7 +289,7 @@ void AndroidNetworkMonitor::Stop() {
 
   JNIEnv* env = AttachCurrentThreadIfNeeded();
   Java_NetworkMonitor_stopMonitoring(env, j_network_monitor_,
-                                     jlongFromPointer(this));
+                                     NativeToJavaPointer(this));
 
   reset();
 }

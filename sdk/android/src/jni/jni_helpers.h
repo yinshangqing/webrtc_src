@@ -18,6 +18,7 @@
 
 #include <string>
 
+#include "absl/base/macros.h"
 #include "sdk/android/native_api/jni/java_types.h"
 #include "sdk/android/native_api/jni/scoped_java_ref.h"
 #include "sdk/android/src/jni/jvm.h"
@@ -36,13 +37,9 @@
   extern "C" JNIEXPORT rettype JNICALL Java_org_webrtc_##name(__VA_ARGS__)
 #endif
 
-namespace webrtc {
-namespace jni {
+namespace webrtc::jni {
 
-// TODO(sakal): Remove once clients have migrated.
-using ::webrtc::JavaToStdMapStrings;
-
-// Deprecated, use NativeToJavaPointer.
+ABSL_DEPRECATE_AND_INLINE()
 inline long jlongFromPointer(void* ptr) {
   return NativeToJavaPointer(ptr);
 }
@@ -50,10 +47,6 @@ inline long jlongFromPointer(void* ptr) {
 ScopedJavaLocalRef<jobject> NewDirectByteBuffer(JNIEnv* env,
                                                 void* address,
                                                 jlong capacity);
-
-jobject NewGlobalRef(JNIEnv* jni, jobject o);
-
-void DeleteGlobalRef(JNIEnv* jni, jobject o);
 
 // Scope Java local references to the lifetime of this object.  Use in all C++
 // callbacks (i.e. entry points that don't originate in a Java callstack
@@ -67,15 +60,6 @@ class ScopedLocalRefFrame {
   JNIEnv* jni_;
 };
 
-}  // namespace jni
-}  // namespace webrtc
-
-// TODO(magjed): Remove once external clients are updated.
-namespace webrtc_jni {
-
-using webrtc::AttachCurrentThreadIfNeeded;
-using webrtc::jni::InitGlobalJniVariables;
-
-}  // namespace webrtc_jni
+}  // namespace webrtc::jni
 
 #endif  // SDK_ANDROID_SRC_JNI_JNI_HELPERS_H_

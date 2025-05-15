@@ -27,8 +27,8 @@ static jlong JNI_Histogram_CreateCounts(
     jint min,
     jint max,
     jint buckets) {
-  std::string name = JavaToStdString(jni, j_name);
-  return jlongFromPointer(
+  std::string name = JavaToNativeString(jni, j_name);
+  return NativeToJavaPointer(
       metrics::HistogramFactoryGetCounts(name, min, max, buckets));
 }
 
@@ -36,8 +36,9 @@ static jlong JNI_Histogram_CreateEnumeration(
     JNIEnv* jni,
     const jni_zero::JavaParamRef<jstring>& j_name,
     jint max) {
-  std::string name = JavaToStdString(jni, j_name);
-  return jlongFromPointer(metrics::HistogramFactoryGetEnumeration(name, max));
+  std::string name = JavaToNativeString(jni, j_name);
+  return NativeToJavaPointer(
+      metrics::HistogramFactoryGetEnumeration(name, max));
 }
 
 static void JNI_Histogram_AddSample(JNIEnv* jni, jlong histogram, jint sample) {

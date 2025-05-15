@@ -68,7 +68,7 @@ ScopedJavaLocalRef<jobject> NativeToJavaRtpTransceiver(
   }
   // Transceiver will now have shared ownership by the Java object.
   return Java_RtpTransceiver_Constructor(
-      env, jlongFromPointer(transceiver.release()));
+      env, NativeToJavaPointer(transceiver.release()));
 }
 
 JavaRtpTransceiverGlobalOwner::JavaRtpTransceiverGlobalOwner(

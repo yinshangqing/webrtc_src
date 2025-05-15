@@ -224,7 +224,7 @@ JNI_PeerConnectionFactory_FindFieldTrialsFullName(
     JNIEnv* jni,
     const jni_zero::JavaParamRef<jstring>& j_name) {
   return NativeToJavaString(
-      jni, field_trial::FindFullName(JavaToStdString(jni, j_name)));
+      jni, field_trial::FindFullName(JavaToNativeString(jni, j_name)));
 }
 
 static jboolean JNI_PeerConnectionFactory_StartInternalTracingCapture(
@@ -392,8 +392,8 @@ static jlong JNI_PeerConnectionFactory_CreateLocalMediaStream(
     const jni_zero::JavaParamRef<jstring>& label) {
   scoped_refptr<MediaStreamInterface> stream(
       PeerConnectionFactoryFromJava(native_factory)
-          ->CreateLocalMediaStream(JavaToStdString(jni, label)));
-  return jlongFromPointer(stream.release());
+          ->CreateLocalMediaStream(JavaToNativeString(jni, label)));
+  return NativeToJavaPointer(stream.release());
 }
 
 static jlong JNI_PeerConnectionFactory_CreateAudioSource(
@@ -407,7 +407,7 @@ static jlong JNI_PeerConnectionFactory_CreateAudioSource(
   scoped_refptr<AudioSourceInterface> source(
       PeerConnectionFactoryFromJava(native_factory)
           ->CreateAudioSource(options));
-  return jlongFromPointer(source.release());
+  return NativeToJavaPointer(source.release());
 }
 
 jlong JNI_PeerConnectionFactory_CreateAudioTrack(
@@ -418,9 +418,9 @@ jlong JNI_PeerConnectionFactory_CreateAudioTrack(
   scoped_refptr<AudioTrackInterface> track(
       PeerConnectionFactoryFromJava(native_factory)
           ->CreateAudioTrack(
-              JavaToStdString(jni, id),
+              JavaToNativeString(jni, id),
               reinterpret_cast<AudioSourceInterface*>(native_source)));
-  return jlongFromPointer(track.release());
+  return NativeToJavaPointer(track.release());
 }
 
 ScopedJavaLocalRef<jobject> JNI_PeerConnectionFactory_GetRtpSenderCapabilities(
@@ -513,7 +513,7 @@ static jlong JNI_PeerConnectionFactory_CreatePeerConnection(
   if (!result.ok())
     return 0;
 
-  return jlongFromPointer(new OwnedPeerConnection(
+  return NativeToJavaPointer(new OwnedPeerConnection(
       result.MoveValue(), std::move(observer), std::move(constraints)));
 }
 
@@ -524,9 +524,9 @@ static jlong JNI_PeerConnectionFactory_CreateVideoSource(
     jboolean align_timestamps) {
   OwnedFactoryAndThreads* factory =
       reinterpret_cast<OwnedFactoryAndThreads*>(native_factory);
-  return jlongFromPointer(CreateVideoSource(jni, factory->signaling_thread(),
-                                            factory->worker_thread(),
-                                            is_screencast, align_timestamps));
+  return NativeToJavaPointer(CreateVideoSource(
+      jni, factory->signaling_thread(), factory->worker_thread(), is_screencast,
+      align_timestamps));
 }
 
 static jlong JNI_PeerConnectionFactory_CreateVideoTrack(
@@ -539,14 +539,14 @@ static jlong JNI_PeerConnectionFactory_CreateVideoTrack(
           ->CreateVideoTrack(
               scoped_refptr<VideoTrackSourceInterface>(
                   reinterpret_cast<VideoTrackSourceInterface*>(native_source)),
-              JavaToStdString(jni, id));
-  return jlongFromPointer(track.release());
+              JavaToNativeString(jni, id));
+  return NativeToJavaPointer(track.release());
 }
 
 static jlong JNI_PeerConnectionFactory_GetNativePeerConnectionFactory(
     JNIEnv* jni,
     jlong native_factory) {
-  return jlongFromPointer(PeerConnectionFactoryFromJava(native_factory));
+  return NativeToJavaPointer(PeerConnectionFactoryFromJava(native_factory));
 }
 
 static void JNI_PeerConnectionFactory_InjectLoggable(

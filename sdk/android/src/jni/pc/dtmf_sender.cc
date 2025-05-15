@@ -30,7 +30,7 @@ static jboolean JNI_DtmfSender_InsertDtmf(
     jint duration,
     jint inter_tone_gap) {
   return reinterpret_cast<DtmfSenderInterface*>(j_dtmf_sender_pointer)
-      ->InsertDtmf(JavaToStdString(jni, tones), duration, inter_tone_gap);
+      ->InsertDtmf(JavaToNativeString(jni, tones), duration, inter_tone_gap);
 }
 
 static jni_zero::ScopedJavaLocalRef<jstring> JNI_DtmfSender_Tones(

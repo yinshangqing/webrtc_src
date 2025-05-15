@@ -71,7 +71,7 @@ AudioRecordJni::AudioRecordJni(JNIEnv* env,
   RTC_LOG(LS_INFO) << "ctor";
   RTC_DCHECK(audio_parameters_.is_valid());
   Java_WebRtcAudioRecord_setNativeAudioRecord(env, j_audio_record_,
-                                              jni::jlongFromPointer(this));
+                                              NativeToJavaPointer(this));
   // Detach from this thread since construction is allowed to happen on a
   // different thread.
   thread_checker_.Detach();

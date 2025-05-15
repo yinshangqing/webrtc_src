@@ -26,7 +26,7 @@ ScopedJavaLocalRef<jobject> NativeToJavaRtpSender(
     return nullptr;
   // Sender is now owned by the Java object, and will be freed from
   // RtpSender.dispose(), called by PeerConnection.dispose() or getSenders().
-  return Java_RtpSender_Constructor(env, jlongFromPointer(sender.release()));
+  return Java_RtpSender_Constructor(env, NativeToJavaPointer(sender.release()));
 }
 
 static jboolean JNI_RtpSender_SetTrack(JNIEnv* jni,
@@ -39,7 +39,7 @@ static jboolean JNI_RtpSender_SetTrack(JNIEnv* jni,
 jlong JNI_RtpSender_GetTrack(JNIEnv* jni, jlong j_rtp_sender_pointer) {
   // MediaStreamTrack will have shared ownership by the MediaStreamTrack Java
   // object.
-  return jlongFromPointer(
+  return NativeToJavaPointer(
       reinterpret_cast<RtpSenderInterface*>(j_rtp_sender_pointer)
           ->track()
           .release());
@@ -66,7 +66,7 @@ ScopedJavaLocalRef<jobject> JNI_RtpSender_GetStreams(
 }
 
 jlong JNI_RtpSender_GetDtmfSender(JNIEnv* jni, jlong j_rtp_sender_pointer) {
-  return jlongFromPointer(
+  return NativeToJavaPointer(
       reinterpret_cast<RtpSenderInterface*>(j_rtp_sender_pointer)
           ->GetDtmfSender()
           .release());

@@ -23,10 +23,10 @@ namespace jni {
 std::unique_ptr<SessionDescriptionInterface> JavaToNativeSessionDescription(
     JNIEnv* jni,
     const JavaRef<jobject>& j_sdp) {
-  std::string std_type = JavaToStdString(
+  std::string std_type = JavaToNativeString(
       jni, Java_SessionDescription_getTypeInCanonicalForm(jni, j_sdp));
-  std::string std_description =
-      JavaToStdString(jni, Java_SessionDescription_getDescription(jni, j_sdp));
+  std::string std_description = JavaToNativeString(
+      jni, Java_SessionDescription_getDescription(jni, j_sdp));
   std::optional<SdpType> sdp_type_maybe = SdpTypeFromString(std_type);
   if (!sdp_type_maybe) {
     RTC_LOG(LS_ERROR) << "Unexpected SDP type: " << std_type;

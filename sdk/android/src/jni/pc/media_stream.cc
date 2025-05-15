@@ -22,10 +22,10 @@ namespace jni {
 JavaMediaStream::JavaMediaStream(
     JNIEnv* env,
     scoped_refptr<MediaStreamInterface> media_stream)
-    : j_media_stream_(
-          env,
-          Java_MediaStream_Constructor(env,
-                                       jlongFromPointer(media_stream.get()))) {
+    : j_media_stream_(env,
+                      Java_MediaStream_Constructor(
+                          env,
+                          NativeToJavaPointer(media_stream.get()))) {
   // Create an observer to update the Java stream when the native stream's set
   // of tracks changes.
   observer_.reset(new MediaStreamObserver(
@@ -49,12 +49,12 @@ JavaMediaStream::JavaMediaStream(
   for (scoped_refptr<AudioTrackInterface> track :
        media_stream->GetAudioTracks()) {
     Java_MediaStream_addNativeAudioTrack(env, j_media_stream_,
-                                         jlongFromPointer(track.release()));
+                                         NativeToJavaPointer(track.release()));
   }
   for (scoped_refptr<VideoTrackInterface> track :
        media_stream->GetVideoTracks()) {
     Java_MediaStream_addNativeVideoTrack(env, j_media_stream_,
-                                         jlongFromPointer(track.release()));
+                                         NativeToJavaPointer(track.release()));
   }
   // `j_media_stream` holds one reference. Corresponding Release() is in
   // MediaStream_free, triggered by MediaStream.dispose().
@@ -74,7 +74,7 @@ void JavaMediaStream::OnAudioTrackAddedToStream(AudioTrackInterface* track,
   ScopedLocalRefFrame local_ref_frame(env);
   track->AddRef();
   Java_MediaStream_addNativeAudioTrack(env, j_media_stream_,
-                                       jlongFromPointer(track));
+                                       NativeToJavaPointer(track));
 }
 
 void JavaMediaStream::OnVideoTrackAddedToStream(VideoTrackInterface* track,
@@ -83,7 +83,7 @@ void JavaMediaStream::OnVideoTrackAddedToStream(VideoTrackInterface* track,
   ScopedLocalRefFrame local_ref_frame(env);
   track->AddRef();
   Java_MediaStream_addNativeVideoTrack(env, j_media_stream_,
-                                       jlongFromPointer(track));
+                                       NativeToJavaPointer(track));
 }
 
 void JavaMediaStream::OnAudioTrackRemovedFromStream(
@@ -92,7 +92,7 @@ void JavaMediaStream::OnAudioTrackRemovedFromStream(
   JNIEnv* env = AttachCurrentThreadIfNeeded();
   ScopedLocalRefFrame local_ref_frame(env);
   Java_MediaStream_removeAudioTrack(env, j_media_stream_,
-                                    jlongFromPointer(track));
+                                    NativeToJavaPointer(track));
 }
 
 void JavaMediaStream::OnVideoTrackRemovedFromStream(
@@ -101,7 +101,7 @@ void JavaMediaStream::OnVideoTrackRemovedFromStream(
   JNIEnv* env = AttachCurrentThreadIfNeeded();
   ScopedLocalRefFrame local_ref_frame(env);
   Java_MediaStream_removeVideoTrack(env, j_media_stream_,
-                                    jlongFromPointer(track));
+                                    NativeToJavaPointer(track));
 }
 
 jclass GetMediaStreamClass(JNIEnv* env) {

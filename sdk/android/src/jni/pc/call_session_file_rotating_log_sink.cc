@@ -22,7 +22,7 @@ static jlong JNI_CallSessionFileRotatingLogSink_AddSink(
     const jni_zero::JavaParamRef<jstring>& j_dirPath,
     jint j_maxFileSize,
     jint j_severity) {
-  std::string dir_path = JavaToStdString(jni, j_dirPath);
+  std::string dir_path = JavaToNativeString(jni, j_dirPath);
   CallSessionFileRotatingLogSink* sink =
       new CallSessionFileRotatingLogSink(dir_path, j_maxFileSize);
   if (!sink->Init()) {
@@ -33,7 +33,7 @@ static jlong JNI_CallSessionFileRotatingLogSink_AddSink(
     return 0;
   }
   LogMessage::AddLogToStream(sink, static_cast<LoggingSeverity>(j_severity));
-  return jlongFromPointer(sink);
+  return NativeToJavaPointer(sink);
 }
 
 static void JNI_CallSessionFileRotatingLogSink_DeleteSink(JNIEnv* jni,
@@ -48,7 +48,7 @@ static jni_zero::ScopedJavaLocalRef<jbyteArray>
 JNI_CallSessionFileRotatingLogSink_GetLogData(
     JNIEnv* jni,
     const jni_zero::JavaParamRef<jstring>& j_dirPath) {
-  std::string dir_path = JavaToStdString(jni, j_dirPath);
+  std::string dir_path = JavaToNativeString(jni, j_dirPath);
   CallSessionFileRotatingStreamReader file_reader(dir_path);
   size_t log_size = file_reader.GetSize();
   if (log_size == 0) {

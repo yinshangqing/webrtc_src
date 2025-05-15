@@ -500,7 +500,7 @@ OwnedPeerConnection::~OwnedPeerConnection() {
 static jlong JNI_PeerConnection_CreatePeerConnectionObserver(
     JNIEnv* jni,
     const jni_zero::JavaParamRef<jobject>& j_observer) {
-  return jlongFromPointer(new PeerConnectionObserverJni(jni, j_observer));
+  return NativeToJavaPointer(new PeerConnectionObserverJni(jni, j_observer));
 }
 
 static void JNI_PeerConnection_FreeOwnedPeerConnection(JNIEnv*, jlong j_p) {
@@ -510,7 +510,7 @@ static void JNI_PeerConnection_FreeOwnedPeerConnection(JNIEnv*, jlong j_p) {
 static jlong JNI_PeerConnection_GetNativePeerConnection(
     JNIEnv* jni,
     const jni_zero::JavaParamRef<jobject>& j_pc) {
-  return jlongFromPointer(ExtractNativePC(jni, j_pc));
+  return NativeToJavaPointer(ExtractNativePC(jni, j_pc));
 }
 
 static jni_zero::ScopedJavaLocalRef<jobject>

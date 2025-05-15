@@ -81,7 +81,7 @@ DataChannelInit JavaToNativeDataChannelInit(
   init.ordered = Java_Init_getOrdered(env, j_init);
   init.maxRetransmitTime = Java_Init_getMaxRetransmitTimeMs(env, j_init);
   init.maxRetransmits = Java_Init_getMaxRetransmits(env, j_init);
-  init.protocol = JavaToStdString(env, Java_Init_getProtocol(env, j_init));
+  init.protocol = JavaToNativeString(env, Java_Init_getProtocol(env, j_init));
   init.negotiated = Java_Init_getNegotiated(env, j_init);
   init.id = Java_Init_getId(env, j_init);
   return init;
@@ -93,7 +93,8 @@ ScopedJavaLocalRef<jobject> WrapNativeDataChannel(
   if (!channel)
     return nullptr;
   // Channel is now owned by Java object, and will be freed from there.
-  return Java_DataChannel_Constructor(env, jlongFromPointer(channel.release()));
+  return Java_DataChannel_Constructor(env,
+                                      NativeToJavaPointer(channel.release()));
 }
 
 static jlong JNI_DataChannel_RegisterObserver(
@@ -102,7 +103,7 @@ static jlong JNI_DataChannel_RegisterObserver(
     const jni_zero::JavaParamRef<jobject>& j_observer) {
   auto observer = std::make_unique<DataChannelObserverJni>(jni, j_observer);
   ExtractNativeDC(jni, j_dc)->RegisterObserver(observer.get());
-  return jlongFromPointer(observer.release());
+  return NativeToJavaPointer(observer.release());
 }
 
 static void JNI_DataChannel_UnregisterObserver(

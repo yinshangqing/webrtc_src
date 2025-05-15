@@ -46,7 +46,7 @@ inline std::optional<Dst> cast_optional(const std::optional<Src>& value) {
 VideoDecoderWrapper::VideoDecoderWrapper(JNIEnv* jni,
                                          const JavaRef<jobject>& decoder)
     : decoder_(jni, decoder),
-      implementation_name_(JavaToStdString(
+      implementation_name_(JavaToNativeString(
           jni,
           Java_VideoDecoder_getImplementationName(jni, decoder))),
       initialized_(false),
@@ -74,7 +74,7 @@ bool VideoDecoderWrapper::ConfigureInternal(JNIEnv* jni) {
 
   ScopedJavaLocalRef<jobject> callback =
       Java_VideoDecoderWrapper_createDecoderCallback(jni,
-                                                     jlongFromPointer(this));
+                                                     NativeToJavaPointer(this));
 
   int32_t status = JavaToNativeVideoCodecStatus(
       jni, Java_VideoDecoder_initDecode(jni, decoder_, settings, callback));

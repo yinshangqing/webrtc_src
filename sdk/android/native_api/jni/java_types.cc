@@ -107,7 +107,7 @@ bool IsNull(JNIEnv* jni, const jni_zero::JavaRef<jobject>& obj) {
 
 std::string GetJavaEnumName(JNIEnv* jni,
                             const jni_zero::JavaRef<jobject>& j_enum) {
-  return JavaToStdString(jni, JNI_Enum::Java_Enum_name(jni, j_enum));
+  return JavaToNativeString(jni, JNI_Enum::Java_Enum_name(jni, j_enum));
 }
 
 Iterable GetJavaMapEntrySet(JNIEnv* jni,
@@ -363,21 +363,6 @@ jlong NativeToJavaPointer(const void* ptr) {
   jlong ret = reinterpret_cast<intptr_t>(ptr);
   RTC_DCHECK(reinterpret_cast<void*>(ret) == ptr);
   return ret;
-}
-
-// Given a list of jstrings, reinterprets it to a new vector of native strings.
-std::vector<std::string> JavaToStdVectorStrings(
-    JNIEnv* jni,
-    const jni_zero::JavaRef<jobject>& list) {
-  std::vector<std::string> converted_list;
-  if (!list.is_null()) {
-    for (const jni_zero::JavaRef<jobject>& str : Iterable(jni, list)) {
-      converted_list.push_back(
-          JavaToStdString(jni, jni_zero::JavaParamRef<jstring>(
-                                   jni, static_cast<jstring>(str.obj()))));
-    }
-  }
-  return converted_list;
 }
 
 }  // namespace webrtc

@@ -24,7 +24,7 @@ static jlong JNI_TimestampAligner_RtcTimeNanos(JNIEnv* env) {
 }
 
 static jlong JNI_TimestampAligner_CreateTimestampAligner(JNIEnv* env) {
-  return jlongFromPointer(new TimestampAligner());
+  return NativeToJavaPointer(new TimestampAligner());
 }
 
 static void JNI_TimestampAligner_ReleaseTimestampAligner(

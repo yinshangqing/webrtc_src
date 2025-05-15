@@ -48,7 +48,7 @@ AudioTrackJni::AudioTrackJni(
   RTC_LOG(LS_INFO) << "ctor";
   RTC_DCHECK(audio_parameters_.is_valid());
   Java_WebRtcAudioTrack_setNativeAudioTrack(env, j_audio_track_,
-                                            jni::jlongFromPointer(this));
+                                            NativeToJavaPointer(this));
   // Detach from this thread since construction is allowed to happen on a
   // different thread.
   thread_checker_.Detach();

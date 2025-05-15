@@ -25,6 +25,7 @@
 #include <string>
 #include <vector>
 
+#include "absl/base/macros.h"
 #include "api/array_view.h"
 #include "api/sequence_checker.h"
 #include "rtc_base/checks.h"
@@ -342,36 +343,10 @@ jlong NativeToJavaPointer(const void* ptr);
 // -- Deprecated methods --
 // ------------------------
 
-// Deprecated. Use JavaToNativeString.
+ABSL_DEPRECATE_AND_INLINE()
 inline std::string JavaToStdString(JNIEnv* jni,
                                    const jni_zero::JavaRef<jstring>& j_string) {
   return JavaToNativeString(jni, j_string);
-}
-
-// Deprecated. Use scoped jobjects instead.
-inline std::string JavaToStdString(JNIEnv* jni, jstring j_string) {
-  return JavaToStdString(jni, jni_zero::JavaParamRef<jstring>(jni, j_string));
-}
-
-// Deprecated. Use JavaListToNativeVector<std::string, jstring> instead.
-// Given a List of (UTF-16) jstrings
-// return a new vector of UTF-8 native strings.
-std::vector<std::string> JavaToStdVectorStrings(
-    JNIEnv* jni,
-    const jni_zero::JavaRef<jobject>& list);
-
-// Deprecated. Use JavaToNativeStringMap instead.
-// Parses Map<String, String> to std::map<std::string, std::string>.
-inline std::map<std::string, std::string> JavaToStdMapStrings(
-    JNIEnv* jni,
-    const jni_zero::JavaRef<jobject>& j_map) {
-  return JavaToNativeStringMap(jni, j_map);
-}
-
-// Deprecated. Use scoped jobjects instead.
-inline std::map<std::string, std::string> JavaToStdMapStrings(JNIEnv* jni,
-                                                              jobject j_map) {
-  return JavaToStdMapStrings(jni, jni_zero::JavaParamRef<jobject>(jni, j_map));
 }
 
 }  // namespace webrtc

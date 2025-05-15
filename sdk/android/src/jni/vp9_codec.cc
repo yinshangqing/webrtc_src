@@ -30,7 +30,7 @@ static jboolean JNI_LibvpxVp9Encoder_IsSupported(JNIEnv* jni) {
 }
 
 static jlong JNI_LibvpxVp9Decoder_CreateDecoder(JNIEnv* jni) {
-  return jlongFromPointer(VP9Decoder::Create().release());
+  return NativeToJavaPointer(VP9Decoder::Create().release());
 }
 
 static jboolean JNI_LibvpxVp9Decoder_IsSupported(JNIEnv* jni) {

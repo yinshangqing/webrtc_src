@@ -33,7 +33,7 @@ ScopedJavaLocalRef<jobject> WrapI420Buffer(
   return Java_WrappedNativeI420Buffer_Constructor(
       jni, i420_buffer->width(), i420_buffer->height(), y_buffer,
       i420_buffer->StrideY(), u_buffer, i420_buffer->StrideU(), v_buffer,
-      i420_buffer->StrideV(), jlongFromPointer(i420_buffer.get()));
+      i420_buffer->StrideV(), NativeToJavaPointer(i420_buffer.get()));
 }
 
 }  // namespace jni

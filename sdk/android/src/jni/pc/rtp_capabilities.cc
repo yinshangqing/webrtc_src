@@ -52,7 +52,7 @@ RtpCapabilities JavaToNativeRtpCapabilities(
   for (const JavaRef<jobject>& j_header_extension :
        Iterable(jni, j_header_extensions)) {
     RtpHeaderExtensionCapability header_extension;
-    header_extension.uri = JavaToStdString(
+    header_extension.uri = JavaToNativeString(
         jni, Java_HeaderExtensionCapability_getUri(jni, j_header_extension));
     header_extension.preferred_id =
         Java_HeaderExtensionCapability_getPreferredId(jni, j_header_extension);
@@ -70,7 +70,7 @@ RtpCapabilities JavaToNativeRtpCapabilities(
     codec.preferred_payload_type =
         Java_CodecCapability_getPreferredPayloadType(jni, j_codec);
     codec.name =
-        JavaToStdString(jni, Java_CodecCapability_getName(jni, j_codec));
+        JavaToNativeString(jni, Java_CodecCapability_getName(jni, j_codec));
     codec.kind =
         JavaToNativeMediaType(jni, Java_CodecCapability_getKind(jni, j_codec));
     codec.clock_rate = JavaToNativeOptionalInt(
@@ -102,7 +102,8 @@ RtpCodecCapability JavaToNativeRtpCodecCapability(
   RtpCodecCapability codec;
   codec.preferred_payload_type =
       Java_CodecCapability_getPreferredPayloadType(jni, j_codec);
-  codec.name = JavaToStdString(jni, Java_CodecCapability_getName(jni, j_codec));
+  codec.name =
+      JavaToNativeString(jni, Java_CodecCapability_getName(jni, j_codec));
   codec.kind =
       JavaToNativeMediaType(jni, Java_CodecCapability_getKind(jni, j_codec));
   codec.clock_rate = JavaToNativeOptionalInt(

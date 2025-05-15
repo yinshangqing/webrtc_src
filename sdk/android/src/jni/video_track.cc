@@ -39,7 +39,7 @@ static void JNI_VideoTrack_RemoveSink(JNIEnv* jni,
 static jlong JNI_VideoTrack_WrapSink(
     JNIEnv* jni,
     const jni_zero::JavaParamRef<jobject>& sink) {
-  return jlongFromPointer(new VideoSinkWrapper(jni, sink));
+  return NativeToJavaPointer(new VideoSinkWrapper(jni, sink));
 }
 
 static void JNI_VideoTrack_FreeSink(JNIEnv* jni, jlong j_native_sink) {
