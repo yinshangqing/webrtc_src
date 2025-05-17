@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fbe9d74a_ad62e03a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2025-05-17T20:59:16Z",
+      "side": 1,
+      "message": "Hej again - here\u0027s an alternate approach to addressing the padding issue.",
+      "revId": "99902635172d6cc3a521eceae7d72f067fd47c6b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
