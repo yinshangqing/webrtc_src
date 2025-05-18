@@ -15,6 +15,8 @@
 #include <cstdint>
 
 #include "api/audio/audio_frame.h"
+#include "api/audio/audio_view.h"
+#include "api/audio/channel_layout.h"
 #include "modules/audio_coding/neteq/audio_multi_vector.h"
 #include "rtc_base/buffer.h"
 #include "rtc_base/checks.h"
@@ -86,9 +88,14 @@ void SyncBuffer::ReplaceAtIndex(const AudioMultiVector& insert_this,
   ReplaceAtIndex(insert_this, insert_this.Size(), position);
 }
 
-void SyncBuffer::GetNextAudioInterleaved(size_t requested_len,
+// TODO(tommi): Change to return `bool`. True if fully read
+// otherwise false. `ReadInterleavedFromIndex` should fail
+// if not enough bytes.
+bool SyncBuffer::GetNextAudioInterleaved(size_t requested_len,
                                          AudioFrame* output) {
   RTC_DCHECK(output);
+  // TODO(tommi): If FutureLength() is less than requested_len, should we
+  // return immediately?
   const size_t samples_to_read = std::min(FutureLength(), requested_len);
   output->ResetWithoutMuting();
   if (!IsAudioFrameCompatible(samples_to_read)) {
@@ -96,7 +103,7 @@ void SyncBuffer::GetNextAudioInterleaved(size_t requested_len,
     // the output audio frame doesn't have exactly the right number of samples
     // per channel. GetNextAudioInterleaved() could be changed to simply return
     // a bool value based on whether `requested_len` was read.
-    return;
+    return false;
   }
   // Prepare the buffer with a single channel, samples_to_read.
   InterleavedView<int16_t> data =
@@ -106,6 +113,9 @@ void SyncBuffer::GetNextAudioInterleaved(size_t requested_len,
   RTC_DCHECK_EQ(data.num_channels(), Channels());
   RTC_DCHECK_EQ(data.samples_per_channel(), tot_samples_read / Channels());
   next_index_ += output->samples_per_channel();
+
+  // TODO(tommi): Only return true when requested length could be read.
+  return true;
 }
 
 void SyncBuffer::IncreaseEndTimestamp(uint32_t increment) {

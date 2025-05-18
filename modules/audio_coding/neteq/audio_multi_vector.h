@@ -84,6 +84,15 @@ class AudioMultiVector {
   size_t ReadInterleavedFromIndex(size_t start_index,
                                   size_t length,
                                   int16_t* destination) const;
+  /*
+    // Reads a total of `dst.size()` number of samples,
+    `dst.samples_per_channel()`
+    // per channel so `dst.number_of_channels()` must match `Channels()`.
+    // If not enough samples can be read, the return value is `false` and
+    // no samples were read.
+    virtual bool ReadInterleavedFromIndex(size_t start_index,
+                                          InterleavedView<int16_t> dst) const;
+  */
 
   // Like ReadInterleaved() above, but reads from the end instead of from
   // the beginning.

@@ -173,6 +173,7 @@ NetEqImpl::NetEqImpl(const NetEq::Config& config,
   fs_mult_ = fs / 8000;
   last_output_sample_rate_hz_ = fs;
   output_size_samples_ = static_cast<size_t>(kOutputSizeMs * 8 * fs_mult_);
+  RTC_DCHECK_EQ(output_size_samples_, SampleRateToDefaultChannelSize(fs_hz_));
   controller_->SetSampleRate(fs_hz_, output_size_samples_);
   decoder_frame_length_ = 2 * output_size_samples_;  // 20 ms.
   if (create_components) {
