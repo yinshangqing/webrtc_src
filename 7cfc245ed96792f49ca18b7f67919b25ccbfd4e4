@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4b691a2f_7b516777",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2025-05-19T14:36:18Z",
+      "side": 1,
+      "message": "Here\u0027s a revamped version of the padding/layout detection mechanism for the raw pointer constructor. I gave it a go to write some tests for each case, crash with dcheck enabled builds but have best effort compatibility in unexpected cases.",
+      "revId": "7cfc245ed96792f49ca18b7f67919b25ccbfd4e4",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
