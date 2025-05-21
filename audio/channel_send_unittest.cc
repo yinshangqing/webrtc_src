@@ -409,6 +409,103 @@ TEST_F(ChannelSendTest, EnqueuePacketsGracefullyHandlesNonInitializedPacer) {
   ProcessNextFrame();
 }
 
+TEST_F(ChannelSendTest, ConfiguredCsrcsAreIncludedInRtpPackets) {
+  channel_->StartSend();
+  std::vector<uint32_t> expected_csrcs = {1, 2, 3};
+  channel_->SetCsrcs(expected_csrcs);
+
+  std::vector<uint32_t> csrcs;
+  auto send_rtp = [&](ArrayView<const uint8_t> data,
+                      const PacketOptions& /* options */) {
+    RtpPacketReceived packet;
+    packet.Parse(data);
+    csrcs = packet.Csrcs();
+    return true;
+  };
+
+  EXPECT_CALL(transport_, SendRtp).WillRepeatedly(Invoke(send_rtp));
+  ProcessNextFrame();
+  ProcessNextFrame();
+
+  EXPECT_EQ(csrcs, expected_csrcs);
+}
+
+// Creates a frame with the given CSRCs where other values are copied from the
+// template.
+std::unique_ptr<TransformableAudioFrameInterface> CreateMockFrameWithCsrcs(
+    const TransformableAudioFrameInterface* frame_template,
+    const std::vector<uint32_t>& csrcs) {
+  std::unique_ptr<MockTransformableAudioFrame> mock_frame =
+      std::make_unique<MockTransformableAudioFrame>();
+  EXPECT_CALL(*mock_frame, GetContributingSources)
+      .WillRepeatedly(Return(csrcs));
+  ON_CALL(*mock_frame, GetTimestamp)
+      .WillByDefault(Return(frame_template->GetTimestamp()));
+  ON_CALL(*mock_frame, GetData)
+      .WillByDefault(Return(frame_template->GetData()));
+  ON_CALL(*mock_frame, GetPayloadType)
+      .WillByDefault(Return(frame_template->GetPayloadType()));
+  ON_CALL(*mock_frame, GetSsrc)
+      .WillByDefault(Return(frame_template->GetSsrc()));
+  ON_CALL(*mock_frame, GetTimestamp)
+      .WillByDefault(Return(frame_template->GetTimestamp()));
+  ON_CALL(*mock_frame, GetMimeType)
+      .WillByDefault(Return(frame_template->GetMimeType()));
+  ON_CALL(*mock_frame, SequenceNumber)
+      .WillByDefault(Return(frame_template->SequenceNumber()));
+  ON_CALL(*mock_frame, GetDirection)
+      .WillByDefault(Return(frame_template->GetDirection()));
+  ON_CALL(*mock_frame, AbsoluteCaptureTimestamp)
+      .WillByDefault(Return(frame_template->AbsoluteCaptureTimestamp()));
+  ON_CALL(*mock_frame, Type).WillByDefault(Return(frame_template->Type()));
+  ON_CALL(*mock_frame, AudioLevel)
+      .WillByDefault(Return(frame_template->AudioLevel()));
+  ON_CALL(*mock_frame, ReceiveTime)
+      .WillByDefault(Return(frame_template->ReceiveTime()));
+  ON_CALL(*mock_frame, CaptureTime)
+      .WillByDefault(Return(frame_template->CaptureTime()));
+  ON_CALL(*mock_frame, SenderCaptureTimeOffset)
+      .WillByDefault(Return(frame_template->SenderCaptureTimeOffset()));
+  return mock_frame;
+}
+
+TEST_F(ChannelSendTest, FrameTransformerTakesPrecedenceOverSetCsrcs) {
+  std::vector<uint32_t> frame_transformer_csrcs = {1, 2, 3};
+  scoped_refptr<MockFrameTransformer> mock_frame_transformer =
+      make_ref_counted<MockFrameTransformer>();
+  scoped_refptr<TransformedFrameCallback> callback;
+  EXPECT_CALL(*mock_frame_transformer, RegisterTransformedFrameCallback)
+      .WillOnce(SaveArg<0>(&callback));
+  EXPECT_CALL(*mock_frame_transformer, UnregisterTransformedFrameCallback);
+  channel_->SetEncoderToPacketizerFrameTransformer(mock_frame_transformer);
+
+  EXPECT_CALL(*mock_frame_transformer, Transform)
+      .WillRepeatedly(
+          Invoke([&](std::unique_ptr<TransformableFrameInterface> frame) {
+            callback->OnTransformedFrame(CreateMockFrameWithCsrcs(
+                static_cast<TransformableAudioFrameInterface*>(frame.get()),
+                frame_transformer_csrcs));
+          }));
+
+  channel_->SetCsrcs(std::vector<uint32_t>{4, 5, 6});
+  channel_->StartSend();
+
+  std::vector<uint32_t> csrcs;
+  auto send_rtp = [&](ArrayView<const uint8_t> data,
+                      const PacketOptions& /* options */) {
+    RtpPacketReceived packet;
+    packet.Parse(data);
+    csrcs = packet.Csrcs();
+    return true;
+  };
+
+  EXPECT_CALL(transport_, SendRtp).WillRepeatedly(Invoke(send_rtp));
+  ProcessNextFrame();
+  ProcessNextFrame();
+
+  EXPECT_EQ(csrcs, frame_transformer_csrcs);
+}
+
 }  // namespace
 }  // namespace voe
 }  // namespace webrtc
