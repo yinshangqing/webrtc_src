@@ -35,6 +35,23 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8443b391_6e6ad833",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2025-05-23T12:07:25Z",
+      "side": 1,
+      "message": "abandoning this CL since we ended up going with the other approach",
+      "revId": "7cfc245ed96792f49ca18b7f67919b25ccbfd4e4",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "99329e43_5a002233",
@@ -81,6 +98,30 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8f48963c_37f0f7f4",
+        "filename": "modules/audio_processing/include/audio_frame_view.h",
+        "patchSetId": 5
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2025-05-23T12:07:25Z",
+      "side": 1,
+      "message": "(resolving)",
+      "parentUuid": "6a643c45_d1be9b39",
+      "range": {
+        "startLine": 22,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 69
+      },
+      "revId": "7cfc245ed96792f49ca18b7f67919b25ccbfd4e4",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8435648c_3cebcb56",
@@ -104,6 +145,30 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "840c418f_1c38c8d4",
+        "filename": "modules/audio_processing/include/audio_frame_view.h",
+        "patchSetId": 5
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2025-05-23T12:07:25Z",
+      "side": 1,
+      "message": "yes - the other approach is better",
+      "parentUuid": "8435648c_3cebcb56",
+      "range": {
+        "startLine": 65,
+        "startChar": 9,
+        "endLine": 65,
+        "endChar": 26
+      },
+      "revId": "7cfc245ed96792f49ca18b7f67919b25ccbfd4e4",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "038bb537_d8bbb619",
@@ -117,6 +182,30 @@
       "writtenOn": "2025-05-20T22:16:13Z",
       "side": 1,
       "message": "Does this alignment hold for other architectures/codebases where APM/WebRTC is used?",
+      "range": {
+        "startLine": 89,
+        "startChar": 9,
+        "endLine": 90,
+        "endChar": 17
+      },
+      "revId": "7cfc245ed96792f49ca18b7f67919b25ccbfd4e4",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "00b34b96_a6692998",
+        "filename": "modules/audio_processing/include/audio_frame_view.h",
+        "patchSetId": 5
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2025-05-23T12:07:25Z",
+      "side": 1,
+      "message": "based on what I have seen it does, but this isn\u0027t a concern with the other approach",
+      "parentUuid": "038bb537_d8bbb619",
       "range": {
         "startLine": 89,
         "startChar": 9,
