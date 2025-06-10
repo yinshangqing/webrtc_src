@@ -710,17 +710,14 @@ void DcSctpTransport::OnDtlsTransportState(DtlsTransportInternal* transport,
   if (state == DtlsTransportState::kNew && socket_) {
     // IF DTLS restart (DtlsTransportState::kNew)
     // THEN
-    //   restart socket so that we send an SCPT init
+    //   reset the socket so that we send an SCTP init
     //   before any outgoing messages. This is needed
     //   after DTLS fingerprint changed since peer will discard
     //   messages with crypto derived from old fingerprint.
+    //   The socket will be restarted (with changed parameters)
+    //   later.
     RTC_DLOG(LS_INFO) << debug_name_ << " DTLS restart";
-    dcsctp::DcSctpOptions options = socket_->options();
     socket_.reset();
-    RTC_DCHECK_LE(options.max_message_size, kSctpSendBufferSize);
-    Start({.local_port = options.local_port,
-           .remote_port = options.remote_port,
-           .max_message_size = static_cast<int>(options.max_message_size)});
   }
 }
 
