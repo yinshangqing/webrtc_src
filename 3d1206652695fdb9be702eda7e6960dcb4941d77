@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3dde3ca6_a1f4a3e4",
+        "filename": "test/video_codec_tester_unittest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 5019
+      },
+      "writtenOn": "2025-06-12T23:31:18Z",
+      "side": 0,
+      "message": "This empty line should be kept.",
+      "revId": "3d1206652695fdb9be702eda7e6960dcb4941d77",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
