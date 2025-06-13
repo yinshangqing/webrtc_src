@@ -16,6 +16,24 @@
       "message": "This empty line should be kept.",
       "revId": "3d1206652695fdb9be702eda7e6960dcb4941d77",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ba6995b9_9fd8e4d1",
+        "filename": "test/video_codec_tester_unittest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 3350241
+      },
+      "writtenOn": "2025-06-13T13:41:31Z",
+      "side": 0,
+      "message": "Done",
+      "parentUuid": "3dde3ca6_a1f4a3e4",
+      "revId": "3d1206652695fdb9be702eda7e6960dcb4941d77",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }

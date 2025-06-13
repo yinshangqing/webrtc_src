@@ -84,6 +84,24 @@
       "message": "Looks suspecios.",
       "revId": "9f3f4060016bc826de83d24e1719825dbf8d178f",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f7d76771_af8d1e80",
+        "filename": "test/testsupport/jpeg_frame_writer.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 3350241
+      },
+      "writtenOn": "2025-06-13T13:41:31Z",
+      "side": 1,
+      "message": "good catch, missed that one! This comes from libjpeg_turbo.\nI wonder if we should either remove the \"USE_SYSTEM_LIBJPEG\" (since we pull libjpeg turbo via deps) or take the one from the sysroot...",
+      "parentUuid": "4a5e6dd7_8681927f",
+      "revId": "9f3f4060016bc826de83d24e1719825dbf8d178f",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
