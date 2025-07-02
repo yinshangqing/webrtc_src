@@ -20,6 +20,7 @@
 namespace webrtc {
 
 size_t SessionDescriptionInterface::RemoveCandidates(
+    absl::string_view mid,
     const std::vector<Candidate>& /* candidates */) {
   return 0;
 }
