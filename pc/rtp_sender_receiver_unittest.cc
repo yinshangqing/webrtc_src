@@ -71,9 +71,9 @@
 
 namespace {
 
-const char kStreamId1[] = "local_stream_1";
-const char kVideoTrackId[] = "video_1";
-const char kAudioTrackId[] = "audio_1";
+constexpr char kStreamId1[] = "local_stream_1";
+constexpr char kVideoTrackId[] = "video_1";
+constexpr char kAudioTrackId[] = "audio_1";
 const uint32_t kVideoSsrc = 98;
 const uint32_t kVideoSsrc2 = 100;
 const uint32_t kAudioSsrc = 99;

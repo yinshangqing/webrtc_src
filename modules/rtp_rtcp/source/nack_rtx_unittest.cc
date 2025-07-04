@@ -43,15 +43,15 @@
 
 namespace webrtc {
 
-const int kVideoNackListSize = 30;
+constexpr int kVideoNackListSize = 30;
 const uint32_t kTestSsrc = 3456;
 const uint32_t kTestRtxSsrc = kTestSsrc + 1;
 const uint16_t kTestSequenceNumber = 2345;
 const uint32_t kTestNumberOfPackets = 1350;
-const int kTestNumberOfRtxPackets = 149;
-const int kNumFrames = 30;
-const int kPayloadType = 123;
-const int kRtxPayloadType = 98;
+constexpr int kTestNumberOfRtxPackets = 149;
+constexpr int kNumFrames = 30;
+constexpr int kPayloadType = 123;
+constexpr int kRtxPayloadType = 98;
 const int64_t kMaxRttMs = 1000;
 
 class VerifyingMediaStream : public RtpPacketSinkInterface {

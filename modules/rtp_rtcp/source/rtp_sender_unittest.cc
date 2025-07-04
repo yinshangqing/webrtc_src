@@ -60,8 +60,8 @@ enum : int {  // The first valid value is 1.
   kVideoTimingExtensionId,
 };
 
-const int kPayload = 100;
-const int kRtxPayload = 98;
+constexpr int kPayload = 100;
+constexpr int kRtxPayload = 98;
 const uint32_t kTimestamp = 10;
 const uint16_t kSeqNum = 33;
 const uint32_t kSsrc = 725242;

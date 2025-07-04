@@ -40,14 +40,14 @@
 namespace webrtc {
 
 namespace {
-const int kDefaultWidth = 1280;
-const int kDefaultHeight = 720;
-const int kDefaultFrameRate = 30;
+constexpr int kDefaultWidth = 1280;
+constexpr int kDefaultHeight = 720;
+constexpr int kDefaultFrameRate = 30;
 const uint32_t kDefaultMinBitrateBps = 60000;
 const uint32_t kDefaultTargetBitrateBps = 2000000;
 const uint32_t kDefaultMaxBitrateBps = 2000000;
 const uint32_t kDefaultMinTransmitBitrateBps = 400000;
-const int kDefaultMaxQp = 48;
+constexpr int kDefaultMaxQp = 48;
 const uint32_t kScreenshareTl0BitrateBps = 120000;
 const uint32_t kScreenshareConferenceTl0BitrateBps = 200000;
 const uint32_t kScreenshareCodecTargetBitrateBps = 200000;

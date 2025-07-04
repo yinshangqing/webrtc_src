@@ -62,8 +62,8 @@ const uint8_t kBaseLayerTid = 0;
 const uint8_t kHigherLayerTid = 1;
 const uint16_t kSequenceNumber = 100;
 const uint8_t kPayloadType = 100;
-const int kWidth = 320;
-const int kHeight = 100;
+constexpr int kWidth = 320;
+constexpr int kHeight = 100;
 
 MATCHER_P2(Near, value, margin, "") {
   return value - margin <= arg && arg <= value + margin;

@@ -23,8 +23,8 @@
 namespace webrtc {
 namespace {
 
-const int kSampleRateHz = 16000;
-const int kPacketSizeMs = 30;
+constexpr int kSampleRateHz = 16000;
+constexpr int kPacketSizeMs = 30;
 const uint32_t kTimestampIncrement = 480;  // 30 ms.
 const int64_t kShortRoundTripTimeMs = 1;
 

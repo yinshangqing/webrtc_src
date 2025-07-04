@@ -24,7 +24,7 @@
 namespace webrtc {
 namespace {
 
-const int kStartTimeSec = 16;
+constexpr int kStartTimeSec = 16;
 const float kMeanSpeechProbability = 0.3f;
 const float kMaxNoiseProbability = 0.1f;
 const size_t kNumChunks = 300u;

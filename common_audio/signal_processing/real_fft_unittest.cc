@@ -17,14 +17,14 @@ namespace webrtc {
 namespace {
 
 // FFT order.
-const int kOrder = 5;
+constexpr int kOrder = 5;
 // Lengths for real FFT's time and frequency bufffers.
 // For N-point FFT, the length requirements from API are N and N+2 respectively.
-const int kTimeDataLength = 1 << kOrder;
-const int kFreqDataLength = (1 << kOrder) + 2;
+constexpr int kTimeDataLength = 1 << kOrder;
+constexpr int kFreqDataLength = (1 << kOrder) + 2;
 // For complex FFT's time and freq buffer. The implementation requires
 // 2*N 16-bit words.
-const int kComplexFftDataLength = 2 << kOrder;
+constexpr int kComplexFftDataLength = 2 << kOrder;
 // Reference data for time signal.
 const int16_t kRefData[kTimeDataLength] = {
     11739,  6848,  -8688,  31980, -30295, 25242, 27085,  19410,

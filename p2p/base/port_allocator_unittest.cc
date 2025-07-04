@@ -289,8 +289,8 @@ TEST_F(PortAllocatorTest, RestrictIceCredentialsChange) {
 }
 
 // Constants for testing candidates
-const char kIpv4Address[] = "12.34.56.78";
-const char kIpv4AddressWithPort[] = "12.34.56.78:443";
+constexpr char kIpv4Address[] = "12.34.56.78";
+constexpr char kIpv4AddressWithPort[] = "12.34.56.78:443";
 
 TEST_F(PortAllocatorTest, SanitizeEmptyCandidateDefaultConfig) {
   webrtc::Candidate input;
