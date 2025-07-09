@@ -13,13 +13,13 @@
 
 #include <string.h>
 
+#include <cstdint>
 #include <memory>
 #include <vector>
 
 #include "api/array_view.h"
-#include "common_audio/include/audio_util.h"
+#include "api/audio/audio_view.h"
 #include "rtc_base/checks.h"
-#include "rtc_base/gtest_prod_util.h"
 
 namespace webrtc {
 
