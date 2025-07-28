@@ -18,6 +18,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -7182,63 +7183,28 @@ TEST_F(P2PTransportChannelTest, EnableDnsLookupsWithTransportPolicyNoHost) {
   DestroyChannels();
 }
 
-static struct LocalAreaNetworkPermissionTestConfig {
-  template <typename Sink>
-  friend void AbslStringify(
-      Sink& sink,
-      const LocalAreaNetworkPermissionTestConfig& config) {
-    sink.Append(config.address);
-    sink.Append("_");
-    switch (config.lna_permission_status) {
-      case webrtc::LocalNetworkAccessPermissionStatus::kDenied:
-        sink.Append("Denied");
-        break;
-      case webrtc::LocalNetworkAccessPermissionStatus::kGranted:
-        sink.Append("Granted");
-        break;
-    }
-  }
-
-  webrtc::LocalNetworkAccessPermissionStatus lna_permission_status;
-  absl::string_view address;
-  bool candidate_added;
-} kAllLocalAreNetworkPermissionTestConfigs[] = {
-    {LocalNetworkAccessPermissionStatus::kDenied, "127.0.0.1",
-     /*candidate_added=*/false},
-    {LocalNetworkAccessPermissionStatus::kDenied, "10.0.0.3",
-     /*candidate_added=*/false},
-    {LocalNetworkAccessPermissionStatus::kDenied, "1.1.1.1",
-     /*candidate_added=*/true},
-    {LocalNetworkAccessPermissionStatus::kDenied, "::1",
-     /*candidate_added=*/false},
-    {LocalNetworkAccessPermissionStatus::kDenied, "fd00:4860:4860::8844",
-     /*candidate_added=*/false},
-    {LocalNetworkAccessPermissionStatus::kDenied, "2001:4860:4860::8888",
-     /*candidate_added=*/true},
-    {LocalNetworkAccessPermissionStatus::kGranted, "127.0.0.1",
-     /*candidate_added=*/true},
-    {LocalNetworkAccessPermissionStatus::kGranted, "10.0.0.3",
-     /*candidate_added=*/true},
-    {LocalNetworkAccessPermissionStatus::kGranted, "1.1.1.1",
-     /*candidate_added=*/true},
-    {LocalNetworkAccessPermissionStatus::kGranted, "::1",
-     /*candidate_added=*/true},
-    {LocalNetworkAccessPermissionStatus::kGranted, "fd00:4860:4860::8844",
-     /*candidate_added=*/true},
-    {LocalNetworkAccessPermissionStatus::kGranted, "2001:4860:4860::8888",
-     /*candidate_added=*/true},
+constexpr absl::string_view kTestAddresses[] = {
+    "127.0.0.1",
+    "10.0.0.3",
+    "1.1.1.1",
+    "::1",
+    "fd00:4860:4860::8844",
+    "2001:4860:4860::8888",
 };
 
 class LocalAreaNetworkPermissionTest
     : public P2PTransportChannelPingTest,
       public ::testing::WithParamInterface<
-          LocalAreaNetworkPermissionTestConfig> {};
+          std::tuple<absl::string_view,
+                     webrtc::LocalNetworkAccessPermissionStatus>> {};
 
 TEST_P(LocalAreaNetworkPermissionTest, LiteralAddresses) {
+  const auto [address, lna_permission_status] = GetParam();
+
   const Environment env = CreateEnvironment();
   FakePortAllocator pa(env, ss());
   webrtc::FakeLocalNetworkAccessPermissionFactory lna_permission_factory(
-      GetParam().lna_permission_status);
+      lna_permission_status);
 
   IceTransportInit init;
   init.set_port_allocator(&pa);
@@ -7250,13 +7216,14 @@ TEST_P(LocalAreaNetworkPermissionTest, LiteralAddresses) {
   ch->MaybeStartGathering();
 
   ch->AddRemoteCandidate(
-      CreateUdpCandidate(IceCandidateType::kHost, GetParam().address, 5000, 1));
+      CreateUdpCandidate(IceCandidateType::kHost, address, 5000, 1));
 
   ASSERT_THAT(
       WaitUntil([&] { return ch->PermissionQueriesOutstandingForTesting(); },
                 Eq(0)),
       IsRtcOk());
-  if (GetParam().candidate_added) {
+  if (lna_permission_status ==
+      webrtc::LocalNetworkAccessPermissionStatus::kGranted) {
     EXPECT_EQ(1u, ch->remote_candidates().size());
   } else {
     EXPECT_EQ(0u, ch->remote_candidates().size());
@@ -7264,13 +7231,15 @@ TEST_P(LocalAreaNetworkPermissionTest, LiteralAddresses) {
 }
 
 TEST_P(LocalAreaNetworkPermissionTest, UnresolvedAddresses) {
+  const auto [address, lna_permission_status] = GetParam();
+
   const Environment env = CreateEnvironment();
   FakePortAllocator pa(env, ss());
   webrtc::FakeLocalNetworkAccessPermissionFactory lna_permission_factory(
-      GetParam().lna_permission_status);
+      lna_permission_status);
 
   ResolverFactoryFixture resolver_fixture;
-  resolver_fixture.SetAddressToReturn({GetParam().address, 5000});
+  resolver_fixture.SetAddressToReturn({address, 5000});
 
   IceTransportInit init;
   init.set_port_allocator(&pa);
@@ -7289,7 +7258,8 @@ TEST_P(LocalAreaNetworkPermissionTest, UnresolvedAddresses) {
       WaitUntil([&] { return ch->PermissionQueriesOutstandingForTesting(); },
                 Eq(0)),
       IsRtcOk());
-  if (GetParam().candidate_added) {
+  if (lna_permission_status ==
+      webrtc::LocalNetworkAccessPermissionStatus::kGranted) {
     EXPECT_EQ(1u, ch->remote_candidates().size());
   } else {
     EXPECT_EQ(0u, ch->remote_candidates().size());
@@ -7299,7 +7269,11 @@ TEST_P(LocalAreaNetworkPermissionTest, UnresolvedAddresses) {
 INSTANTIATE_TEST_SUITE_P(
     All,
     LocalAreaNetworkPermissionTest,
-    ::testing::ValuesIn(kAllLocalAreNetworkPermissionTestConfigs));
+    ::testing::Combine(
+        ::testing::ValuesIn(kTestAddresses),
+        ::testing::Values(
+            webrtc::LocalNetworkAccessPermissionStatus::kDenied,
+            webrtc::LocalNetworkAccessPermissionStatus::kGranted)));
 
 class GatherAfterConnectedTest : public P2PTransportChannelTest,
                                  public WithParamInterface<bool> {};
