@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "11e1c7a2_8a781fc3",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 5019
+      },
+      "writtenOn": "2025-07-30T10:35:22Z",
+      "side": 1,
+      "message": "note for other reviewers.\nchecked that with https://webrtc-review.googlesource.com/c/src/+/402642",
+      "revId": "ad628731a2a64504cfbf94fd0b2c28820aaf8f07",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f390d948_e7e0405b",
