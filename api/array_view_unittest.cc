@@ -54,25 +54,25 @@ TEST(ArrayViewDeathTest, TestConstructFromPtrAndArray) {
   EXPECT_EQ(6u, y.size());
   EXPECT_EQ(arr, y.data());
   ArrayView<char, 6> yf = arr;
-  static_assert(yf.size() == 6, "");
+  static_assert(webrtc::ArrayView<char, 6>::size() == 6, "");
   EXPECT_EQ(arr, yf.data());
   ArrayView<const char> z(arr + 1, 3);
   EXPECT_EQ(3u, z.size());
   EXPECT_EQ(arr + 1, z.data());
   ArrayView<const char, 3> zf(arr + 1, 3);
-  static_assert(zf.size() == 3, "");
+  static_assert(webrtc::ArrayView<const char, 3>::size() == 3, "");
   EXPECT_EQ(arr + 1, zf.data());
   ArrayView<const char> w(arr, 2);
   EXPECT_EQ(2u, w.size());
   EXPECT_EQ(arr, w.data());
   ArrayView<const char, 2> wf(arr, 2);
-  static_assert(wf.size() == 2, "");
+  static_assert(webrtc::ArrayView<const char, 2>::size() == 2, "");
   EXPECT_EQ(arr, wf.data());
   ArrayView<char> q(arr, 0);
   EXPECT_EQ(0u, q.size());
   EXPECT_EQ(nullptr, q.data());
   ArrayView<char, 0> qf(arr, 0);
-  static_assert(qf.size() == 0, "");
+  static_assert(webrtc::ArrayView<char, 0>::size() == 0, "");
   EXPECT_EQ(nullptr, qf.data());
 #if RTC_DCHECK_IS_ON && GTEST_HAS_DEATH_TEST && !defined(WEBRTC_ANDROID)
   // DCHECK error (nullptr with nonzero size).
@@ -120,18 +120,18 @@ TEST(ArrayViewTest, TestCopyConstructorVariableRvalue) {
 TEST(ArrayViewTest, TestCopyConstructorFixedLvalue) {
   char arr[] = "Arrr!";
   ArrayView<char, 6> x = arr;
-  static_assert(x.size() == 6, "");
+  static_assert(webrtc::ArrayView<char, 6>::size() == 6, "");
   EXPECT_EQ(arr, x.data());
 
   // Copy fixed -> fixed.
   ArrayView<char, 6> y = x;  // Copy non-const -> non-const.
-  static_assert(y.size() == 6, "");
+  static_assert(webrtc::ArrayView<char, 6>::size() == 6, "");
   EXPECT_EQ(arr, y.data());
   ArrayView<const char, 6> z = x;  // Copy non-const -> const.
-  static_assert(z.size() == 6, "");
+  static_assert(webrtc::ArrayView<const char, 6>::size() == 6, "");
   EXPECT_EQ(arr, z.data());
   ArrayView<const char, 6> w = z;  // Copy const -> const.
-  static_assert(w.size() == 6, "");
+  static_assert(webrtc::ArrayView<const char, 6>::size() == 6, "");
   EXPECT_EQ(arr, w.data());
   // ArrayView<char, 6> v = z;  // Compile error, because can't drop const.
 
@@ -151,18 +151,18 @@ TEST(ArrayViewTest, TestCopyConstructorFixedLvalue) {
 TEST(ArrayViewTest, TestCopyConstructorFixedRvalue) {
   char arr[] = "Arrr!";
   ArrayView<char, 6> x = arr;
-  static_assert(x.size() == 6, "");
+  static_assert(webrtc::ArrayView<char, 6>::size() == 6, "");
   EXPECT_EQ(arr, x.data());
 
   // Copy fixed -> fixed.
   ArrayView<char, 6> y = std::move(x);  // Copy non-const -> non-const.
-  static_assert(y.size() == 6, "");
+  static_assert(webrtc::ArrayView<char, 6>::size() == 6, "");
   EXPECT_EQ(arr, y.data());
   ArrayView<const char, 6> z = std::move(x);  // Copy non-const -> const.
-  static_assert(z.size() == 6, "");
+  static_assert(webrtc::ArrayView<const char, 6>::size() == 6, "");
   EXPECT_EQ(arr, z.data());
   ArrayView<const char, 6> w = std::move(z);  // Copy const -> const.
-  static_assert(w.size() == 6, "");
+  static_assert(webrtc::ArrayView<const char, 6>::size() == 6, "");
   EXPECT_EQ(arr, w.data());
   // ArrayView<char, 6> v = std::move(z);  // Error, because can't drop const.
 
@@ -301,7 +301,7 @@ TEST(ArrayViewTest, TestStdArray) {
   // Fixed size view.
   ArrayView<float, size> arr_view_fixed(arr);
   EXPECT_EQ(arr.data(), arr_view_fixed.data());
-  static_assert(size == arr_view_fixed.size(), "");
+  static_assert(size == webrtc::ArrayView<float, 5>::size(), "");
   // Variable size view.
   ArrayView<float> arr_view(arr);
   EXPECT_EQ(arr.data(), arr_view.data());
@@ -314,17 +314,20 @@ TEST(ArrayViewTest, TestConstStdArray) {
   constexpr std::array<float, size> constexpr_arr{};
   ArrayView<const float, size> constexpr_arr_view(constexpr_arr);
   EXPECT_EQ(constexpr_arr.data(), constexpr_arr_view.data());
-  static_assert(constexpr_arr.size() == constexpr_arr_view.size(), "");
+  static_assert(
+      constexpr_arr.size() == webrtc::ArrayView<const float, 5>::size(), "");
 
   const std::array<float, size> const_arr{};
   ArrayView<const float, size> const_arr_view(const_arr);
   EXPECT_EQ(const_arr.data(), const_arr_view.data());
-  static_assert(const_arr.size() == const_arr_view.size(), "");
+  static_assert(const_arr.size() == webrtc::ArrayView<const float, 5>::size(),
+                "");
 
   std::array<float, size> non_const_arr{};
   ArrayView<const float, size> non_const_arr_view(non_const_arr);
   EXPECT_EQ(non_const_arr.data(), non_const_arr_view.data());
-  static_assert(non_const_arr.size() == non_const_arr_view.size(), "");
+  static_assert(
+      non_const_arr.size() == webrtc::ArrayView<const float, 5>::size(), "");
 }
 
 TEST(ArrayViewTest, TestStdVector) {

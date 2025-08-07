@@ -132,7 +132,7 @@ void ErlEstimator::Update(
   // Compute ERL over all frequency bins.
   const float X2_sum = std::accumulate(X2.begin(), X2.end(), 0.0f);
 
-  if (X2_sum > kX2Min * X2.size()) {
+  if (X2_sum > kX2Min * webrtc::ArrayView<const float, 65>::size()) {
     const float Y2_sum = std::accumulate(Y2.begin(), Y2.end(), 0.0f);
     const float new_erl = Y2_sum / X2_sum;
     if (new_erl < erl_time_domain_) {

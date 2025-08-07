@@ -37,8 +37,9 @@ TEST(RnnVadTest, PitchBufferAutoCorrelationWithinTolerance) {
                                               computed_output);
   }
   auto auto_corr_view = test_data.AutoCorrelation12kHzView();
-  ExpectNearAbsolute({auto_corr_view.data(), auto_corr_view.size()},
-                     computed_output, 3e-3f);
+  ExpectNearAbsolute(
+      {auto_corr_view.data(), webrtc::ArrayView<const float, 147>::size()},
+      computed_output, 3e-3f);
 }
 
 // Checks that the auto correlation function computes the right thing for a

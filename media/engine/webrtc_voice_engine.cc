@@ -735,7 +735,7 @@ void WebRtcVoiceEngine::ApplyOptions(const AudioOptions& options_in) {
         apm_config.gain_controller1.kFixedDigital;
 #else
     apm_config.gain_controller1.mode =
-        apm_config.gain_controller1.kAdaptiveAnalog;
+        webrtc::AudioProcessing::Config::GainController1::kAdaptiveAnalog;
 #endif
   }
 

@@ -28,7 +28,7 @@ namespace {
 // equals the size of `auto_corr`.
 void ComputeAutoCorrelation(ArrayView<const float> x,
                             ArrayView<float, kNumLpcCoefficients> auto_corr) {
-  constexpr int max_lag = auto_corr.size();
+  constexpr int max_lag = webrtc::ArrayView<float, 5>::size();
   RTC_DCHECK_LT(max_lag, x.size());
   for (int lag = 0; lag < max_lag; ++lag) {
     auto_corr[lag] =

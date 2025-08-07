@@ -52,7 +52,7 @@ namespace webrtc {
     std::visit(absl::Overload{
                    [&](const std::monostate&) {
                      Thread::Current()->ProcessMessages(0);
-                     Thread::Current()->SleepMs(delta.ms());
+                     webrtc::Thread::SleepMs(delta.ms());
                    },
                    [&](auto* clock) { clock->AdvanceTime(delta); },
                },

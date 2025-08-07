@@ -597,7 +597,7 @@ bool RtpVideoStreamReceiver2::OnReceivedPayloadData(
           rtp_packet.GetExtension<AbsoluteCaptureTimeExtension>()));
   if (packet_info.absolute_capture_time().has_value()) {
     packet_info.set_local_capture_clock_offset(
-        capture_clock_offset_updater_.ConvertsToTimeDela(
+        webrtc::CaptureClockOffsetUpdater::ConvertsToTimeDela(
             capture_clock_offset_updater_.AdjustEstimatedCaptureClockOffset(
                 packet_info.absolute_capture_time()
                     ->estimated_capture_clock_offset)));

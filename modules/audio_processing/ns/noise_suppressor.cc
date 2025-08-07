@@ -93,9 +93,9 @@ void FormExtendedFrame(ArrayView<const float, kNsFrameSize> frame,
                        ArrayView<float, kFftSize> extended_frame) {
   std::copy(old_data.begin(), old_data.end(), extended_frame.begin());
   std::copy(frame.begin(), frame.end(),
-            extended_frame.begin() + old_data.size());
-  std::copy(extended_frame.end() - old_data.size(), extended_frame.end(),
-            old_data.begin());
+            extended_frame.begin() + webrtc::ArrayView<float, 96>::size());
+  std::copy(extended_frame.end() - webrtc::ArrayView<float, 96>::size(),
+            extended_frame.end(), old_data.begin());
 }
 
 // Uses overlap-and-add to produce an output frame.
@@ -119,7 +119,7 @@ void DelaySignal(ArrayView<const float, kNsFrameSize> frame,
   constexpr size_t kSamplesFromFrame = kNsFrameSize - (kFftSize - kNsFrameSize);
   std::copy(delay_buffer.begin(), delay_buffer.end(), delayed_frame.begin());
   std::copy(frame.begin(), frame.begin() + kSamplesFromFrame,
-            delayed_frame.begin() + delay_buffer.size());
+            delayed_frame.begin() + webrtc::ArrayView<float, 96>::size());
 
   std::copy(frame.begin() + kSamplesFromFrame, frame.end(),
             delay_buffer.begin());

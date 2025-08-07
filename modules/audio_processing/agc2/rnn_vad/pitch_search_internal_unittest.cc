@@ -67,7 +67,8 @@ TEST(RnnVadTest, ComputeSlidingFrameSquareEnergies24kHzWithinTolerance) {
   ComputeSlidingFrameSquareEnergies24kHz(test_data.PitchBuffer24kHzView(),
                                          computed_output, cpu_features);
   auto square_energies_view = test_data.SquareEnergies24kHzView();
-  ExpectNearAbsolute({square_energies_view.data(), square_energies_view.size()},
+  ExpectNearAbsolute({square_energies_view.data(),
+                      webrtc::ArrayView<const float, 385>::size()},
                      computed_output, 1e-3f);
 }
 

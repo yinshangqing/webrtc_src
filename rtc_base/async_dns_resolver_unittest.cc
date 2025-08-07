@@ -64,7 +64,7 @@ TEST(AsyncDnsResolver, ResolveAfterDeleteDoesNotReturn) {
   bool done = false;
   resolver->Start(address, [&done] { done = true; });
   resolver.reset();                    // Deletes resolver.
-  Thread::Current()->SleepMs(1);       // Allows callback to execute
+  webrtc::Thread::SleepMs(1);          // Allows callback to execute
   EXPECT_FALSE(done);                  // Expect no result.
 }
 

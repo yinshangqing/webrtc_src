@@ -170,7 +170,7 @@ void SpectralFeaturesExtractor::ComputeAvgAndDerivatives(
   RTC_DCHECK_EQ(average.size(), first_derivative.size());
   RTC_DCHECK_EQ(first_derivative.size(), second_derivative.size());
   RTC_DCHECK_LE(average.size(), curr.size());
-  for (int i = 0; SafeLt(i, average.size()); ++i) {
+  for (int i = 0; SafeLt(i, webrtc::ArrayView<float, 6>::size()); ++i) {
     // Average, kernel: [1, 1, 1].
     average[i] = curr[i] + prev1[i] + prev2[i];
     // First derivative, kernel: [1, 0, - 1].

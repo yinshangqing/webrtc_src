@@ -223,7 +223,7 @@ TEST(FakeClock, SettingTimeWakesThreads) {
   // Wait for a bit for the worker thread to be started and enter its socket
   // select(). Otherwise this test would be trivial since the worker thread
   // would process the event as soon as it was started.
-  Thread::Current()->SleepMs(1000);
+  webrtc::Thread::SleepMs(1000);
 
   // Advance the fake clock, expecting the worker thread to wake up
   // and dispatch the message instantly.

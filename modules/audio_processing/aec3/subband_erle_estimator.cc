@@ -249,7 +249,7 @@ void SubbandErleEstimator::UpdateAccumulatedSpectra(
     std::transform(E2[ch].begin(), E2[ch].end(), st.E2[ch].begin(),
                    st.E2[ch].begin(), std::plus<float>());
 
-    for (size_t k = 0; k < X2.size(); ++k) {
+    for (size_t k = 0; k < webrtc::ArrayView<const float, 65>::size(); ++k) {
       st.low_render_energy[ch][k] =
           st.low_render_energy[ch][k] || X2[k] < kX2BandEnergyThreshold;
     }

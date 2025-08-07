@@ -232,7 +232,7 @@ bool TestConnectivity(const SocketAddress& src, const IPAddress& dst) {
   size_t len = strlen(buf);
   int sent = client->SendTo(buf, len, server->GetLocalAddress());
 
-  Thread::Current()->SleepMs(100);
+  webrtc::Thread::SleepMs(100);
   Buffer payload;
   Socket::ReceiveBuffer receive_buffer(payload);
   int received = server->RecvFrom(receive_buffer);
