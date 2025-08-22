@@ -16,6 +16,23 @@
       "message": "Test failing because I forgot to add the field trial name to field_trials.py",
       "revId": "98a8b1ee338d4a3ade91dd5163afa0a95debc6e9",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dd5da34c_19cd9900",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2025-08-22T20:01:35Z",
+      "side": 1,
+      "message": "# Fatal error in: ../../api/field_trials_registry.cc, line 27\n# last system error: 0\n# Check failed: absl::c_linear_search(kRegisteredFieldTrials, key) || test_keys_.contains(key)\n# WebRTC-RTP-Lifetime is not registered, see g3doc/field-trials.md.*** SIGABRT received at time\u003d1755865111 on cpu 5 ***\n\nDon\u0027t use a field trial before registering it....",
+      "revId": "98a8b1ee338d4a3ade91dd5163afa0a95debc6e9",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
