@@ -33,6 +33,24 @@
       "message": "This seems like an awful amount of boilerplate to get one specific test running - are you sure we can\u0027t use some other integration test class to achieve this?",
       "revId": "e8ef378ca2d2cb48a32e1899d3797f109abc7dee",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0e79aaa7_acb9b4a4",
+        "filename": "pc/rtc_stats_integrationtest.cc",
+        "patchSetId": 6
+      },
+      "lineNbr": 1264,
+      "author": {
+        "id": 5142
+      },
+      "writtenOn": "2025-08-25T09:14:47Z",
+      "side": 1,
+      "message": "I want the test to control the negotiation steps because in a follow-up CL I want to break this up and do half of a negotiation, call getStats, and then complete it. But agree there is a lot of boilerplate, maybe I can move some of it to PeerConnectionTestWrapper, basically add blocking versions of CreateOffer/CreateAnswer/SetLocalDescription/SetRemoteDescription or what do you think?",
+      "parentUuid": "a5b5f98b_6c44b5f8",
+      "revId": "e8ef378ca2d2cb48a32e1899d3797f109abc7dee",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
