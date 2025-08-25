@@ -50,6 +50,24 @@
       "message": "We should wait with this until after the next WG meeting where\nhttps://github.com/w3c/webrtc-stats/issues/805\nis on the agenda.",
       "revId": "98a8b1ee338d4a3ade91dd5163afa0a95debc6e9",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4608ddc2_c9a48090",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5142
+      },
+      "writtenOn": "2025-08-25T08:50:38Z",
+      "side": 1,
+      "message": "It\u0027s behind a flag so we can land this CL and unblock progress, even if we decide to change our minds it\u0027s easier to tweak this feature than to re-write it (I want to use flag + test class for outbound-rtp changes too). That said I am skeptical that we will change our minds on this because RTP lifetime is inherently different due to SDP signaling and early media reasons and the core issue about SSRC in SDP hasn\u0027t changed.\n\nI\u0027ve commented on that issue to clarify even though that issue is mainly about data channels and not RTP.",
+      "parentUuid": "abe9514e_343f3480",
+      "revId": "98a8b1ee338d4a3ade91dd5163afa0a95debc6e9",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
