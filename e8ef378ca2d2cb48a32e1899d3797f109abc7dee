@@ -51,6 +51,24 @@
       "parentUuid": "a5b5f98b_6c44b5f8",
       "revId": "e8ef378ca2d2cb48a32e1899d3797f109abc7dee",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bcbbbbfb_4ec6fb7a",
+        "filename": "pc/rtc_stats_integrationtest.cc",
+        "patchSetId": 6
+      },
+      "lineNbr": 1264,
+      "author": {
+        "id": 5142
+      },
+      "writtenOn": "2025-08-25T11:59:05Z",
+      "side": 1,
+      "message": "Done, boilerplate code moved to test wrapper, now the tests only need to do \"ListenForRemoteIceCandidates + AwaitNegotiation + AwaitAddRemoteIceCandidates\".",
+      "parentUuid": "0e79aaa7_acb9b4a4",
+      "revId": "e8ef378ca2d2cb48a32e1899d3797f109abc7dee",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
