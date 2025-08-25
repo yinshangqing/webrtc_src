@@ -68,6 +68,24 @@
       "parentUuid": "abe9514e_343f3480",
       "revId": "98a8b1ee338d4a3ade91dd5163afa0a95debc6e9",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "78f9c40d_82cdde66",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3350241
+      },
+      "writtenOn": "2025-08-25T13:44:15Z",
+      "side": 1,
+      "message": "the problem is that we should be consistent across object types. And note that we already have members like datachannel id that only get populated later (but earlier than expected, https://github.com/w3c/webrtc-pc/issues/3071)\n\nLanding behind flag works for me.",
+      "parentUuid": "4608ddc2_c9a48090",
+      "revId": "98a8b1ee338d4a3ade91dd5163afa0a95debc6e9",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
