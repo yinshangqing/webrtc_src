@@ -86,6 +86,24 @@
       "parentUuid": "4608ddc2_c9a48090",
       "revId": "98a8b1ee338d4a3ade91dd5163afa0a95debc6e9",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "65d1f6ad_135cc91c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5142
+      },
+      "writtenOn": "2025-08-26T07:22:35Z",
+      "side": 1,
+      "message": "\u003e note that we already have members like datachannel id that only get populated later\n\nI would be more concerned about the backwards compat risk of having an inbound-rtp that exists without an ssrc value than the backwards compat risk of not having an inbound-rtp stats object present, especially since if we\u0027re only talking about the moment of time when the inbound-rtp stats object contains zero data (other than possibly the ssrc value itself)",
+      "parentUuid": "78f9c40d_82cdde66",
+      "revId": "98a8b1ee338d4a3ade91dd5163afa0a95debc6e9",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
