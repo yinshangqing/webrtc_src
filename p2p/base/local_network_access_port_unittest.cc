@@ -132,8 +132,8 @@ class LocalNetworkAccessPortTest
     };
 
     auto turn_port = TurnPort::Create(args, /*min_port=*/0, /*max_port=*/0);
-    turn_port->SignalPortComplete.connect(
-        this, &LocalNetworkAccessPortTest::OnPortComplete);
+    turn_port->SubscribePortComplete(
+        [this](Port* port) { OnPortComplete(port); });
     turn_port->SignalPortError.connect(
         this, &LocalNetworkAccessPortTest::OnPortError);
 
@@ -155,8 +155,8 @@ class LocalNetworkAccessPortTest
 
     auto stun_port = StunPort::Create(
         params, 0, 0, {SocketAddress(server_address, 5000)}, std::nullopt);
-    stun_port->SignalPortComplete.connect(
-        this, &LocalNetworkAccessPortTest::OnPortComplete);
+    stun_port->SubscribePortComplete(
+        [this](Port* port) { OnPortComplete(port); });
     stun_port->SignalPortError.connect(
         this, &LocalNetworkAccessPortTest::OnPortError);
 
