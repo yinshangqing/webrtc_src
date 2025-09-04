@@ -2538,7 +2538,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -2587,7 +2587,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -2635,7 +2635,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -2683,7 +2683,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -2731,7 +2731,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -2779,7 +2779,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -2827,7 +2827,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -2875,7 +2875,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -2923,7 +2923,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -2971,7 +2971,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3019,7 +3019,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3068,7 +3068,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3118,7 +3118,7 @@
           ],
           "dimensions": {
             "cores": "12",
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3168,7 +3168,7 @@
           ],
           "dimensions": {
             "cores": "12",
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3217,7 +3217,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3265,7 +3265,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3313,7 +3313,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3361,7 +3361,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3409,7 +3409,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3457,7 +3457,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3505,7 +3505,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3553,7 +3553,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3602,7 +3602,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3651,7 +3651,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3700,7 +3700,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3749,7 +3749,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3798,7 +3798,7 @@
           ],
           "dimensions": {
             "cores": "12",
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3848,7 +3848,7 @@
           ],
           "dimensions": {
             "cores": "12",
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3897,7 +3897,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3945,7 +3945,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -3993,7 +3993,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -4041,7 +4041,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -4089,7 +4089,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -4137,7 +4137,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -4185,7 +4185,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -4234,7 +4234,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -4283,7 +4283,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -4331,7 +4331,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -4379,7 +4379,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
@@ -4427,7 +4427,7 @@
             }
           ],
           "dimensions": {
-            "cpu": "x86-64",
+            "cpu": "arm64",
             "os": "Mac-15"
           },
           "named_caches": [
