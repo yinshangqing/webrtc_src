@@ -66,12 +66,12 @@
 #include "rtc_base/ip_address.h"
 #include "rtc_base/logging.h"
 #include "rtc_base/net_helper.h"
+#include "rtc_base/net_helpers.h"
 #include "rtc_base/network.h"
 #include "rtc_base/network/received_packet.h"
 #include "rtc_base/network/sent_packet.h"
 #include "rtc_base/network_constants.h"
 #include "rtc_base/network_route.h"
-#include "rtc_base/platform_thread_types.h"
 #include "rtc_base/socket.h"
 #include "rtc_base/socket_address.h"
 #include "rtc_base/thread.h"
@@ -2064,9 +2064,9 @@ Connection* P2PTransportChannel::FindNextPingableConnection() {
   }
 }
 
-int64_t P2PTransportChannel::GetLastPingSentMs() const {
+Timestamp P2PTransportChannel::GetLastPingSent() const {
   RTC_DCHECK_RUN_ON(network_thread_);
-  return last_ping_sent_.ms();
+  return last_ping_sent_;
 }
 
 void P2PTransportChannel::SendPingRequest(const Connection* connection) {

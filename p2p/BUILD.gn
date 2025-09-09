@@ -366,6 +366,7 @@ rtc_source_set("ice_agent_interface") {
     ":ice_switch_reason",
     ":transport_description",
     "../api:array_view",
+    "../api/units:timestamp",
   ]
 }
 
@@ -381,6 +382,8 @@ rtc_library("ice_controller_interface") {
     ":p2p_transport_channel_ice_field_trials",
     ":transport_description",
     "../api:array_view",
+    "../api/units:time_delta",
+    "../api/units:timestamp",
     "../rtc_base:checks",
     "../rtc_base/system:rtc_export",
   ]
