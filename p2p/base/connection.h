@@ -460,16 +460,6 @@ class RTC_EXPORT Connection : public CandidatePairInterface {
 
   void DeregisterDtlsPiggyback() { dtls_stun_piggyback_callbacks_.reset(); }
 
-  // TODO: bugs.webrtc.org/439515766 - Make this helper an identity or remove it
-  // when all users provide time queried from `Clock` and passed around with
-  // 'Timestamp' type. Connection class is sensative to current time rounding.
-  // While users pass in `TimeMillis()` as current time, use the same rounding.
-  // At the same time steer users into passing time using `Timestamp` type
-  // queried from a Clock.
-  static constexpr Timestamp AlignTime(Timestamp time) {
-    return Timestamp::Millis(time.us() / 1000);
-  }
-
  protected:
   // A ConnectionRequest is a simple STUN ping used to determine writability.
   class ConnectionRequest;
@@ -516,7 +506,7 @@ class RTC_EXPORT Connection : public CandidatePairInterface {
   const Environment& env() { return env_; }
   ConnectionInfo& mutable_stats() { return stats_; }
   RateTracker& send_rate_tracker() { return send_rate_tracker_; }
-  void set_last_send_data(Timestamp now) { last_send_data_ = AlignTime(now); }
+  void set_last_send_data(Timestamp now) { last_send_data_ = now; }
 
  private:
   // Update the local candidate based on the mapped address attribute.

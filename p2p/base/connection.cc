@@ -257,7 +257,7 @@ Connection::Connection(const Environment& env,
       last_ping_response_received_(Timestamp::Zero()),
       receiving_unchanged_since_(Timestamp::Zero()),
       state_(IceCandidatePairState::WAITING),
-      time_created_(AlignTime(env_.clock().CurrentTime())),
+      time_created_(env_.clock().CurrentTime()),
       delta_internal_unix_epoch_(Timestamp::Millis(TimeUTCMillis()) -
                                  time_created_),
       field_trials_(&kDefaultFieldTrials),
@@ -344,7 +344,6 @@ void Connection::set_write_state(WriteState value) {
 }
 
 void Connection::UpdateReceiving(Timestamp now) {
-  now = AlignTime(now);
   RTC_DCHECK_RUN_ON(network_thread_);
   bool receiving;
   if (LastPingSent() < LastPingResponseReceived()) {
@@ -506,7 +505,7 @@ void Connection::OnReadPacket(const ReceivedIpPacket& packet) {
           packet.payload().size(), addr, &msg, &remote_ufrag)) {
     // The packet did not parse as a valid STUN message
     // This is a data packet, pass it along.
-    last_data_received_ = AlignTime(env_.clock().CurrentTime());
+    last_data_received_ = env_.clock().CurrentTime();
     UpdateReceiving(last_data_received_);
     recv_rate_tracker_.AddSamples(packet.payload().size());
     stats_.packets_received++;
@@ -689,7 +688,7 @@ void Connection::HandleStunBindingOrGoogPingRequest(IceMessage* msg) {
       last_ping_response_received_ <= Timestamp::Zero()) {
     if (local_candidate().is_relay() || local_candidate().is_prflx() ||
         remote_candidate().is_relay() || remote_candidate().is_prflx()) {
-      const Timestamp now = AlignTime(env_.clock().CurrentTime());
+      const Timestamp now = env_.clock().CurrentTime();
       if (last_ping_sent_ + kMinExtraPingDelay <= now) {
         RTC_LOG(LS_INFO) << ToString()
                          << "WebRTC-ExtraICEPing/Sending extra ping"
@@ -1011,7 +1010,6 @@ void Connection::set_selected(bool selected) {
 }
 
 void Connection::UpdateState(Timestamp now) {
-  now = AlignTime(now);
   RTC_DCHECK_RUN_ON(network_thread_);
   RTC_DCHECK(port_) << ToDebugId() << ": port_ null in UpdateState()";
   if (!port_)
@@ -1094,7 +1092,6 @@ void Connection::Ping() {
 
 void Connection::Ping(Timestamp now,
                       std::unique_ptr<StunByteStringAttribute> delta) {
-  now = AlignTime(now);
   RTC_DCHECK_RUN_ON(network_thread_);
   RTC_DCHECK(port_) << ToDebugId() << ": port_ null in Ping()";
   if (!port_)
@@ -1227,7 +1224,7 @@ Timestamp Connection::LastPingReceived() const {
 
 void Connection::ReceivedPing(const std::optional<std::string>& request_id) {
   RTC_DCHECK_RUN_ON(network_thread_);
-  last_ping_received_ = AlignTime(env_.clock().CurrentTime());
+  last_ping_received_ = env_.clock().CurrentTime();
   last_ping_id_received_ = request_id;
   UpdateReceiving(last_ping_received_);
 }
@@ -1249,8 +1246,7 @@ void Connection::HandlePiggybackCheckAcknowledgementIfAny(StunMessage* msg) {
       RTC_LOG_V(sev) << ToString()
                      << ": Received piggyback STUN ping response, id="
                      << hex_encode(request_id);
-      const TimeDelta rtt =
-          AlignTime(env_.clock().CurrentTime()) - iter->sent_time;
+      const TimeDelta rtt = env_.clock().CurrentTime() - iter->sent_time;
       ReceivedPingResponse(rtt, request_id, iter->nomination);
     }
   }
@@ -1281,7 +1277,7 @@ void Connection::ReceivedPingResponse(
     acked_nomination_ = nomination.value();
   }
 
-  Timestamp now = AlignTime(env_.clock().CurrentTime());
+  Timestamp now = env_.clock().CurrentTime();
   total_round_trip_time_ += rtt;
   current_round_trip_time_ = rtt;
   rtt_estimate_.AddSample(now.ms(), rtt.ms());
@@ -1333,7 +1329,6 @@ bool Connection::active() const {
 }
 
 bool Connection::dead(Timestamp now) const {
-  now = AlignTime(now);
   RTC_DCHECK_RUN_ON(network_thread_);
   if (LastReceived() > Timestamp::Zero()) {
     // If it has ever received anything, we keep it alive
@@ -1840,7 +1835,6 @@ bool Connection::rtt_converged() const {
 
 bool Connection::missing_responses(Timestamp now) const {
   RTC_DCHECK_RUN_ON(network_thread_);
-  now = AlignTime(now);
   if (pings_since_last_response_.empty()) {
     return false;
   }
