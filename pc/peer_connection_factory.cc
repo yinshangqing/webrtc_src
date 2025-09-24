@@ -102,6 +102,8 @@ PeerConnectionFactory::PeerConnectionFactory(
     : env_(env),
       context_(context ? context
                        : ConnectionContext::Create(env_, dependencies)),
+      // TODO(tommi): `media_engine()` shouldn't be referenced here since we're
+      // not on the worker thread.
       codec_vendor_(context_->media_engine(),
                     context_->use_rtx(),
                     env_.field_trials()),
@@ -139,6 +141,8 @@ void PeerConnectionFactory::SetOptions(const Options& options) {
 RtpCapabilities PeerConnectionFactory::GetRtpSenderCapabilities(
     MediaType kind) const {
   RTC_DCHECK_RUN_ON(signaling_thread());
+  // TODO(tommi): We shouldn't be referencing the media engine here on the
+  // signaling thread.
   switch (kind) {
     case MediaType::AUDIO: {
       Codecs cricket_codecs;
@@ -205,6 +209,7 @@ void PeerConnectionFactory::StopAecDump() {
 
 MediaEngineInterface* PeerConnectionFactory::media_engine() const {
   RTC_DCHECK(context_);
+  // TODO(tommi): Require this method to be called on the worker thread.
   return context_->media_engine();
 }
 
@@ -343,7 +348,7 @@ std::unique_ptr<Call> PeerConnectionFactory::CreateCall_w(
   RTC_DCHECK_RUN_ON(worker_thread());
 
   CallConfig call_config(env, network_thread());
-  if (!media_engine() || !context_->call_factory()) {
+  if (!context_->media_engine() || !context_->call_factory()) {
     return nullptr;
   }
   call_config.audio_state = media_engine()->voice().GetAudioState();
