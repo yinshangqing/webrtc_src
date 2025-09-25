@@ -1700,6 +1700,72 @@ TEST_F(MediaSessionDescriptionFactoryTest,
   EXPECT_EQ(webrtc::kSctpSendBufferSize, dcd_answer->max_message_size());
 }
 
+TEST_F(MediaSessionDescriptionFactoryTest,
+       TestCreateDataAnswerToOfferWithSctpInit) {
+  MediaSessionOptions opts;
+  opts.use_sctp_snap = true;
+  AddDataSection(RtpTransceiverDirection::kSendRecv, &opts);
+  std::unique_ptr<SessionDescription> offer =
+      f1_.CreateOfferOrError(opts, nullptr).MoveValue();
+  ASSERT_TRUE(offer.get());
+  ContentInfo* dc_offer = offer->GetContentByName("2");
+  ASSERT_TRUE(dc_offer);
+  SctpDataContentDescription* dcd_offer =
+      dc_offer->media_description()->as_sctp();
+  ASSERT_TRUE(dcd_offer);
+  EXPECT_NE(dcd_offer->sctp_init(), std::nullopt);
+  dcd_offer->set_sctp_init(std::nullopt);
+  std::unique_ptr<SessionDescription> answer =
+      f2_.CreateAnswerOrError(offer.get(), opts, nullptr).MoveValue();
+  const ContentInfo* dc_answer = answer->GetContentByName("2");
+  ASSERT_TRUE(dc_answer);
+  const SctpDataContentDescription* dcd_answer =
+      dc_answer->media_description()->as_sctp();
+  EXPECT_FALSE(dc_answer->rejected);
+  EXPECT_EQ(dcd_answer->sctp_init(), std::nullopt);
+}
+
+TEST_F(MediaSessionDescriptionFactoryTest,
+       TestCreateOfferAfterAnswerWithoutSctpInit) {
+  MediaSessionOptions opts;
+  opts.use_sctp_snap = true;
+  AddDataSection(RtpTransceiverDirection::kSendRecv, &opts);
+  std::unique_ptr<SessionDescription> offer =
+      f1_.CreateOfferOrError(opts, nullptr).MoveValue();
+  ASSERT_TRUE(offer.get());
+  ContentInfo* dc_offer = offer->GetContentByName("2");
+  ASSERT_TRUE(dc_offer);
+  SctpDataContentDescription* dcd_offer =
+      dc_offer->media_description()->as_sctp();
+  ASSERT_TRUE(dcd_offer);
+  EXPECT_NE(dcd_offer->sctp_init(), std::nullopt);
+  dcd_offer->set_sctp_init(std::nullopt);
+  std::unique_ptr<SessionDescription> answer =
+      f2_.CreateAnswerOrError(offer.get(), opts, nullptr).MoveValue();
+  const ContentInfo* dc_answer = answer->GetContentByName("2");
+  ASSERT_TRUE(dc_answer);
+  const SctpDataContentDescription* dcd_answer =
+      dc_answer->media_description()->as_sctp();
+  EXPECT_FALSE(dc_answer->rejected);
+  EXPECT_EQ(dcd_answer->sctp_init(), std::nullopt);
+
+  std::unique_ptr<SessionDescription> reoffer =
+      f2_.CreateOfferOrError(opts, nullptr).MoveValue();
+  ASSERT_TRUE(reoffer.get());
+  ContentInfo* dc_reoffer = reoffer->GetContentByName("2");
+  ASSERT_TRUE(dc_reoffer);
+  SctpDataContentDescription* dcd_reoffer =
+      dc_reoffer->media_description()->as_sctp();
+  ASSERT_TRUE(dcd_reoffer);
+  EXPECT_FALSE(dc_reoffer->rejected);
+  EXPECT_NE(dcd_reoffer->sctp_init(), std::nullopt);
+}
+// Add more SNAP tests here:
+// - two calls to createOffer without SLD get different cookie
+// - subsequent createOffer after SLD retains old cookie
+// - subsequent createOffer after offer without cookie has new cookie (or stale
+// cookie?)
+
 // Verifies that the order of the media contents in the offer is preserved in
 // the answer.
 TEST_F(MediaSessionDescriptionFactoryTest, TestCreateAnswerContentOrder) {

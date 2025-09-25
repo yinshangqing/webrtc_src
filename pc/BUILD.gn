@@ -1451,6 +1451,7 @@ rtc_library("webrtc_sdp") {
     "../p2p:port_interface",
     "../p2p:transport_description",
     "../p2p:transport_info",
+    "../rtc_base:base64",
     "../rtc_base:checks",
     "../rtc_base:crypto_random",
     "../rtc_base:ip_address",
