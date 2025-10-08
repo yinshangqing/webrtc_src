@@ -210,6 +210,8 @@ struct AdaptsToLinkCapacityParams {
   SimulatedNetwork::Config network_config;
   bool send_as_ect1 = true;
   TimeDelta expected_adaption_time;
+  double expected_max_above_capacity = 1.1;
+  double expected_min_below_capacity = 0.7;
 };
 
 class AdaptsToLinkCapacityTest
@@ -232,8 +234,10 @@ TEST_P(AdaptsToLinkCapacityTest, AdaptsToLinkCapacity) {
     send_rate = scream.OnTransportPacketsFeedback(feedback);
   }
 
-  EXPECT_LT(send_rate, 1.1 * params.network_config.link_capacity);
-  EXPECT_GT(send_rate, 0.7 * params.network_config.link_capacity);
+  EXPECT_LT(send_rate, params.expected_max_above_capacity *
+                           params.network_config.link_capacity);
+  EXPECT_GT(send_rate, params.expected_min_below_capacity *
+                           params.network_config.link_capacity);
 
   DataRate min_rate_after_adaption = send_rate;
   DataRate max_rate_after_adaption = send_rate;
@@ -245,8 +249,10 @@ TEST_P(AdaptsToLinkCapacityTest, AdaptsToLinkCapacity) {
     min_rate_after_adaption = std::min(min_rate_after_adaption, send_rate);
     max_rate_after_adaption = std::max(max_rate_after_adaption, send_rate);
   }
-  EXPECT_LT(max_rate_after_adaption, 1.1 * params.network_config.link_capacity);
-  EXPECT_GT(min_rate_after_adaption, 0.7 * params.network_config.link_capacity);
+  EXPECT_LT(max_rate_after_adaption, params.expected_max_above_capacity *
+                                         params.network_config.link_capacity);
+  EXPECT_GT(min_rate_after_adaption, params.expected_min_below_capacity *
+                                         params.network_config.link_capacity);
 
   RTC_LOG(LS_INFO) << " min_rate_after_adaption: " << min_rate_after_adaption
                    << " max_rate_after_adaption: " << max_rate_after_adaption;
@@ -274,8 +280,16 @@ INSTANTIATE_TEST_SUITE_P(
                                .link_capacity = DataRate::KilobitsPerSec(5000)},
             .send_as_ect1 =
                 false,  // Adapt only due to loss when queues overflow.
-            .expected_adaption_time = TimeDelta::Seconds(10)}),
-
+            .expected_adaption_time = TimeDelta::Seconds(10)},
+        AdaptsToLinkCapacityParams{
+            .network_config = {.queue_delay_ms = 10,
+                               .link_capacity = DataRate::KilobitsPerSec(2000)},
+            .send_as_ect1 = false,  // Adapt only to delay.
+            .expected_adaption_time = TimeDelta::Seconds(5),
+            // TODO: bugs.webrtc.org/447037083 - The delay based adaptation seem
+            // to vary too much.
+            .expected_max_above_capacity = 2.0,
+            .expected_min_below_capacity = 0.3}),
     [](const testing::TestParamInfo<AdaptsToLinkCapacityParams>& info) {
       const AdaptsToLinkCapacityParams& params = info.param;
       return absl::StrCat(
@@ -285,7 +299,7 @@ INSTANTIATE_TEST_SUITE_P(
           (params.network_config.queue_length_packets == 0)
               ? "Infinite"
               : absl::StrCat(params.network_config.queue_length_packets),
-          "_SendAsEct", params.send_as_ect1 ? "1" : "0");
+          "_SendAs", params.send_as_ect1 ? "Ect1" : "NotEct");
     });
 
 }  // namespace
