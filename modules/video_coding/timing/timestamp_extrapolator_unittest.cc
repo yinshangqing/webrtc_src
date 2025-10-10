@@ -388,7 +388,7 @@ TEST(TimestampExtrapolatorTest, DoesNotSetInvalidConfig) {
   EXPECT_EQ(config.outlier_rejection_startup_delay, 300);
   EXPECT_EQ(config.outlier_rejection_max_consecutive, 150);
   EXPECT_EQ(config.outlier_rejection_forgetting_factor, 0.999);
-  EXPECT_FALSE(config.outlier_rejection_stddev.has_value());
+  EXPECT_EQ(config.outlier_rejection_stddev, 2.0);
   EXPECT_EQ(config.alarm_threshold, 60000);
   EXPECT_EQ(config.acc_drift, 6600);
   EXPECT_EQ(config.acc_max_error, 7000);
