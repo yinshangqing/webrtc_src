@@ -186,6 +186,8 @@ size_t SessionDescriptionInternal::mediasection_count() const {
   return description_ ? description_->contents().size() : 0u;
 }
 
+SessionDescriptionInterface::~SessionDescriptionInterface() = default;
+
 void SessionDescriptionInterface::RelinquishThreadOwnership() {
   // Ideally we should require that the method can only be called from the
   // thread that the sequence checker is currently attached to. However that's
