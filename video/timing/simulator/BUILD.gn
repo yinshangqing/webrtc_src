@@ -37,6 +37,9 @@ if (rtc_enable_protobuf) {
       "../../../rtc_base:logging",
       "../../../rtc_base:macromagic",
       "../../../video",
+      "//third_party/abseil-cpp/absl/base:nullability",
+      "//third_party/abseil-cpp/absl/container:flat_hash_set",
+      "//third_party/abseil-cpp/absl/container:inlined_vector",
     ]
   }
 
@@ -66,6 +69,7 @@ if (rtc_enable_protobuf) {
         "../../../test:create_test_environment",
         "../../../test:test_support",
         "test",
+        "//third_party/abseil-cpp/absl/functional:any_invocable",
       ]
     }
   }
