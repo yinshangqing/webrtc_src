@@ -445,6 +445,7 @@ rtc_library("video_coding_utility") {
     "../../api/task_queue",
     "../../api/units:data_rate",
     "../../api/units:time_delta",
+    "../../api/units:timestamp",
     "../../api/video:encoded_frame",
     "../../api/video:encoded_image",
     "../../api/video:video_adaptation",
@@ -482,6 +483,22 @@ rtc_library("video_coding_utility") {
     "svc:scalability_mode_util",
     "//third_party/abseil-cpp/absl/numeric:bits",
     "//third_party/abseil-cpp/absl/strings:string_view",
+  ]
+}
+
+rtc_library("encoder_speed_controller_impl") {
+  visibility = [ "*" ]
+  sources = [
+    "utility/encoder_speed_controller_impl.cc",
+    "utility/encoder_speed_controller_impl.h",
+  ]
+  deps = [
+    "../../api:array_view",
+    "../../api/units:time_delta",
+    "../../api/units:timestamp",
+    "../../api/video_codecs:video_codecs_api",
+    "../../rtc_base:checks",
+    "../../rtc_base:logging",
   ]
 }
 
@@ -1228,6 +1245,7 @@ if (rtc_include_tests) {
       "utility/bandwidth_quality_scaler_unittest.cc",
       "utility/corruption_detection_settings_generator_unittest.cc",
       "utility/decoded_frames_history_unittest.cc",
+      "utility/encoder_speed_controller_impl_unittest.cc",
       "utility/frame_dropper_unittest.cc",
       "utility/frame_sampler_unittest.cc",
       "utility/framerate_controller_deprecated_unittest.cc",
@@ -1252,6 +1270,7 @@ if (rtc_include_tests) {
       ":chain_diff_calculator",
       ":codec_globals_headers",
       ":encoded_frame",
+      ":encoder_speed_controller_impl",
       ":frame_dependencies_calculator",
       ":frame_helpers",
       ":frame_sampler",
