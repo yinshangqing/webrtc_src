@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4d717b72_693b27ff",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5100
+      },
+      "writtenOn": "2025-11-03T07:32:36Z",
+      "side": 1,
+      "message": "Great change! LGTM with one question.",
+      "revId": "296b3fe4fa777428b559221c9f0822ce13c3f2c8",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ac831e8d_6339b9b7",
+        "filename": "audio/channel_receive.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 386,
+      "author": {
+        "id": 5100
+      },
+      "writtenOn": "2025-11-03T07:32:36Z",
+      "side": 1,
+      "message": "Nit: Can this still be true? Can\u0027t we just change this to `ResendPackets(nack_list.data(), static_cast\u003cint\u003e(nack_list.size()));`?",
+      "range": {
+        "startLine": 385,
+        "startChar": 6,
+        "endLine": 386,
+        "endChar": 19
+      },
+      "revId": "296b3fe4fa777428b559221c9f0822ce13c3f2c8",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
