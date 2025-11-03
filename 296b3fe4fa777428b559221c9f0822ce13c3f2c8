@@ -39,6 +39,30 @@
       },
       "revId": "296b3fe4fa777428b559221c9f0822ce13c3f2c8",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "51d76175_0676e051",
+        "filename": "audio/channel_receive.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 386,
+      "author": {
+        "id": 8038
+      },
+      "writtenOn": "2025-11-03T08:35:16Z",
+      "side": 1,
+      "message": "Right, seems very outdated. Removed (also removed ResendPackets function and call rtcp module directly).",
+      "parentUuid": "ac831e8d_6339b9b7",
+      "range": {
+        "startLine": 385,
+        "startChar": 6,
+        "endLine": 386,
+        "endChar": 19
+      },
+      "revId": "296b3fe4fa777428b559221c9f0822ce13c3f2c8",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
