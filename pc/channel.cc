@@ -409,7 +409,7 @@ void BaseChannel::OnNetworkRouteChanged(
 }
 
 void BaseChannel::SetFirstPacketReceivedCallback(
-    std::function<void()> callback) {
+    absl::AnyInvocable<void() &&> callback) {
   RTC_DCHECK_RUN_ON(network_thread());
   RTC_DCHECK(!on_first_packet_received_ || !callback);
 
@@ -422,7 +422,8 @@ void BaseChannel::SetFirstPacketReceivedCallback(
   on_first_packet_received_ = std::move(callback);
 }
 
-void BaseChannel::SetFirstPacketSentCallback(std::function<void()> callback) {
+void BaseChannel::SetFirstPacketSentCallback(
+    absl::AnyInvocable<void() &&> callback) {
   RTC_DCHECK_RUN_ON(network_thread());
   RTC_DCHECK(!on_first_packet_sent_ || !callback);
 
@@ -478,8 +479,7 @@ bool BaseChannel::SendPacket(bool rtcp,
   }
 
   if (on_first_packet_sent_ && options.info_signaled_after_sent.is_media) {
-    on_first_packet_sent_();
-    on_first_packet_sent_ = nullptr;
+    std::move(on_first_packet_sent_)();
   }
 
   return rtcp ? rtp_transport_->SendRtcpPacket(packet, options, PF_SRTP_BYPASS)
@@ -491,8 +491,7 @@ void BaseChannel::OnRtpPacket(const RtpPacketReceived& parsed_packet) {
   RTC_DCHECK(network_initialized());
 
   if (on_first_packet_received_) {
-    on_first_packet_received_();
-    on_first_packet_received_ = nullptr;
+    std::move(on_first_packet_received_)();
   }
 
   if (!srtp_active() && srtp_required_) {
