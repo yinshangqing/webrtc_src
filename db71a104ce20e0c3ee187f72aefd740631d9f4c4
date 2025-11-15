@@ -16,6 +16,29 @@
       "message": "A suspected cause of a Chrome error was that this signal was not unsubscribed from. Adding API to allow unsubscription.",
       "revId": "db71a104ce20e0c3ee187f72aefd740631d9f4c4",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dac014f9_452e4145",
+        "filename": "rtc_base/network.h",
+        "patchSetId": 1
+      },
+      "lineNbr": 199,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2025-11-15T09:55:38Z",
+      "side": 1,
+      "message": "add the tag parameter name for the subscribe and unsubscribe methods.\n```suggestion\n  void SubscribeNetworksChanged(void* tag, absl::AnyInvocable\u003cvoid()\u003e callback);\n  void UnsubscribeNetworksChanged(void* tag);\n```",
+      "range": {
+        "startLine": 198,
+        "startChar": 0,
+        "endLine": 199,
+        "endChar": 41
+      },
+      "revId": "db71a104ce20e0c3ee187f72aefd740631d9f4c4",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
