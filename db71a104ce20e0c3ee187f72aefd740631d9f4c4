@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d8633f76_7c5b5b9d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2025-11-15T04:35:35Z",
+      "side": 1,
+      "message": "A suspected cause of a Chrome error was that this signal was not unsubscribed from. Adding API to allow unsubscription.",
+      "revId": "db71a104ce20e0c3ee187f72aefd740631d9f4c4",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
