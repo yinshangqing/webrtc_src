@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "db307386_c9f7cfde",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 7529
+      },
+      "writtenOn": "2025-11-21T19:47:04Z",
+      "side": 1,
+      "message": "This fixes a build failure in a particular internal build configuration, hence submitting for review.",
+      "revId": "ed21762fdcf43d94917c01339e615e30f7ee7f97",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
