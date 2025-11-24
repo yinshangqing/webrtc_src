@@ -1,0 +1,39 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "88dec52c_c0666670",
+        "filename": "rtc_base/time_utils.cc",
+        "patchSetId": 6
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2025-11-24T19:08:17Z",
+      "side": 1,
+      "message": "You can use // IWYU pragma: keep to make the IWYU bot behave if this is too complicated.",
+      "fixSuggestions": [
+        {
+          "fixId": "0eb5aada_92a3d999",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "rtc_base/time_utils.cc",
+              "range": {
+                "startLine": 27,
+                "startChar": 0,
+                "endLine": 28,
+                "endChar": 0
+              },
+              "replacement": "#include \"rtc_base/numerics/safe_conversions.h\"  // IWYU pragma: keep\n"
+            }
+          ]
+        }
+      ],
+      "revId": "bfef011178671de9a4d6b342b37805d2f7e07fb9",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
