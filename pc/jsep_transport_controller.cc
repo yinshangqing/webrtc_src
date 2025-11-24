@@ -503,6 +503,7 @@ RTCError JsepTransportController::RollbackTransports() {
 }
 
 RTCError JsepTransportController::RollbackTransports_n() {
+  // TODO(tommi): Modifies `transports_`.
   bundles_.Rollback();
   if (!transports_.RollbackTransports()) {
     LOG_AND_RETURN_ERROR(RTCErrorType::INTERNAL_ERROR,
@@ -530,8 +531,9 @@ JsepTransportController::CreateIceTransport(const std::string& transport_name,
 }
 
 std::unique_ptr<DtlsTransportInternal>
-JsepTransportController::CreateDtlsTransport(const ContentInfo& content_info,
-                                             IceTransportInternal* ice) {
+JsepTransportController::CreateDtlsTransport(
+    const ContentInfo& content_info,
+    scoped_refptr<IceTransportInterface> ice) {
   RTC_DCHECK_RUN_ON(network_thread_);
 
   std::unique_ptr<DtlsTransportInternal> dtls;
@@ -545,7 +547,7 @@ JsepTransportController::CreateDtlsTransport(const ContentInfo& content_info,
   }
 
   RTC_DCHECK(dtls);
-  RTC_DCHECK_EQ(ice, dtls->ice_transport());
+  RTC_DCHECK_EQ(ice->internal(), dtls->ice_transport());
 
   if (certificate_) {
     bool set_cert_success = dtls->SetLocalCertificate(certificate_);
@@ -1167,7 +1169,7 @@ RTCError JsepTransportController::MaybeCreateJsepTransport(
       CreateIceTransport(content_info.mid(), /*rtcp=*/false);
 
   std::unique_ptr<DtlsTransportInternal> rtp_dtls_transport =
-      CreateDtlsTransport(content_info, ice->internal());
+      CreateDtlsTransport(content_info, ice);
 
   std::unique_ptr<DtlsTransportInternal> rtcp_dtls_transport;
   std::unique_ptr<RtpTransport> unencrypted_rtp_transport;
@@ -1178,8 +1180,7 @@ RTCError JsepTransportController::MaybeCreateJsepTransport(
           PeerConnectionInterface::kRtcpMuxPolicyRequire &&
       content_info.type == MediaProtocolType::kRtp) {
     rtcp_ice = CreateIceTransport(content_info.mid(), /*rtcp=*/true);
-    rtcp_dtls_transport =
-        CreateDtlsTransport(content_info, rtcp_ice->internal());
+    rtcp_dtls_transport = CreateDtlsTransport(content_info, rtcp_ice);
   }
 
   if (config_.disable_encryption) {
@@ -1203,15 +1204,39 @@ RTCError JsepTransportController::MaybeCreateJsepTransport(
 
   std::unique_ptr<JsepTransport> jsep_transport =
       std::make_unique<JsepTransport>(
-          certificate_, std::move(ice), std::move(rtcp_ice),
-          std::move(unencrypted_rtp_transport), std::move(dtls_srtp_transport),
-          std::move(rtp_dtls_transport), std::move(rtcp_dtls_transport),
-          std::move(sctp_transport),
+          certificate_, std::move(unencrypted_rtp_transport),
+          std::move(dtls_srtp_transport), std::move(rtp_dtls_transport),
+          std::move(rtcp_dtls_transport), std::move(sctp_transport),
           [&]() {
             RTC_DCHECK_RUN_ON(network_thread_);
             UpdateAggregateStates_n();
           },
           payload_type_picker_);
+
+  // TODO(tommi): Inject the below callbacks into either dtls_srtp_transport or
+  // unencrypted_rtp_transport above. Don't use the `rtp_transport()` accessor
+  // to do this. Also seems likely that there is only one subscription for these
+  // per object. If so, it can be injected via the ctor and constructed on the
+  // signaling thread. Same goes for all the other callback subscriptions.
+  // Tricky thing is that the `ice` object is constructed first, but it's
+  // callback subscriptions are set by another object that's constructed later,
+  // and then ownership of `ice` is given to JsepTransport. Ownership of `ice`
+  // should perhaps not be there. JsepTransport doesn't really need it and could
+  // perhaps access it via the object hierarchy differently.
+  //
+  // Object hierarchy for objects injected into JsepTransport:
+  //
+  //  dtls_srtp_transport / unencrypted_rtp_transport
+  //    -> rtp_dtls_transport
+  //      -> ice->internal()  <- move `ice` ownership?
+  //    -> rtcp_dtls_transport
+  //      -> rtcp_ice  <- also move ownership? same name as above.
+  //  sctp_transport
+  //    -> rtp_dtls_transport
+  //
+  // Since the name is potentially duplicated (ice and rtcp_ice), the name
+  // should perhaps live in JsepTransport. However, the lower level
+  // classes might need the name for logging.
 
   jsep_transport->rtp_transport()->SubscribeRtcpPacketReceived(
       this, [this](CopyOnWriteBuffer packet,

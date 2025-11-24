@@ -25,6 +25,7 @@
 #include "api/crypto/crypto_options.h"
 #include "api/dtls_transport_interface.h"
 #include "api/environment/environment.h"
+#include "api/ice_transport_interface.h"
 #include "api/rtc_error.h"
 #include "api/rtc_event_log/rtc_event_log.h"
 #include "api/scoped_refptr.h"
@@ -213,14 +214,14 @@ void StreamInterfaceChannel::Close() {
 
 DtlsTransportInternalImpl::DtlsTransportInternalImpl(
     const Environment& env,
-    IceTransportInternal* ice_transport,
+    scoped_refptr<IceTransportInterface> ice_transport,
     const CryptoOptions& crypto_options,
     SSLProtocolVersion max_version,
     SslStreamFactory ssl_stream_factory)
     : ssl_stream_factory_(ssl_stream_factory),
       env_(env),
-      component_(ice_transport->component()),
-      ice_transport_(ice_transport),
+      component_(ice_transport->internal()->component()),
+      ice_transport_(std::move(ice_transport)),
       downward_(nullptr),
       srtp_ciphers_(crypto_options.GetSupportedDtlsSrtpCryptoSuites()),
       ephemeral_key_exchange_cipher_groups_(
@@ -242,8 +243,8 @@ DtlsTransportInternalImpl::DtlsTransportInternalImpl(
 
 DtlsTransportInternalImpl::~DtlsTransportInternalImpl() {
   if (ice_transport_) {
-    ice_transport_->ResetDtlsStunPiggybackCallbacks();
-    ice_transport_->DeregisterReceivedPacketCallback(this);
+    ice_transport()->ResetDtlsStunPiggybackCallbacks();
+    ice_transport()->DeregisterReceivedPacketCallback(this);
   }
 }
 
@@ -252,7 +253,7 @@ DtlsTransportState DtlsTransportInternalImpl::dtls_state() const {
 }
 
 const std::string& DtlsTransportInternalImpl::transport_name() const {
-  return ice_transport_->transport_name();
+  return ice_transport_->internal()->transport_name();
 }
 
 int DtlsTransportInternalImpl::component() const {
@@ -453,9 +454,9 @@ bool DtlsTransportInternalImpl::ExportSrtpKeyingMaterial(
 bool DtlsTransportInternalImpl::SetupDtls() {
   RTC_DCHECK(dtls_role_);
 
-  dtls_in_stun_ = ice_transport_->config().dtls_handshake_in_stun;
+  dtls_in_stun_ = ice_transport()->config().dtls_handshake_in_stun;
   {
-    auto downward = std::make_unique<StreamInterfaceChannel>(ice_transport_);
+    auto downward = std::make_unique<StreamInterfaceChannel>(ice_transport());
     StreamInterfaceChannel* downward_ptr = downward.get();
 
     if (dtls_in_stun_) {
@@ -563,7 +564,7 @@ int DtlsTransportInternalImpl::SendPacket(
     int flags) {
   if (!dtls_active_) {
     // Not doing DTLS.
-    return ice_transport_->SendPacket(data, size, options);
+    return ice_transport()->SendPacket(data, size, options);
   }
 
   switch (dtls_state()) {
@@ -582,7 +583,7 @@ int DtlsTransportInternalImpl::SendPacket(
           return -1;
         }
 
-        return ice_transport_->SendPacket(data, size, options);
+        return ice_transport()->SendPacket(data, size, options);
       } else {
         downward_->SetNextPacketOptions(options);
         size_t written;
@@ -625,7 +626,7 @@ int DtlsTransportInternalImpl::SendPacket(
 }
 
 IceTransportInternal* DtlsTransportInternalImpl::ice_transport() {
-  return ice_transport_;
+  return ice_transport_->internal();
 }
 
 bool DtlsTransportInternalImpl::IsDtlsConnected() {
@@ -641,34 +642,34 @@ bool DtlsTransportInternalImpl::writable() const {
 }
 
 int DtlsTransportInternalImpl::GetError() {
-  return ice_transport_->GetError();
+  return ice_transport()->GetError();
 }
 
 std::optional<NetworkRoute> DtlsTransportInternalImpl::network_route() const {
-  return ice_transport_->network_route();
+  return ice_transport_->internal()->network_route();
 }
 
 bool DtlsTransportInternalImpl::GetOption(Socket::Option opt, int* value) {
-  return ice_transport_->GetOption(opt, value);
+  return ice_transport()->GetOption(opt, value);
 }
 
 int DtlsTransportInternalImpl::SetOption(Socket::Option opt, int value) {
-  return ice_transport_->SetOption(opt, value);
+  return ice_transport()->SetOption(opt, value);
 }
 
 void DtlsTransportInternalImpl::ConnectToIceTransport() {
   RTC_DCHECK(ice_transport_);
-  ice_transport_->SubscribeWritableState(
+  ice_transport()->SubscribeWritableState(
       this, [this](PacketTransportInternal* transport) {
         OnWritableState(transport);
       });
-  ice_transport_->RegisterReceivedPacketCallback(
+  ice_transport()->RegisterReceivedPacketCallback(
       this,
       [&](PacketTransportInternal* transport, const ReceivedIpPacket& packet) {
         OnReadPacket(transport, packet, /* piggybacked= */ false);
       });
 
-  ice_transport_->SubscribeSentPacket(
+  ice_transport()->SubscribeSentPacket(
       this,
       [this, flag = safety_flag_.flag()](PacketTransportInternal* transport,
                                          const SentPacketInfo& info) {
@@ -676,18 +677,18 @@ void DtlsTransportInternalImpl::ConnectToIceTransport() {
           OnSentPacket(transport, info);
         }
       });
-  ice_transport_->SubscribeReadyToSend(
+  ice_transport()->SubscribeReadyToSend(
       this,
       [this](PacketTransportInternal* transport) { OnReadyToSend(transport); });
-  ice_transport_->SubscribeReceivingState(
+  ice_transport()->SubscribeReceivingState(
       [this](PacketTransportInternal* transport) {
         OnReceivingState(transport);
       });
-  ice_transport_->SubscribeNetworkRouteChanged(
+  ice_transport()->SubscribeNetworkRouteChanged(
       this, [this](std::optional<NetworkRoute> network_route) {
         OnNetworkRouteChanged(network_route);
       });
-  ice_transport_->SetDtlsStunPiggybackCallbacks(DtlsStunPiggybackCallbacks(
+  ice_transport()->SetDtlsStunPiggybackCallbacks(DtlsStunPiggybackCallbacks(
       [&](auto stun_message_type) {
         std::optional<absl::string_view> data;
         std::optional<std::vector<uint32_t>> ack;
@@ -717,7 +718,7 @@ void DtlsTransportInternalImpl::ConnectToIceTransport() {
     if (!IsDtlsPacket(packet.payload())) {
       return;
     }
-    OnReadPacket(ice_transport_, packet, /* piggybacked= */ true);
+    OnReadPacket(ice_transport(), packet, /* piggybacked= */ true);
   });
 }
 
@@ -734,15 +735,15 @@ void DtlsTransportInternalImpl::ConnectToIceTransport() {
 void DtlsTransportInternalImpl::OnWritableState(
     PacketTransportInternal* transport) {
   RTC_DCHECK_RUN_ON(&thread_checker_);
-  RTC_DCHECK(transport == ice_transport_);
+  RTC_DCHECK(transport == ice_transport());
   RTC_LOG(LS_INFO) << ToString() << ": ice_transport writable state changed to "
-                   << ice_transport_->writable()
+                   << ice_transport()->writable()
                    << " dtls_state: " << dtls_state();
 
   if (!ice_has_been_writable_) {
     // Ice starts as not writable. The first time this method is called, it
     // should be when ice change to writable = true.
-    RTC_DCHECK(ice_transport_->writable());
+    RTC_DCHECK(ice_transport()->writable());
   }
   bool first_ice_writable = !ice_has_been_writable_;
   ice_has_been_writable_ = true;
@@ -750,7 +751,7 @@ void DtlsTransportInternalImpl::OnWritableState(
   if (!dtls_active_) {
     // Not doing DTLS.
     // Note: SignalWritableState fired by set_writable.
-    set_writable(ice_transport_->writable());
+    set_writable(ice_transport()->writable());
     return;
   }
 
@@ -766,7 +767,7 @@ void DtlsTransportInternalImpl::OnWritableState(
         ConfigureHandshakeTimeout();
         PeriodicRetransmitDtlsPacketUntilDtlsConnected();
       }
-      set_writable(ice_transport_->writable());
+      set_writable(ice_transport()->writable());
       break;
     case DtlsTransportState::kConnecting:
       if (dtls_in_stun_ && dtls_) {
@@ -798,14 +799,14 @@ void DtlsTransportInternalImpl::OnWritableState(
 void DtlsTransportInternalImpl::OnReceivingState(
     PacketTransportInternal* transport) {
   RTC_DCHECK_RUN_ON(&thread_checker_);
-  RTC_DCHECK(transport == ice_transport_);
+  RTC_DCHECK(transport == ice_transport());
   RTC_LOG(LS_VERBOSE) << ToString()
                       << ": ice_transport "
                          "receiving state changed to "
-                      << ice_transport_->receiving();
+                      << ice_transport()->receiving();
   if (!dtls_active_ || dtls_state() == DtlsTransportState::kConnected) {
     // Note: SignalReceivingState fired by set_receiving.
-    set_receiving(ice_transport_->receiving());
+    set_receiving(ice_transport()->receiving());
   }
 }
 
@@ -813,7 +814,7 @@ void DtlsTransportInternalImpl::OnReadPacket(PacketTransportInternal* transport,
                                              const ReceivedIpPacket& packet,
                                              bool piggybacked) {
   RTC_DCHECK_RUN_ON(&thread_checker_);
-  RTC_DCHECK(transport == ice_transport_);
+  RTC_DCHECK(transport == ice_transport());
 
   if (!dtls_active_) {
     // Not doing DTLS.
@@ -986,7 +987,7 @@ void DtlsTransportInternalImpl::MaybeStartDtls() {
   RTC_DCHECK(ice_transport_);
   //  When adding the DTLS handshake in STUN we want to call StartSSL even
   //  before the ICE transport is ready.
-  if (dtls_ && (ice_transport_->writable() || dtls_in_stun_)) {
+  if (dtls_ && (ice_transport()->writable() || dtls_in_stun_)) {
     ConfigureHandshakeTimeout();
 
     if (dtls_->StartSSL()) {
@@ -1096,7 +1097,7 @@ int ComputeRetransmissionTimeout(int rtt_ms) {
 
 void DtlsTransportInternalImpl::ConfigureHandshakeTimeout() {
   RTC_DCHECK(dtls_);
-  std::optional<int> rtt_ms = ice_transport_->GetRttEstimate();
+  std::optional<int> rtt_ms = ice_transport()->GetRttEstimate();
   if (rtt_ms) {
     // Limit the timeout to a reasonable range in case the ICE RTT takes
     // extreme values.
@@ -1155,7 +1156,7 @@ void DtlsTransportInternalImpl::
     // pending_periodic_retransmit_dtls_packet_.
     return;
   }
-  if (ice_transport_->writable() && dtls_in_stun_) {
+  if (ice_transport()->writable() && dtls_in_stun_) {
     auto data_to_send = dtls_stun_piggyback_controller_.GetDataToPiggyback(
         STUN_BINDING_INDICATION);
     if (!data_to_send) {
@@ -1163,11 +1164,12 @@ void DtlsTransportInternalImpl::
       return;
     }
     AsyncSocketPacketOptions packet_options;
-    ice_transport_->SendPacket(data_to_send->data(), data_to_send->size(),
-                               packet_options, /* flags= */ 0);
+    ice_transport()->SendPacket(data_to_send->data(), data_to_send->size(),
+                                packet_options,
+                                /* flags= */ 0);
   }
 
-  const auto rtt_ms = ice_transport_->GetRttEstimate().value_or(100);
+  const auto rtt_ms = ice_transport()->GetRttEstimate().value_or(100);
   const int delay_ms = ComputeRetransmissionTimeout(rtt_ms);
 
   // Set pending before we post task.

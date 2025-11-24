@@ -23,6 +23,8 @@
 #include "api/environment/environment.h"
 #include "api/environment/environment_factory.h"
 #include "api/field_trials.h"
+#include "api/ice_transport_interface.h"
+#include "api/make_ref_counted.h"
 #include "api/scoped_refptr.h"
 #include "api/test/create_network_emulation_manager.h"
 #include "api/test/network_emulation_manager.h"
@@ -65,15 +67,27 @@ ABSL_FLAG(int32_t,
 ABSL_FLAG(int32_t, long_running_run_time_minutes, 7, "");
 ABSL_FLAG(bool, long_running_send_data, false, "");
 
-namespace {
-constexpr int kDefaultTimeout = 30000;
-}  // namespace
-
 namespace webrtc {
 
+namespace {
 using ::testing::Eq;
 using ::testing::IsTrue;
 using ::testing::Not;
+
+constexpr int kDefaultTimeout = 30000;
+
+class IceTransportWrapperForTest : public IceTransportInterface {
+ public:
+  explicit IceTransportWrapperForTest(IceTransportInternal* internal)
+      : internal_(internal) {}
+
+  IceTransportInternal* internal() override { return internal_; }
+
+ private:
+  IceTransportInternal* internal_;
+};
+
+}  // namespace
 
 class DtlsIceIntegrationTest : public ::testing::TestWithParam<std::tuple<
                                    /* 0 client_piggyback= */ bool,
@@ -184,7 +198,8 @@ class DtlsIceIntegrationTest : public ::testing::TestWithParam<std::tuple<
             &field_trials);
       }
       ep.dtls = std::make_unique<DtlsTransportInternalImpl>(
-          ep.env, ep.ice.get(), crypto_options, std::get<2>(GetParam()));
+          ep.env, make_ref_counted<IceTransportWrapperForTest>(ep.ice.get()),
+          crypto_options, std::get<2>(GetParam()));
 
       // Enable(or disable) the dtls_in_stun parameter before
       // DTLS is negotiated.
@@ -490,7 +505,7 @@ TEST_P(DtlsIceIntegrationTest, LongRunningTestWithPacketLoss) {
     seed = 1 + time(0);
   }
   RTC_LOG(LS_INFO) << "seed: " << seed;
-  webrtc::Random rand(seed);
+  Random rand(seed);
   ConfigureEmulatedNetwork();
   Prepare();
 

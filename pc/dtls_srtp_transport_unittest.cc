@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "api/field_trials.h"
+#include "api/make_ref_counted.h"
 #include "api/transport/ecn_marking.h"
 #include "api/units/timestamp.h"
 #include "call/rtp_demuxer.h"
@@ -26,6 +27,7 @@
 #include "p2p/dtls/dtls_transport_internal.h"
 #include "p2p/dtls/fake_dtls_transport.h"
 #include "p2p/test/fake_ice_transport.h"
+#include "pc/ice_transport.h"
 #include "pc/rtp_transport.h"
 #include "pc/srtp_transport.h"
 #include "pc/test/rtp_transport_test_util.h"
@@ -40,18 +42,10 @@
 #include "test/create_test_field_trials.h"
 #include "test/gtest.h"
 
-using ::webrtc::CopyOnWriteBuffer;
-using ::webrtc::CreateTestFieldTrials;
-using ::webrtc::DtlsSrtpTransport;
-using ::webrtc::EcnMarking;
-using ::webrtc::FakeDtlsTransport;
-using ::webrtc::FakeIceTransport;
-using ::webrtc::FieldTrials;
-using ::webrtc::RtpTransport;
-using ::webrtc::SrtpTransport;
-using ::webrtc::Timestamp;
-
+namespace webrtc {
+namespace {
 constexpr int kRtpAuthTagLen = 10;
+}  // namespace
 
 class DtlsSrtpTransportTest : public ::testing::Test {
  protected:
@@ -170,15 +164,15 @@ class DtlsSrtpTransportTest : public ::testing::Test {
   }
 
   void SendRecvRtcpPackets() {
-    size_t rtcp_len = sizeof(kRtcpReport);
+    size_t rtcp_len = sizeof(::kRtcpReport);
     size_t packet_size = rtcp_len + 4 + kRtpAuthTagLen;
     webrtc::Buffer rtcp_packet_buffer(packet_size);
 
     // TODO(zhihuang): Remove the extra copy when the SendRtpPacket method
     // doesn't take the CopyOnWriteBuffer by pointer.
-    webrtc::CopyOnWriteBuffer rtcp_packet1to2(kRtcpReport, rtcp_len,
+    webrtc::CopyOnWriteBuffer rtcp_packet1to2(::kRtcpReport, rtcp_len,
                                               packet_size);
-    webrtc::CopyOnWriteBuffer rtcp_packet2to1(kRtcpReport, rtcp_len,
+    webrtc::CopyOnWriteBuffer rtcp_packet2to1(::kRtcpReport, rtcp_len,
                                               packet_size);
 
     webrtc::AsyncSocketPacketOptions options;
@@ -189,7 +183,7 @@ class DtlsSrtpTransportTest : public ::testing::Test {
                                                       webrtc::PF_SRTP_BYPASS));
     ASSERT_TRUE(transport_observer2_.last_recv_rtcp_packet().data());
     EXPECT_EQ(0, memcmp(transport_observer2_.last_recv_rtcp_packet().data(),
-                        kRtcpReport, rtcp_len));
+                        ::kRtcpReport, rtcp_len));
     EXPECT_EQ(prev_received_packets + 1, transport_observer2_.rtcp_count());
 
     // Do the same thing in the opposite direction;
@@ -198,7 +192,7 @@ class DtlsSrtpTransportTest : public ::testing::Test {
                                                       webrtc::PF_SRTP_BYPASS));
     ASSERT_TRUE(transport_observer1_.last_recv_rtcp_packet().data());
     EXPECT_EQ(0, memcmp(transport_observer1_.last_recv_rtcp_packet().data(),
-                        kRtcpReport, rtcp_len));
+                        ::kRtcpReport, rtcp_len));
     EXPECT_EQ(prev_received_packets + 1, transport_observer1_.rtcp_count());
   }
 
@@ -238,8 +232,8 @@ class DtlsSrtpTransportTest : public ::testing::Test {
     // data and header extension are actually encrypted.
     auto fake_dtls_transport = static_cast<FakeDtlsTransport*>(
         dtls_srtp_transport1_->rtp_packet_transport());
-    auto fake_ice_transport =
-        static_cast<FakeIceTransport*>(fake_dtls_transport->ice_transport());
+    auto fake_ice_transport = static_cast<FakeIceTransportInternal*>(
+        fake_dtls_transport->ice_transport());
     EXPECT_NE(0, memcmp(fake_ice_transport->last_sent_packet().data(),
                         original_rtp_data, rtp_len));
     CompareHeaderExtensions(reinterpret_cast<const char*>(
@@ -258,8 +252,8 @@ class DtlsSrtpTransportTest : public ::testing::Test {
     // data and header extension are actually encrypted.
     fake_dtls_transport = static_cast<FakeDtlsTransport*>(
         dtls_srtp_transport2_->rtp_packet_transport());
-    fake_ice_transport =
-        static_cast<FakeIceTransport*>(fake_dtls_transport->ice_transport());
+    fake_ice_transport = static_cast<FakeIceTransportInternal*>(
+        fake_dtls_transport->ice_transport());
     EXPECT_NE(0, memcmp(fake_ice_transport->last_sent_packet().data(),
                         original_rtp_data, rtp_len));
     CompareHeaderExtensions(reinterpret_cast<const char*>(
@@ -287,18 +281,26 @@ class DtlsSrtpTransportTest : public ::testing::Test {
 // Tests that if RTCP muxing is enabled and transports are set after RTP
 // transport finished the handshake, SRTP is set up.
 TEST_F(DtlsSrtpTransportTest, SetTransportsAfterHandshakeCompleteWithRtcpMux) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "video", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "video", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
-      "video", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), nullptr, rtp_dtls2.get(), nullptr,
                          /*rtcp_mux_enabled=*/true);
 
+  auto rtp_ice3 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls3 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice3)));
+  auto rtp_ice4 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls4 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice4)));
 
   CompleteDtlsHandshake(rtp_dtls3.get(), rtp_dtls4.get());
 
@@ -312,26 +314,43 @@ TEST_F(DtlsSrtpTransportTest, SetTransportsAfterHandshakeCompleteWithRtcpMux) {
 // RTP and RTCP transports finished the handshake, SRTP is set up.
 TEST_F(DtlsSrtpTransportTest,
        SetTransportsAfterHandshakeCompleteWithoutRtcpMux) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "video", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "video", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtcp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "video", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
   auto rtcp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "video", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
-  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtcp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "video", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
-  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice2)));
+  auto rtcp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "video", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
+  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtcp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), rtcp_dtls1.get(), rtp_dtls2.get(),
                          rtcp_dtls2.get(), /*rtcp_mux_enabled=*/false);
 
+  auto rtp_ice3 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls3 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice3)));
+  auto rtcp_ice3 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
   auto rtcp_dtls3 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
-  auto rtp_dtls4 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtcp_ice3)));
+  auto rtp_ice4 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
-  auto rtcp_dtls4 = std::make_unique<FakeDtlsTransport>(
+  auto rtp_dtls4 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice4)));
+  auto rtcp_ice4 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
+  auto rtcp_dtls4 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtcp_ice4)));
+
   CompleteDtlsHandshake(rtp_dtls3.get(), rtp_dtls4.get());
   CompleteDtlsHandshake(rtcp_dtls3.get(), rtcp_dtls4.get());
 
@@ -344,14 +363,22 @@ TEST_F(DtlsSrtpTransportTest,
 // Tests if RTCP muxing is enabled, SRTP is set up as soon as the RTP DTLS
 // handshake is finished.
 TEST_F(DtlsSrtpTransportTest, SetTransportsBeforeHandshakeCompleteWithRtcpMux) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtcp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
   auto rtcp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
-  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtcp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
-  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice2)));
+  auto rtcp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
+  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtcp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), rtcp_dtls1.get(), rtp_dtls2.get(),
                          rtcp_dtls2.get(),
@@ -367,14 +394,22 @@ TEST_F(DtlsSrtpTransportTest, SetTransportsBeforeHandshakeCompleteWithRtcpMux) {
 // RTCP DTLS handshake are finished.
 TEST_F(DtlsSrtpTransportTest,
        SetTransportsBeforeHandshakeCompleteWithoutRtcpMux) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtcp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
   auto rtcp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
-  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtcp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
-  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice2)));
+  auto rtcp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
+  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtcp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), rtcp_dtls1.get(), rtp_dtls2.get(),
                          rtcp_dtls2.get(), /*rtcp_mux_enabled=*/false);
@@ -390,10 +425,14 @@ TEST_F(DtlsSrtpTransportTest,
 // context will be reset and will be re-setup once the new transports' handshake
 // complete.
 TEST_F(DtlsSrtpTransportTest, DtlsSrtpResetAfterDtlsTransportChange) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), nullptr, rtp_dtls2.get(), nullptr,
                          /*rtcp_mux_enabled=*/true);
@@ -402,10 +441,14 @@ TEST_F(DtlsSrtpTransportTest, DtlsSrtpResetAfterDtlsTransportChange) {
   EXPECT_TRUE(dtls_srtp_transport1_->IsSrtpActive());
   EXPECT_TRUE(dtls_srtp_transport2_->IsSrtpActive());
 
+  auto rtp_ice3 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls3 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice3)));
+  auto rtp_ice4 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls4 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice4)));
 
   // The previous context is reset.
   dtls_srtp_transport1_->SetDtlsTransports(rtp_dtls3.get(), nullptr);
@@ -422,14 +465,22 @@ TEST_F(DtlsSrtpTransportTest, DtlsSrtpResetAfterDtlsTransportChange) {
 // enabled, SRTP is set up.
 TEST_F(DtlsSrtpTransportTest,
        RtcpMuxEnabledAfterRtpTransportHandshakeComplete) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtcp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
   auto rtcp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
-  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtcp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
-  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice2)));
+  auto rtcp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
+  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtcp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), rtcp_dtls1.get(), rtp_dtls2.get(),
                          rtcp_dtls2.get(), /*rtcp_mux_enabled=*/false);
@@ -449,10 +500,14 @@ TEST_F(DtlsSrtpTransportTest,
 // Tests that when SetSend/RecvEncryptedHeaderExtensionIds is called, the SRTP
 // sessions are updated with new encryped header extension IDs immediately.
 TEST_F(DtlsSrtpTransportTest, EncryptedHeaderExtensionIdUpdated) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), nullptr, rtp_dtls2.get(), nullptr,
                          /*rtcp_mux_enabled=*/true);
@@ -475,10 +530,14 @@ TEST_F(DtlsSrtpTransportTest, EncryptedHeaderExtensionIdUpdated) {
 // Tests if RTCP muxing is enabled. DtlsSrtpTransport is ready to send once the
 // RTP DtlsTransport is ready.
 TEST_F(DtlsSrtpTransportTest, SignalReadyToSendFiredWithRtcpMux) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), nullptr, rtp_dtls2.get(), nullptr,
                          /*rtcp_mux_enabled=*/true);
@@ -491,14 +550,22 @@ TEST_F(DtlsSrtpTransportTest, SignalReadyToSendFiredWithRtcpMux) {
 // Tests if RTCP muxing is not enabled. DtlsSrtpTransport is ready to send once
 // both the RTP and RTCP DtlsTransport are ready.
 TEST_F(DtlsSrtpTransportTest, SignalReadyToSendFiredWithoutRtcpMux) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtcp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
   auto rtcp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
-  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtcp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
-  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtp_ice2)));
+  auto rtcp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
+  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      webrtc::make_ref_counted<webrtc::FakeIceTransport>(std::move(rtcp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), rtcp_dtls1.get(), rtp_dtls2.get(),
                          rtcp_dtls2.get(), /*rtcp_mux_enabled=*/false);
@@ -518,14 +585,22 @@ TEST_F(DtlsSrtpTransportTest, SignalReadyToSendFiredWithoutRtcpMux) {
 // when attempting to unprotect packets.
 // Regression test for bugs.webrtc.org/8996
 TEST_F(DtlsSrtpTransportTest, SrtpSessionNotResetWhenRtcpTransportRemoved) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtcp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
   auto rtcp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
-  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtcp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
-  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice2)));
+  auto rtcp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
+  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtcp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), rtcp_dtls1.get(), rtp_dtls2.get(),
                          rtcp_dtls2.get(), /*rtcp_mux_enabled=*/true);
@@ -547,14 +622,22 @@ TEST_F(DtlsSrtpTransportTest, SrtpSessionNotResetWhenRtcpTransportRemoved) {
 // Tests that RTCP packets can be sent and received if both sides actively reset
 // the SRTP parameters with the `active_reset_srtp_params_` flag.
 TEST_F(DtlsSrtpTransportTest, ActivelyResetSrtpParams) {
+  auto rtp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
   auto rtp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice1)));
+  auto rtcp_ice1 = std::make_unique<FakeIceTransportInternal>(
+      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
   auto rtcp_dtls1 = std::make_unique<FakeDtlsTransport>(
-      "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
-  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtcp_ice1)));
+  auto rtp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTP);
-  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+  auto rtp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtp_ice2)));
+  auto rtcp_ice2 = std::make_unique<FakeIceTransportInternal>(
       "audio", webrtc::ICE_CANDIDATE_COMPONENT_RTCP);
+  auto rtcp_dtls2 = std::make_unique<FakeDtlsTransport>(
+      make_ref_counted<FakeIceTransport>(std::move(rtcp_ice2)));
 
   MakeDtlsSrtpTransports(rtp_dtls1.get(), rtcp_dtls1.get(), rtp_dtls2.get(),
                          rtcp_dtls2.get(), /*rtcp_mux_enabled=*/true);
@@ -571,10 +654,10 @@ TEST_F(DtlsSrtpTransportTest, ActivelyResetSrtpParams) {
   dtls_srtp_transport2_->SetDtlsTransports(rtp_dtls2.get(), nullptr);
 
   // Sending some RTCP packets.
-  size_t rtcp_len = sizeof(kRtcpReport);
+  size_t rtcp_len = sizeof(::kRtcpReport);
   size_t packet_size = rtcp_len + 4 + kRtpAuthTagLen;
   webrtc::Buffer rtcp_packet_buffer(packet_size);
-  webrtc::CopyOnWriteBuffer rtcp_packet(kRtcpReport, rtcp_len, packet_size);
+  webrtc::CopyOnWriteBuffer rtcp_packet(::kRtcpReport, rtcp_len, packet_size);
   int prev_received_packets = transport_observer2_.rtcp_count();
   ASSERT_TRUE(dtls_srtp_transport1_->SendRtcpPacket(
       &rtcp_packet, webrtc::AsyncSocketPacketOptions(),
@@ -592,3 +675,5 @@ TEST_F(DtlsSrtpTransportTest, ActivelyResetSrtpParams) {
   // RTCP packets flow is expected to work just fine.
   SendRecvRtcpPackets();
 }
+
+}  // namespace webrtc
