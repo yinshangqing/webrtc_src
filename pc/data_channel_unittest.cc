@@ -519,7 +519,7 @@ TEST_F(SctpDataChannelTest, DeprecatedClosedOnTransportError) {
   DataBuffer buffer("abcd");
   controller_->set_transport_error();
 
-  EXPECT_TRUE(channel_->Send(buffer));
+  EXPECT_FALSE(channel_->Send(buffer));
 
   EXPECT_EQ(DataChannelInterface::kClosed, channel_->state());
   EXPECT_FALSE(channel_->error().ok());
