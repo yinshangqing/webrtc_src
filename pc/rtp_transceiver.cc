@@ -525,7 +525,7 @@ void RtpTransceiver::OnFirstPacketReceived() {
 // RTC_RUN_ON(context()->network_thread())
 void RtpTransceiver::OnPacketReceived(
     scoped_refptr<PendingTaskSafetyFlag> safety) {
-  if (!receptive_) {
+  if (!receptive_n_) {
     return;
   }
   if (packet_notified_after_receptive_) {
@@ -533,7 +533,8 @@ void RtpTransceiver::OnPacketReceived(
   }
   packet_notified_after_receptive_ = true;
   thread_->PostTask(SafeTask(safety, [this]() {
-    if (stopping() || stopped()) {
+    RTC_DCHECK_RUN_ON(thread_);
+    if (stopping() || stopped() || !receptive_) {
       return;
     }
     for (const auto& receiver : receivers_) {
@@ -630,17 +631,20 @@ std::optional<RtpTransceiverDirection> RtpTransceiver::fired_direction() const {
 }
 
 bool RtpTransceiver::receptive() const {
+  RTC_DCHECK_RUN_ON(thread_);
   return receptive_;
 }
 
 void RtpTransceiver::set_receptive(bool receptive) {
   RTC_DCHECK_RUN_ON(thread_);
-  bool old_receptive = receptive_.exchange(receptive);
-  if (receptive && !old_receptive) {
-    context()->network_thread()->PostTask([&]() {
-      RTC_DCHECK_RUN_ON(context()->network_thread());
-      packet_notified_after_receptive_ = false;
-    });
+  if (receptive != receptive_) {
+    receptive_ = receptive;
+    context()->network_thread()->PostTask(
+        SafeTask(signaling_thread_safety_, [&, receptive = receptive]() {
+          RTC_DCHECK_RUN_ON(context()->network_thread());
+          receptive_n_ = receptive;
+          packet_notified_after_receptive_ = false;
+        }));
   }
 }
 
@@ -667,7 +671,7 @@ void RtpTransceiver::StopSendingAndReceiving() {
 
   context()->worker_thread()->BlockingCall([&]() {
     RTC_DCHECK_RUN_ON(context()->worker_thread());
-    // 5 Stop receiving media with receiver.
+    // 5. Stop receiving media with receiver.
     for (const auto& receiver : receivers_)
       receiver->internal()->SetMediaChannel(nullptr);
   });
@@ -729,7 +733,9 @@ void RtpTransceiver::StopTransceiverProcedure() {
     sender->internal()->SetTransceiverAsStopped();
 
   // 3. Set transceiver.[[Receptive]] to false.
+  // Not necessary to use set_rececptive which jumps to the networking thread.
   receptive_ = false;
+
   // 4. Set transceiver.[[CurrentDirection]] to null.
   current_direction_ = std::nullopt;
 }
