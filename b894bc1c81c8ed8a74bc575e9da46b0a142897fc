@@ -33,6 +33,23 @@
       "message": "webrtc-dev@google.com",
       "revId": "b894bc1c81c8ed8a74bc575e9da46b0a142897fc",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c0164ba7_10009d5b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4511433
+      },
+      "writtenOn": "2025-12-10T21:04:34Z",
+      "side": 1,
+      "message": "Added a timeout to prevent the benchmark from blocking indefinitely when the signaling server is unavailable. This makes the tool fail fast instead of hanging forever.",
+      "revId": "b894bc1c81c8ed8a74bc575e9da46b0a142897fc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
