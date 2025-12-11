@@ -47,13 +47,15 @@ class VideoRtpReceiver : public RtpReceiverInternal {
   // sees. Must be called on signaling thread.
   VideoRtpReceiver(Thread* worker_thread,
                    std::string receiver_id,
-                   std::vector<std::string> streams_ids);
+                   std::vector<std::string> streams_ids,
+                   VideoMediaReceiveChannelInterface* media_channel = nullptr);
   // TODO(hbos): Remove this when streams() is removed.
   // https://crbug.com/webrtc/9480
   VideoRtpReceiver(
       Thread* worker_thread,
       const std::string& receiver_id,
-      const std::vector<scoped_refptr<MediaStreamInterface>>& streams);
+      const std::vector<scoped_refptr<MediaStreamInterface>>& streams,
+      VideoMediaReceiveChannelInterface* media_channel = nullptr);
 
   virtual ~VideoRtpReceiver();
 

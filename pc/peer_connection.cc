@@ -638,8 +638,9 @@ PeerConnection::PeerConnection(
       std::move(dependencies.video_bitrate_allocator_factory), context_.get(),
       codec_lookup_helper_.get());
   rtp_manager_ = std::make_unique<RtpTransmissionManager>(
-      env_, IsUnifiedPlan(), context_.get(), codec_lookup_helper_.get(),
-      &usage_pattern_, observer_, legacy_stats_.get(), [this]() {
+      env_, call_ptr_, IsUnifiedPlan(), context_.get(),
+      codec_lookup_helper_.get(), &usage_pattern_, observer_,
+      legacy_stats_.get(), [this]() {
         RTC_DCHECK_RUN_ON(signaling_thread());
         sdp_handler_->UpdateNegotiationNeeded();
       });
@@ -649,12 +650,14 @@ PeerConnection::PeerConnection(
         RtpTransceiverProxyWithInternal<RtpTransceiver>::Create(
             signaling_thread(), make_ref_counted<RtpTransceiver>(
                                     env_, MediaType::AUDIO, context_.get(),
-                                    codec_lookup_helper_.get())));
+                                    codec_lookup_helper_.get(),
+                                    legacy_stats_.get(), rtp_manager_.get())));
     rtp_manager_->transceivers()->Add(
         RtpTransceiverProxyWithInternal<RtpTransceiver>::Create(
             signaling_thread(), make_ref_counted<RtpTransceiver>(
                                     env_, MediaType::VIDEO, context_.get(),
-                                    codec_lookup_helper_.get())));
+                                    codec_lookup_helper_.get(),
+                                    legacy_stats_.get(), rtp_manager_.get())));
   }
 
   const int delay_ms = configuration_.report_usage_pattern_delay_ms
@@ -948,22 +951,40 @@ RTCErrorOr<scoped_refptr<RtpSenderInterface>> PeerConnection::AddTrack(
   if (!track) {
     LOG_AND_RETURN_ERROR(RTCErrorType::INVALID_PARAMETER, "Track is null.");
   }
-  if (!(track->kind() == MediaStreamTrackInterface::kAudioKind ||
-        track->kind() == MediaStreamTrackInterface::kVideoKind)) {
-    LOG_AND_RETURN_ERROR(RTCErrorType::INVALID_PARAMETER,
-                         "Track has invalid kind: " + track->kind());
-  }
   if (IsClosed()) {
     LOG_AND_RETURN_ERROR(RTCErrorType::INVALID_STATE,
                          "PeerConnection is closed.");
+  }
+  const bool is_audio_track =
+      (track->kind() == MediaStreamTrackInterface::kAudioKind);
+  const bool is_video_track =
+      !is_audio_track ||
+      (track->kind() == MediaStreamTrackInterface::kVideoKind);
+  if (!is_audio_track && !is_video_track) {
+    LOG_AND_RETURN_ERROR(RTCErrorType::INVALID_PARAMETER,
+                         "Track has invalid kind: " + track->kind());
   }
   if (rtp_manager()->FindSenderForTrack(track.get())) {
     LOG_AND_RETURN_ERROR(
         RTCErrorType::INVALID_PARAMETER,
         "Sender already exists for track " + track->id() + ".");
   }
-  auto sender_or_error =
-      rtp_manager()->AddTrack(track, stream_ids, init_send_encodings);
+  RTCErrorOr<scoped_refptr<RtpSenderInterface>> sender_or_error;
+  if (IsUnifiedPlan()) {
+    if (is_audio_track) {
+      sender_or_error = rtp_manager()->AddAudioTrack(
+          configuration_.media_config, sdp_handler_->audio_options(), track,
+          stream_ids, init_send_encodings);
+    } else {
+      sender_or_error = rtp_manager()->AddVideoTrack(
+          configuration_.media_config, sdp_handler_->video_options(),
+          GetCryptoOptions(), sdp_handler_->video_bitrate_allocator_factory(),
+          track, stream_ids, init_send_encodings);
+    }
+  } else {
+    sender_or_error =
+        rtp_manager()->AddTrackPlanB(track, stream_ids, init_send_encodings);
+  }
   if (sender_or_error.ok()) {
     sdp_handler_->UpdateNegotiationNeeded();
     legacy_stats_->AddTrack(track.get());
@@ -1047,11 +1068,11 @@ PeerConnection::AddTransceiver(scoped_refptr<MediaStreamTrackInterface> track,
   if (!track) {
     LOG_AND_RETURN_ERROR(RTCErrorType::INVALID_PARAMETER, "track is null");
   }
-  webrtc::MediaType media_type;
+  MediaType media_type;
   if (track->kind() == MediaStreamTrackInterface::kAudioKind) {
-    media_type = webrtc::MediaType::AUDIO;
+    media_type = MediaType::AUDIO;
   } else if (track->kind() == MediaStreamTrackInterface::kVideoKind) {
-    media_type = webrtc::MediaType::VIDEO;
+    media_type = MediaType::VIDEO;
   } else {
     LOG_AND_RETURN_ERROR(RTCErrorType::INVALID_PARAMETER,
                          "Track kind is not audio or video");
@@ -1192,11 +1213,12 @@ PeerConnection::AddTransceiver(webrtc::MediaType media_type,
   std::string sender_id = (track && !rtp_manager()->FindSenderById(track->id())
                                ? track->id()
                                : CreateRandomUuid());
-  auto sender =
-      rtp_manager()->CreateSender(media_type, sender_id, track, init.stream_ids,
-                                  parameters.encodings, nullptr);
-  auto receiver = rtp_manager()->CreateReceiver(media_type, CreateRandomUuid());
-  auto transceiver = rtp_manager()->CreateAndAddTransceiver(sender, receiver);
+  auto transceiver = rtp_manager()->CreateAndAddTransceiver(
+      configuration_.media_config, sdp_handler_->audio_options(),
+      sdp_handler_->video_options(), configuration_.crypto_options,
+      sdp_handler_->video_bitrate_allocator_factory(), media_type, track,
+      init.stream_ids, parameters.encodings,
+      /*header_extensions_to_negotiate=*/{}, sender_id);
   transceiver->internal()->set_direction(init.direction);
 
   if (update_negotiation_needed) {
@@ -1240,19 +1262,22 @@ scoped_refptr<RtpSenderInterface> PeerConnection::CreateSender(
     stream_ids.push_back(stream_id);
   }
 
+  // TODO(tommi): Provide the ssrc to AudioRtpSender and VideoRtpSender.
+  // (currently set to std::nullopt). If it's worth it for PlanB.
+
   // TODO(steveanton): Move construction of the RtpSenders to RtpTransceiver.
   scoped_refptr<RtpSenderProxyWithInternal<RtpSenderInternal>> new_sender;
   if (kind == MediaStreamTrackInterface::kAudioKind) {
     auto audio_sender = AudioRtpSender::Create(
         env_, worker_thread(), CreateRandomUuid(), legacy_stats_.get(),
-        rtp_manager(), rtp_manager()->voice_media_send_channel());
+        rtp_manager(), rtp_manager()->voice_media_send_channel(), std::nullopt);
     new_sender = RtpSenderProxyWithInternal<RtpSenderInternal>::Create(
         signaling_thread(), audio_sender);
     rtp_manager()->GetAudioTransceiver()->internal()->AddSender(new_sender);
   } else if (kind == MediaStreamTrackInterface::kVideoKind) {
     auto video_sender = VideoRtpSender::Create(
         env_, worker_thread(), CreateRandomUuid(), rtp_manager(),
-        rtp_manager()->video_media_send_channel());
+        rtp_manager()->video_media_send_channel(), std::nullopt);
     new_sender = RtpSenderProxyWithInternal<RtpSenderInternal>::Create(
         signaling_thread(), video_sender);
     rtp_manager()->GetVideoTransceiver()->internal()->AddSender(new_sender);

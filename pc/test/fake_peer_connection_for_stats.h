@@ -557,9 +557,9 @@ class FakePeerConnectionForStats : public FakePeerConnectionBase {
   scoped_refptr<RtpTransceiverProxyWithInternal<RtpTransceiver>>
   CreateTransceiverOfType(MediaType media_type, absl::string_view mid = "") {
     auto transceiver = RtpTransceiverProxyWithInternal<RtpTransceiver>::Create(
-        signaling_thread_,
-        make_ref_counted<RtpTransceiver>(env_, media_type, context_.get(),
-                                         &codec_lookup_helper_));
+        signaling_thread_, make_ref_counted<RtpTransceiver>(
+                               env_, media_type, context_.get(),
+                               &codec_lookup_helper_, nullptr, nullptr));
     transceiver->internal()->set_current_direction(
         RtpTransceiverDirection::kSendRecv);
     if (!mid.empty()) {

@@ -55,6 +55,7 @@
 using ::testing::_;
 using ::testing::ElementsAre;
 using ::testing::Field;
+using ::testing::IsNull;
 using ::testing::NiceMock;
 using ::testing::Optional;
 using ::testing::Property;
@@ -110,8 +111,9 @@ class RtpTransceiverTest : public testing::Test {
 // Checks that a channel cannot be set on a stopped `RtpTransceiver`.
 TEST_F(RtpTransceiverTest, CannotSetChannelOnStoppedTransceiver) {
   const std::string content_name("my_mid");
-  auto transceiver = make_ref_counted<RtpTransceiver>(
-      env(), MediaType::AUDIO, context(), codec_lookup_helper());
+  auto transceiver =
+      make_ref_counted<RtpTransceiver>(env(), MediaType::AUDIO, context(),
+                                       codec_lookup_helper(), nullptr, nullptr);
   transceiver->set_mid(content_name);
   auto channel1 = std::make_unique<NiceMock<MockChannelInterface>>();
   EXPECT_CALL(*channel1, media_type()).WillRepeatedly(Return(MediaType::AUDIO));
@@ -145,8 +147,9 @@ TEST_F(RtpTransceiverTest, CannotSetChannelOnStoppedTransceiver) {
 // Checks that a channel can be unset on a stopped `RtpTransceiver`
 TEST_F(RtpTransceiverTest, CanUnsetChannelOnStoppedTransceiver) {
   const std::string content_name("my_mid");
-  auto transceiver = make_ref_counted<RtpTransceiver>(
-      env(), MediaType::VIDEO, context(), codec_lookup_helper());
+  auto transceiver =
+      make_ref_counted<RtpTransceiver>(env(), MediaType::VIDEO, context(),
+                                       codec_lookup_helper(), nullptr, nullptr);
   transceiver->set_mid(content_name);
   auto channel = std::make_unique<NiceMock<MockChannelInterface>>();
   EXPECT_CALL(*channel, media_type()).WillRepeatedly(Return(MediaType::VIDEO));
@@ -590,7 +593,8 @@ class RtpTransceiverTestForHeaderExtensions
             /* on_negotiation_needed= */ [] {})) {}
 
   void ClearChannel() {
-    EXPECT_CALL(*sender_.get(), SetMediaChannel(_));
+    EXPECT_CALL(*sender_.get(), SetMediaChannel(IsNull()))
+        .WillRepeatedly(Return());
     transceiver_->ClearChannel();
   }
 

@@ -145,6 +145,14 @@ class SdpOfferAnswerHandler : public SdpStateProvider {
     return webrtc_session_desc_factory_.get();
   }
 
+  VideoBitrateAllocatorFactory* video_bitrate_allocator_factory() const {
+    RTC_DCHECK_RUN_ON(signaling_thread());
+    return video_bitrate_allocator_factory_.get();
+  }
+
+  const AudioOptions& audio_options() { return audio_options_; }
+  const VideoOptions& video_options() { return video_options_; }
+
   // Change signaling state to Closed, and perform appropriate actions.
   void Close();
 
@@ -636,8 +644,7 @@ class SdpOfferAnswerHandler : public SdpStateProvider {
   const JsepTransportController* transport_controller_n() const
       RTC_RUN_ON(network_thread());
   // ===================================================================
-  const AudioOptions& audio_options() { return audio_options_; }
-  const VideoOptions& video_options() { return video_options_; }
+
   bool ConfiguredForMedia() const;
 
   const Environment& env_;
