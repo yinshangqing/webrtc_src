@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b854e87a_9c4f1fbf",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5023
+      },
+      "writtenOn": "2025-12-12T09:33:52Z",
+      "side": 1,
+      "message": "Centralized logging, as discussed.",
+      "revId": "1bb60190343492b89bbac6c037c3404708db4ac8",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
