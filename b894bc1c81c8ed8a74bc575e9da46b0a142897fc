@@ -50,6 +50,23 @@
       "message": "Added a timeout to prevent the benchmark from blocking indefinitely when the signaling server is unavailable. This makes the tool fail fast instead of hanging forever.",
       "revId": "b894bc1c81c8ed8a74bc575e9da46b0a142897fc",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "33c751c9_d9bd9529",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4511433
+      },
+      "writtenOn": "2025-12-13T01:00:52Z",
+      "side": 1,
+      "message": "Hi WebRTC team,\n\nThis change adds a bounded wait when receiving the data channel, preventing the benchmark client from blocking indefinitely if the signaling server is unavailable.\n\nHappy to adjust timeout value or behavior if needed. Thanks for reviewing!",
+      "revId": "b894bc1c81c8ed8a74bc575e9da46b0a142897fc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
