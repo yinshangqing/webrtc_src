@@ -184,7 +184,8 @@ class RtpTransceiver : public RtpTransceiverInterface {
   void SetChannel(
       std::unique_ptr<ChannelInterface> channel,
       absl::AnyInvocable<RtpTransportInternal*(const std::string&) &&>
-          transport_lookup);
+          transport_lookup,
+      bool push_needed = true);
 
   // Clear the association between the transceiver and the channel.
   void ClearChannel();

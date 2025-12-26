@@ -444,6 +444,7 @@ RTCError RtpTransceiver::CreateChannel(
   RTC_DCHECK_RUN_ON(thread_);
   RTC_DCHECK(!channel());
   RTC_DCHECK(!mid_ || mid_.value() == mid);
+  RTC_DCHECK(!stopped_);
 
   mid_ = mid;
 
@@ -468,6 +469,12 @@ RTCError RtpTransceiver::CreateChannel(
           video_bitrate_allocator_factory);
       media_send_channel = std::move(channels.first);
       media_receive_channel = std::move(channels.second);
+      for (const auto& sender : senders_) {
+        sender->internal()->SetMediaChannel(media_send_channel.get());
+      }
+      for (const auto& receiver : receivers_) {
+        receiver->internal()->SetMediaChannel(media_receive_channel.get());
+      }
     }
     // Note that this is safe because both sending and
     // receiving channels will be deleted at the same time.
@@ -491,14 +498,15 @@ RTCError RtpTransceiver::CreateChannel(
               srtp_required, crypto_options);
     }
   });
-  SetChannel(std::move(new_channel), std::move(transport_lookup));
+  SetChannel(std::move(new_channel), std::move(transport_lookup), false);
   return RTCError::OK();
 }
 
 void RtpTransceiver::SetChannel(
     std::unique_ptr<ChannelInterface> channel,
     absl::AnyInvocable<RtpTransportInternal*(const std::string&) &&>
-        transport_lookup) {
+        transport_lookup,
+    bool push_needed) {
   RTC_DCHECK_RUN_ON(thread_);
   RTC_DCHECK(channel);
   RTC_DCHECK(transport_lookup);
@@ -542,7 +550,10 @@ void RtpTransceiver::SetChannel(
           OnPacketReceived(flag);
         });
       });
-  PushNewMediaChannel();
+
+  if (push_needed) {
+    PushNewMediaChannel();
+  }
 
   RTC_DCHECK_BLOCK_COUNT_NO_MORE_THAN(2);
 }
