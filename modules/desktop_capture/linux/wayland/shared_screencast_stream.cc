@@ -132,12 +132,69 @@ class SharedScreenCastStreamPrivate {
   std::vector<uint64_t> modifiers_;
 
   // PipeWire types
+  struct PipeWireThreadLoop {
+    ~PipeWireThreadLoop() { Cleanup(); }
+
+    bool Init() {
+      main_loop = pw_thread_loop_new("pipewire-main-loop", nullptr);
+      if (!main_loop) {
+        return false;
+      }
+
+      context = pw_context_new(pw_thread_loop_get_loop(main_loop), nullptr, 0);
+      if (!context) {
+        pw_thread_loop_destroy(main_loop);
+        main_loop = nullptr;
+        return false;
+      }
+
+      if (pw_thread_loop_start(main_loop) < 0) {
+        pw_context_destroy(context);
+        context = nullptr;
+        pw_thread_loop_destroy(main_loop);
+        main_loop = nullptr;
+        return false;
+      }
+
+      return true;
+    }
+
+    void Cleanup() {
+      if (!main_loop) {
+        return;
+      }
+
+      pw_thread_loop_stop(main_loop);
+
+      if (stream) {
+        pw_stream_disconnect(stream);
+        pw_stream_destroy(stream);
+        stream = nullptr;
+      }
+
+      if (core) {
+        pw_core_disconnect(core);
+        core = nullptr;
+      }
+
+      if (context) {
+        pw_context_destroy(context);
+        context = nullptr;
+      }
+
+      pw_thread_loop_destroy(main_loop);
+      main_loop = nullptr;
+    }
+
+    struct pw_context* context = nullptr;
+    struct pw_core* core = nullptr;
+    struct pw_stream* stream = nullptr;
+    struct pw_thread_loop* main_loop = nullptr;
+    struct spa_source* renegotiate = nullptr;
+  };
+
   std::unique_ptr<PipeWireInitializer> pw_initializer_;
-  struct pw_context* pw_context_ = nullptr;
-  struct pw_core* pw_core_ = nullptr;
-  struct pw_stream* pw_stream_ = nullptr;
-  struct pw_thread_loop* pw_main_loop_ = nullptr;
-  struct spa_source* renegotiate_ = nullptr;
+  PipeWireThreadLoop pw_;
 
   spa_hook spa_core_listener_;
   spa_hook spa_stream_listener_;
@@ -214,7 +271,7 @@ void SharedScreenCastStreamPrivate::OnCoreError(void* data,
   RTC_DCHECK(stream);
 
   RTC_LOG(LS_ERROR) << "PipeWire remote error: " << message;
-  pw_thread_loop_signal(stream->pw_main_loop_, false);
+  pw_thread_loop_signal(stream->pw_.main_loop, false);
 }
 
 void SharedScreenCastStreamPrivate::OnCoreInfo(void* data,
@@ -236,7 +293,7 @@ void SharedScreenCastStreamPrivate::OnCoreDone(void* data,
   RTC_DCHECK(stream);
 
   if (id == PW_ID_CORE && stream->server_version_sync_ == seq) {
-    pw_thread_loop_signal(stream->pw_main_loop_, false);
+    pw_thread_loop_signal(stream->pw_.main_loop, false);
   }
 }
 
@@ -364,7 +421,7 @@ void SharedScreenCastStreamPrivate::OnStreamParamChanged(
           sizeof(struct spa_meta_region) * 1,
           sizeof(struct spa_meta_region) * kVideoDamageRegionCount))));
 
-  pw_stream_update_params(that->pw_stream_, params.data(), params.size());
+  pw_stream_update_params(that->pw_.stream, params.data(), params.size());
 }
 
 // static
@@ -376,13 +433,13 @@ void SharedScreenCastStreamPrivate::OnStreamProcess(void* data) {
   struct pw_buffer* next_buffer;
   struct pw_buffer* buffer = nullptr;
 
-  next_buffer = pw_stream_dequeue_buffer(that->pw_stream_);
+  next_buffer = pw_stream_dequeue_buffer(that->pw_.stream);
   while (next_buffer) {
     buffer = next_buffer;
-    next_buffer = pw_stream_dequeue_buffer(that->pw_stream_);
+    next_buffer = pw_stream_dequeue_buffer(that->pw_.stream);
 
     if (next_buffer) {
-      pw_stream_queue_buffer(that->pw_stream_, buffer);
+      pw_stream_queue_buffer(that->pw_.stream, buffer);
     }
   }
 
@@ -399,13 +456,13 @@ void SharedScreenCastStreamPrivate::OnStreamProcess(void* data) {
       that->observer_->OnBufferCorruptedMetadata();
     }
     // Queue buffer for reuse; it will not be processed further.
-    pw_stream_queue_buffer(that->pw_stream_, buffer);
+    pw_stream_queue_buffer(that->pw_.stream, buffer);
     return;
   }
 
   that->ProcessBuffer(buffer);
 
-  pw_stream_queue_buffer(that->pw_stream_, buffer);
+  pw_stream_queue_buffer(that->pw_.stream, buffer);
 }
 
 void SharedScreenCastStreamPrivate::OnRenegotiateFormat(void* data, uint64_t) {
@@ -414,7 +471,7 @@ void SharedScreenCastStreamPrivate::OnRenegotiateFormat(void* data, uint64_t) {
   RTC_DCHECK(that);
 
   {
-    PipeWireThreadLoopLock thread_loop_lock(that->pw_main_loop_);
+    PipeWireThreadLoopLock thread_loop_lock(that->pw_.main_loop);
 
     uint8_t buffer[4096] = {};
 
@@ -439,7 +496,7 @@ void SharedScreenCastStreamPrivate::OnRenegotiateFormat(void* data, uint64_t) {
           that->width_ && that->height_ ? &resolution : nullptr, &frame_rate));
     }
 
-    pw_stream_update_params(that->pw_stream_, params.data(), params.size());
+    pw_stream_update_params(that->pw_.stream, params.data(), params.size());
   }
 }
 
@@ -471,17 +528,8 @@ bool SharedScreenCastStreamPrivate::StartScreenCastStream(
 
   pw_initializer_ = std::make_unique<PipeWireInitializer>();
 
-  pw_main_loop_ = pw_thread_loop_new("pipewire-main-loop", nullptr);
-
-  pw_context_ =
-      pw_context_new(pw_thread_loop_get_loop(pw_main_loop_), nullptr, 0);
-  if (!pw_context_) {
-    RTC_LOG(LS_ERROR) << "Failed to create PipeWire context";
-    return false;
-  }
-
-  if (pw_thread_loop_start(pw_main_loop_) < 0) {
-    RTC_LOG(LS_ERROR) << "Failed to start main PipeWire loop";
+  if (!pw_.Init()) {
+    RTC_LOG(LS_ERROR) << "Failed to initialize PipeWire loop or context";
     return false;
   }
 
@@ -501,41 +549,41 @@ bool SharedScreenCastStreamPrivate::StartScreenCastStream(
   pw_stream_events_.process = &OnStreamProcess;
 
   {
-    PipeWireThreadLoopLock thread_loop_lock(pw_main_loop_);
+    PipeWireThreadLoopLock thread_loop_lock(pw_.main_loop);
 
     if (fd != kInvalidPipeWireFd) {
-      pw_core_ = pw_context_connect_fd(
-          pw_context_, fcntl(fd, F_DUPFD_CLOEXEC, 0), nullptr, 0);
+      pw_.core = pw_context_connect_fd(
+          pw_.context, fcntl(fd, F_DUPFD_CLOEXEC, 0), nullptr, 0);
     } else {
-      pw_core_ = pw_context_connect(pw_context_, nullptr, 0);
+      pw_.core = pw_context_connect(pw_.context, nullptr, 0);
     }
 
-    if (!pw_core_) {
+    if (!pw_.core) {
       RTC_LOG(LS_ERROR) << "Failed to connect PipeWire context";
       return false;
     }
 
-    pw_core_add_listener(pw_core_, &spa_core_listener_, &pw_core_events_, this);
+    pw_core_add_listener(pw_.core, &spa_core_listener_, &pw_core_events_, this);
 
     // Add an event that can be later invoked by pw_loop_signal_event()
-    renegotiate_ = pw_loop_add_event(pw_thread_loop_get_loop(pw_main_loop_),
-                                     OnRenegotiateFormat, this);
+    pw_.renegotiate = pw_loop_add_event(pw_thread_loop_get_loop(pw_.main_loop),
+                                        OnRenegotiateFormat, this);
 
     server_version_sync_ =
-        pw_core_sync(pw_core_, PW_ID_CORE, server_version_sync_);
+        pw_core_sync(pw_.core, PW_ID_CORE, server_version_sync_);
 
-    pw_thread_loop_wait(pw_main_loop_);
+    pw_thread_loop_wait(pw_.main_loop);
 
     pw_properties* reuseProps =
         pw_properties_new_string("pipewire.client.reuse=1");
-    pw_stream_ = pw_stream_new(pw_core_, "webrtc-consume-stream", reuseProps);
+    pw_.stream = pw_stream_new(pw_.core, "webrtc-consume-stream", reuseProps);
 
-    if (!pw_stream_) {
+    if (!pw_.stream) {
       RTC_LOG(LS_ERROR) << "Failed to create PipeWire stream";
       return false;
     }
 
-    pw_stream_add_listener(pw_stream_, &spa_stream_listener_,
+    pw_stream_add_listener(pw_.stream, &spa_stream_listener_,
                            &pw_stream_events_, this);
     uint8_t buffer[4096] = {};
 
@@ -575,7 +623,7 @@ bool SharedScreenCastStreamPrivate::StartScreenCastStream(
                                    &default_frame_rate));
     }
 
-    if (pw_stream_connect(pw_stream_, PW_DIRECTION_INPUT, pw_stream_node_id_,
+    if (pw_stream_connect(pw_.stream, PW_DIRECTION_INPUT, pw_stream_node_id_,
                           PW_STREAM_FLAG_AUTOCONNECT, params.data(),
                           params.size()) != 0) {
       RTC_LOG(LS_ERROR) << "Could not connect receiving stream";
@@ -594,11 +642,11 @@ void SharedScreenCastStreamPrivate::UpdateScreenCastStreamResolution(
                         << height;
     return;
   }
-  if (!pw_main_loop_) {
+  if (!pw_.main_loop) {
     RTC_LOG(LS_WARNING) << "No main pipewire loop, ignoring resolution change";
     return;
   }
-  if (!renegotiate_) {
+  if (!pw_.renegotiate) {
     RTC_LOG(LS_WARNING) << "Can not renegotiate stream params, ignoring "
                         << "resolution change";
     return;
@@ -606,25 +654,27 @@ void SharedScreenCastStreamPrivate::UpdateScreenCastStreamResolution(
   if (width_ != width || height_ != height) {
     width_ = width;
     height_ = height;
-    pw_loop_signal_event(pw_thread_loop_get_loop(pw_main_loop_), renegotiate_);
+    pw_loop_signal_event(pw_thread_loop_get_loop(pw_.main_loop),
+                         pw_.renegotiate);
   }
 }
 
 RTC_NO_SANITIZE("cfi-icall")
 void SharedScreenCastStreamPrivate::UpdateScreenCastStreamFrameRate(
     uint32_t frame_rate) {
-  if (!pw_main_loop_) {
+  if (!pw_.main_loop) {
     RTC_LOG(LS_WARNING) << "No main pipewire loop, ignoring frame rate change";
     return;
   }
-  if (!renegotiate_) {
+  if (!pw_.renegotiate) {
     RTC_LOG(LS_WARNING) << "Can not renegotiate stream params, ignoring "
                         << "frame rate change";
     return;
   }
   if (frame_rate_ != frame_rate) {
     frame_rate_ = frame_rate;
-    pw_loop_signal_event(pw_thread_loop_get_loop(pw_main_loop_), renegotiate_);
+    pw_loop_signal_event(pw_thread_loop_get_loop(pw_.main_loop),
+                         pw_.renegotiate);
   }
 }
 
@@ -640,18 +690,14 @@ void SharedScreenCastStreamPrivate::StopAndCleanupStream() {
 
   // Even if we *do* somehow have the other objects without a pipewire thread,
   // destroying them without a thread causes a crash.
-  if (!pw_main_loop_)
+  if (!pw_.main_loop)
     return;
 
   // While we can stop the thread now, we cannot destroy it until we've cleaned
   // up the other members.
-  pw_thread_loop_stop(pw_main_loop_);
+  pw_thread_loop_stop(pw_.main_loop);
 
-  if (pw_stream_) {
-    pw_stream_disconnect(pw_stream_);
-    pw_stream_destroy(pw_stream_);
-    pw_stream_ = nullptr;
-
+  if (pw_.stream) {
     {
       MutexLock lock(&queue_lock_);
       queue_.Reset();
@@ -662,25 +708,14 @@ void SharedScreenCastStreamPrivate::StopAndCleanupStream() {
     }
   }
 
-  if (pw_core_) {
-    pw_core_disconnect(pw_core_);
-    pw_core_ = nullptr;
-  }
-
-  if (pw_context_) {
-    pw_context_destroy(pw_context_);
-    pw_context_ = nullptr;
-  }
-
-  pw_thread_loop_destroy(pw_main_loop_);
-  pw_main_loop_ = nullptr;
+  pw_.Cleanup();
 }
 
 std::unique_ptr<SharedDesktopFrame>
 SharedScreenCastStreamPrivate::CaptureFrame() {
   MutexLock latest_frame_lock(&latest_frame_lock_);
 
-  if (!pw_stream_ || !latest_available_frame_) {
+  if (!pw_.stream || !latest_available_frame_) {
     return std::unique_ptr<SharedDesktopFrame>{};
   }
 
@@ -1042,7 +1077,8 @@ bool SharedScreenCastStreamPrivate::ProcessDMABuffer(
       modifiers_.clear();
     }
 
-    pw_loop_signal_event(pw_thread_loop_get_loop(pw_main_loop_), renegotiate_);
+    pw_loop_signal_event(pw_thread_loop_get_loop(pw_.main_loop),
+                         pw_.renegotiate);
     return false;
   }
 
