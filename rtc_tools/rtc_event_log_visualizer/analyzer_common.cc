@@ -1,4 +1,3 @@
-
 /*
  *  Copyright (c) 2020 The WebRTC project authors. All Rights Reserved.
  *
@@ -11,7 +10,6 @@
 
 #include "rtc_tools/rtc_event_log_visualizer/analyzer_common.h"
 
-#include <cstdint>
 #include <string>
 
 #include "logging/rtc_event_log/rtc_event_log_parser.h"
@@ -84,6 +82,59 @@ std::string GetLayerName(LayerDescription layer) {
   name << "SSRC " << layer.ssrc << " sl " << layer.spatial_layer << ", tl "
        << layer.temporal_layer;
   return name.str();
+}
+
+std::string SsrcToString(uint32_t ssrc) {
+  StringBuilder ss;
+  ss << "SSRC " << ssrc;
+  return ss.Release();
+}
+
+bool MatchingSsrc(uint32_t ssrc, const std::vector<uint32_t>& desired_ssrc) {
+  if (desired_ssrc.empty())
+    return true;
+  return std::find(desired_ssrc.begin(), desired_ssrc.end(), ssrc) !=
+         desired_ssrc.end();
+}
+
+int64_t WrappingDifference(uint32_t later, uint32_t earlier, int64_t modulus) {
+  RTC_DCHECK_LE(1, modulus);
+  RTC_DCHECK_LT(later, modulus);
+  RTC_DCHECK_LT(earlier, modulus);
+  int64_t difference =
+      static_cast<int64_t>(later) - static_cast<int64_t>(earlier);
+  int64_t max_difference = modulus / 2;
+  int64_t min_difference = max_difference - modulus + 1;
+  if (difference > max_difference) {
+    difference -= modulus;
+  }
+  if (difference < min_difference) {
+    difference += modulus;
+  }
+  if (difference > max_difference / 2 || difference < min_difference / 2) {
+    RTC_LOG(LS_WARNING) << "Difference between" << later << " and " << earlier
+                        << " expected to be in the range ("
+                        << min_difference / 2 << "," << max_difference / 2
+                        << ") but is " << difference
+                        << ". Correct unwrapping is uncertain.";
+  }
+  return difference;
+}
+
+std::string GetDirectionAsString(PacketDirection direction) {
+  if (direction == kIncomingPacket) {
+    return "Incoming";
+  } else {
+    return "Outgoing";
+  }
+}
+
+std::string GetDirectionAsShortString(PacketDirection direction) {
+  if (direction == kIncomingPacket) {
+    return "In";
+  } else {
+    return "Out";
+  }
 }
 
 }  // namespace webrtc

@@ -11,7 +11,6 @@
 #ifndef RTC_TOOLS_RTC_EVENT_LOG_VISUALIZER_ANALYZER_H_
 #define RTC_TOOLS_RTC_EVENT_LOG_VISUALIZER_ANALYZER_H_
 
-#include <cstdint>
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -157,10 +156,6 @@ class EventLogAnalyzer {
 
   const Environment env_;
   const ParsedRtcEventLog& parsed_log_;
-
-  // A list of SSRCs we are interested in analysing.
-  // If left empty, all SSRCs will be considered relevant.
-  std::vector<uint32_t> desired_ssrc_;
 
   AnalyzerConfig config_;
 

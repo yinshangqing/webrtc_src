@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "api/function_view.h"
 #include "api/units/time_delta.h"
@@ -66,6 +67,10 @@ class AnalyzerConfig {
   Timestamp end_time_ = Timestamp::MinusInfinity();
   TimeDelta rtc_to_utc_offset_ = TimeDelta::Zero();
   bool normalize_time_;
+
+  // A list of SSRCs we are interested in analysing.
+  // If left empty, all SSRCs will be considered relevant.
+  std::vector<uint32_t> desired_ssrc_;
 };
 
 struct LayerDescription {
@@ -99,6 +104,16 @@ std::string GetStreamName(const ParsedRtcEventLog& parsed_log,
                           PacketDirection direction,
                           uint32_t ssrc);
 std::string GetLayerName(LayerDescription layer);
+
+std::string SsrcToString(uint32_t ssrc);
+
+bool MatchingSsrc(uint32_t ssrc, const std::vector<uint32_t>& desired_ssrc);
+
+int64_t WrappingDifference(uint32_t later, uint32_t earlier, int64_t modulus);
+
+std::string GetDirectionAsString(PacketDirection direction);
+
+std::string GetDirectionAsShortString(PacketDirection direction);
 
 // For each element in data_view, use `f()` to extract a y-coordinate and
 // store the result in a TimeSeries.
