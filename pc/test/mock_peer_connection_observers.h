@@ -278,41 +278,46 @@ class MockCreateSessionDescriptionObserver
  public:
   MockCreateSessionDescriptionObserver()
       : called_(false),
-        error_("MockCreateSessionDescriptionObserver not called") {}
+        error_("MockCreateSessionDescriptionObserver not called"),
+        desc_(nullptr) {}
+  explicit MockCreateSessionDescriptionObserver(
+      absl::AnyInvocable<void()> quit_closure)
+      : quit_closure_(std::move(quit_closure)),
+        called_(false),
+        error_("MockCreateSessionDescriptionObserver not called"),
+        desc_(nullptr) {}
   ~MockCreateSessionDescriptionObserver() override {}
   void OnSuccess(SessionDescriptionInterface* desc) override {
-    MutexLock lock(&mutex_);
     called_ = true;
     error_ = "";
     desc_.reset(desc);
+    if (quit_closure_)
+      std::move(quit_closure_)();
   }
   void OnFailure(RTCError error) override {
-    MutexLock lock(&mutex_);
     called_ = true;
     error_ = error.message();
+    if (quit_closure_)
+      std::move(quit_closure_)();
   }
   bool called() const {
-    MutexLock lock(&mutex_);
     return called_;
   }
   bool result() const {
-    MutexLock lock(&mutex_);
     return error_.empty();
   }
   const std::string& error() const {
-    MutexLock lock(&mutex_);
     return error_;
   }
   std::unique_ptr<SessionDescriptionInterface> MoveDescription() {
-    MutexLock lock(&mutex_);
     return std::move(desc_);
   }
 
  private:
-  mutable Mutex mutex_;
-  bool called_ RTC_GUARDED_BY(mutex_);
-  std::string error_ RTC_GUARDED_BY(mutex_);
-  std::unique_ptr<SessionDescriptionInterface> desc_ RTC_GUARDED_BY(mutex_);
+  absl::AnyInvocable<void()> quit_closure_;
+  bool called_;
+  std::string error_;
+  std::unique_ptr<SessionDescriptionInterface> desc_;
 };
 
 class MockSetSessionDescriptionObserver : public SetSessionDescriptionObserver {
