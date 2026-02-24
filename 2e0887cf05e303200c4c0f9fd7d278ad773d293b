@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "df6e60e1_75ea47d2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5524
+      },
+      "writtenOn": "2026-02-24T09:41:49Z",
+      "side": 1,
+      "message": "lgtm % comment",
+      "revId": "2e0887cf05e303200c4c0f9fd7d278ad773d293b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aca37b8a_263bee28",
+        "filename": "api/video/video_frame.h",
+        "patchSetId": 1
+      },
+      "lineNbr": 369,
+      "author": {
+        "id": 5524
+      },
+      "writtenOn": "2026-02-24T09:41:49Z",
+      "side": 1,
+      "message": "Should we set it on the send side too?\nOtherwise, I would change this comment to say that this represents the mode in which the video frame was encoded by the remote peer (if signaled). That way it\u0027s more clear why this value is only available on received frames.",
+      "range": {
+        "startLine": 368,
+        "startChar": 0,
+        "endLine": 369,
+        "endChar": 12
+      },
+      "revId": "2e0887cf05e303200c4c0f9fd7d278ad773d293b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
