@@ -196,6 +196,7 @@
           'shards': 4
         },
       },
+      'rust_tests': {},
     },
     'perf_tests': {
       'video_codec_perf_tests': {
