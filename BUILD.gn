@@ -23,7 +23,13 @@
 
 import("//build/config/linux/pkg_config.gni")
 import("//build/config/sanitizers/sanitizers.gni")
+import("//testing/test.gni")
 import("webrtc.gni")
+
+if (rtc_rust) {
+  import("//build/rust/rust_unit_tests_group.gni")
+}
+
 if (rtc_enable_protobuf) {
   import("//third_party/protobuf/proto_library.gni")
 }
@@ -50,6 +56,9 @@ if (!build_with_chromium) {
         ":audio_engine_tests",
         ":rtc_p2p_unittests",
         ":rtc_unittests",
+
+        # Rust tests are always included but is an empty test when rust is disabled.
+        ":rust_tests",
         ":test_suites",
         ":voip_unittests",
         ":webrtc_nonparallel_tests",
@@ -773,6 +782,31 @@ if (rtc_include_tests && !build_with_chromium) {
       "audio/voip/test:audio_ingress_unittests",
       "audio/voip/test:voip_core_unittests",
     ]
+  }
+
+  if (rtc_rust) {
+    rust_unit_tests_group("rust_tests") {
+      deps = [ "api/units:units_rust_unit_tests" ]
+    }
+  } else {
+    # This fallback target is needed because the `rust_tests` target is listed in
+    # the isolate map and expected to be built and run on Swarming in all phases
+    # of `linux_more_configs` builder.
+    # However, in phases where Rust is disabled (`rtc_rust=false`), the real Rust
+    # tests are not defined.
+    #
+    # To satisfy `mb.py` and `isolate` tools:
+    # 1. It must be an `executable` so GN generates `.runtime_deps` file.
+    # 2. It must be added to `deps` of `default` group so it is compiled (and file exists).
+    # 3. It must produce a valid JSON results file that `result_adapter` expects.
+    #
+    # So we use a simple C++ program that does nothing but write a valid dummy
+    # JSON results file to the path specified by `--isolated-script-test-output`.
+    rtc_test("rust_tests") {
+      testonly = true
+      sources = [ "empty_test.cc" ]
+      deps = [ "test:test_support" ]
+    }
   }
 }
 

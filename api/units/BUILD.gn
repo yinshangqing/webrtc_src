@@ -109,3 +109,49 @@ if (rtc_include_tests) {
     ]
   }
 }
+
+if (rtc_rust) {
+  import("//build/rust/rust_static_library.gni")
+  import("//build/rust/rust_unit_test.gni")
+  import("//build/rust/rust_unit_tests_group.gni")
+
+  rust_static_library("units_rs") {
+    allow_unsafe = true
+    crate_name = "units_rs"
+    crate_root = "units_rs.rs"
+    sources = [
+      "time_delta.rs",
+      "timestamp.rs",
+      "units_rs.rs",
+    ]
+    cxx_bindings = [
+      "time_delta.rs",
+      "timestamp.rs",
+    ]
+    deps = [
+      ":time_delta",
+      ":timestamp",
+      "//build/rust:cxx_rustdeps",
+    ]
+  }
+
+  if (rtc_include_tests) {
+    rust_unit_test("units_rs_tests") {
+      crate_root = "units_rs.rs"
+      sources = [
+        "time_delta.rs",
+        "timestamp.rs",
+        "units_rs.rs",
+      ]
+      deps = [
+        ":time_delta",
+        ":timestamp",
+        "//build/rust:cxx_rustdeps",
+      ]
+    }
+
+    rust_unit_tests_group("units_rust_unit_tests") {
+      deps = [ ":units_rs_tests" ]
+    }
+  }
+}
