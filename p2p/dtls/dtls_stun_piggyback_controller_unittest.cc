@@ -538,7 +538,7 @@ TEST_F(DtlsStunPiggybackControllerTest, IgnoresNonDtlsData) {
   server_.ReportDataPiggybacked(
       WrapInStun(STUN_ATTR_META_DTLS_IN_STUN, ascii)->array_view(),
       std::nullopt);
-  EXPECT_EQ(0, server_.GetCountOfReceivedData());
+  EXPECT_EQ(0, server_.GetCountOfReceivedDataForTesting());
 }
 
 TEST_F(DtlsStunPiggybackControllerTest, DontSendAckedPackets) {

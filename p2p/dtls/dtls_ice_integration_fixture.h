@@ -567,7 +567,7 @@ class Base {
         ep.config.max_protocol_version);
 
     if (ice_lite_agent) {
-      ep.dtls->SetFakeIceLite();
+      ep.dtls->SetFakeIceLiteForTesting();
     }
 
     // Enable(or disable) the dtls_in_stun parameter before

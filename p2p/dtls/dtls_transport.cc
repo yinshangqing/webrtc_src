@@ -1250,18 +1250,24 @@ void DtlsTransportInternalImpl::SetPiggybackDtlsDataCallback(
   piggybacked_dtls_callback_ = std::move(callback);
 }
 
-bool DtlsTransportInternalImpl::IsDtlsPiggybackSupportedByPeer() {
+bool DtlsTransportInternalImpl::IsDtlsPiggybackSupportedByPeerForTesting() {
   RTC_DCHECK_RUN_ON(&thread_checker_);
   return dtls_in_stun_ && (dtls_stun_piggyback_controller_.state() !=
                            DtlsStunPiggybackController::State::OFF);
 }
 
-bool DtlsTransportInternalImpl::WasDtlsCompletedByPiggybacking() {
+bool DtlsTransportInternalImpl::WasDtlsCompletedByPiggybackingForTesting() {
   RTC_DCHECK_RUN_ON(&thread_checker_);
   return dtls_in_stun_ && (dtls_stun_piggyback_controller_.state() ==
                                DtlsStunPiggybackController::State::COMPLETE ||
                            dtls_stun_piggyback_controller_.state() ==
                                DtlsStunPiggybackController::State::PENDING);
+}
+
+bool DtlsTransportInternalImpl::IsDtlsInStunHandshakeCompleteForTesting() {
+  RTC_DCHECK_RUN_ON(&thread_checker_);
+  return dtls_in_stun_ && dtls_stun_piggyback_controller_.state() ==
+                              DtlsStunPiggybackController::State::COMPLETE;
 }
 
 void DtlsTransportInternalImpl::
@@ -1316,18 +1322,25 @@ void DtlsTransportInternalImpl::
                    << delay_ms;
 }
 
-int DtlsTransportInternalImpl::GetRetransmissionCount() const {
+int DtlsTransportInternalImpl::GetRetransmissionCountForTesting() const {
   if (!dtls_) {
     return 0;
   }
   return dtls_->GetRetransmissionCount();
 }
 
-int DtlsTransportInternalImpl::GetStunDataCount() const {
+int DtlsTransportInternalImpl::GetStunDataCountForTesting() const {
   if (!dtls_in_stun_) {
     return 0;
   }
-  return dtls_stun_piggyback_controller_.GetCountOfReceivedData();
+  return dtls_stun_piggyback_controller_.GetCountOfReceivedDataForTesting();
+}
+
+int DtlsTransportInternalImpl::GetStunAckCountForTesting() const {
+  if (!dtls_in_stun_) {
+    return 0;
+  }
+  return dtls_stun_piggyback_controller_.GetCountOfReceivedAcksForTesting();
 }
 
 }  // namespace webrtc

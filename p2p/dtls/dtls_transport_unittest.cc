@@ -1904,8 +1904,8 @@ TEST_P(DtlsTransportInternalImplDtlsInStunTest, Handshake1) {
   EXPECT_TRUE(client1_.dtls_transport()->writable());
   EXPECT_TRUE(client2_.dtls_transport()->writable());
 
-  EXPECT_EQ(client1_.dtls_transport()->GetRetransmissionCount(), 0);
-  EXPECT_EQ(client2_.dtls_transport()->GetRetransmissionCount(), 0);
+  EXPECT_EQ(client1_.dtls_transport()->GetRetransmissionCountForTesting(), 0);
+  EXPECT_EQ(client2_.dtls_transport()->GetRetransmissionCountForTesting(), 0);
 
   ClearPacketFilters();
 }
@@ -1955,8 +1955,8 @@ TEST_P(DtlsTransportInternalImplDtlsInStunTest, Handshake2) {
   EXPECT_TRUE(client1_.dtls_transport()->writable());
   EXPECT_TRUE(client2_.dtls_transport()->writable());
 
-  EXPECT_EQ(client1_.dtls_transport()->GetRetransmissionCount(), 0);
-  EXPECT_EQ(client2_.dtls_transport()->GetRetransmissionCount(), 0);
+  EXPECT_EQ(client1_.dtls_transport()->GetRetransmissionCountForTesting(), 0);
+  EXPECT_EQ(client2_.dtls_transport()->GetRetransmissionCountForTesting(), 0);
 
   ClearPacketFilters();
 }
@@ -2012,8 +2012,8 @@ TEST_P(DtlsTransportInternalImplDtlsInStunTest, PartiallyPiggybacked) {
   EXPECT_TRUE(client1_.dtls_transport()->writable());
   EXPECT_TRUE(client2_.dtls_transport()->writable());
 
-  EXPECT_EQ(client1_.dtls_transport()->GetRetransmissionCount(), 0);
-  EXPECT_EQ(client2_.dtls_transport()->GetRetransmissionCount(), 0);
+  EXPECT_EQ(client1_.dtls_transport()->GetRetransmissionCountForTesting(), 0);
+  EXPECT_EQ(client2_.dtls_transport()->GetRetransmissionCountForTesting(), 0);
 
   ClearPacketFilters();
 }
@@ -2077,8 +2077,8 @@ TEST_P(DtlsTransportInternalImplDtlsInStunTest,
   EXPECT_TRUE(client2_.dtls_transport()->writable());
 
   if (dtls_in_stun) {
-    EXPECT_EQ(client1_.dtls_transport()->GetRetransmissionCount(), 0);
-    EXPECT_EQ(client2_.dtls_transport()->GetRetransmissionCount(), 0);
+    EXPECT_EQ(client1_.dtls_transport()->GetRetransmissionCountForTesting(), 0);
+    EXPECT_EQ(client2_.dtls_transport()->GetRetransmissionCountForTesting(), 0);
   }
 
   ClearPacketFilters();
@@ -2214,8 +2214,8 @@ TEST_P(DtlsInStunTest, OptimalDtls13Handshake) {
   }));
   EXPECT_TRUE(client2_.dtls_transport()->writable());
 
-  EXPECT_EQ(client1_.dtls_transport()->GetRetransmissionCount(), 0);
-  EXPECT_EQ(client2_.dtls_transport()->GetRetransmissionCount(), 0);
+  EXPECT_EQ(client1_.dtls_transport()->GetRetransmissionCountForTesting(), 0);
+  EXPECT_EQ(client2_.dtls_transport()->GetRetransmissionCountForTesting(), 0);
 
   ClearPacketFilters();
 }

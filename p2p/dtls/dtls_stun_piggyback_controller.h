@@ -103,7 +103,8 @@ class DtlsStunPiggybackController {
   // * This class when processing a DTLS packet.
   void ReportDtlsPacket(ArrayView<const uint8_t> data);
 
-  int GetCountOfReceivedData() const { return data_recv_count_; }
+  int GetCountOfReceivedDataForTesting() const { return data_recv_count_; }
+  int GetCountOfReceivedAcksForTesting() const { return ack_recv_count_; }
 
  private:
   State state_ RTC_GUARDED_BY(sequence_checker_) = State::TENTATIVE;
@@ -120,6 +121,8 @@ class DtlsStunPiggybackController {
 
   // Count of embedded data attributes received.
   int data_recv_count_ = 0;
+  // Count of acked packets received (without duplicates).
+  int ack_recv_count_ = 0;
 
   void CallCompleteCallback(bool success);
 

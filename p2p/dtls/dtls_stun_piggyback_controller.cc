@@ -213,6 +213,8 @@ void DtlsStunPiggybackController::ReportDataPiggybacked(
                           << StrJoin(acked_packets, ",");
 
       // Remove all acked packets from pending_packets_.
+      size_t removed = pending_packets_.Prune(acked_packets);
+      ack_recv_count_ += removed;
       pending_packets_.Prune(acked_packets);
     }
   }

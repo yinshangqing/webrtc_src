@@ -92,7 +92,6 @@ TEST_P(DtlsIceIntegrationTest, SmokeTest) {
   client_thread()->PostTask([&]() { client_.ice()->MaybeStartGathering(); });
   server_thread()->PostTask([&]() { server_.ice()->MaybeStartGathering(); });
 
-  // Note: this only reaches the pending piggybacking state.
   EXPECT_THAT(
       WaitUntil(
           [&] { return client_.dtls->writable() && server_.dtls->writable(); },
@@ -100,25 +99,51 @@ TEST_P(DtlsIceIntegrationTest, SmokeTest) {
       IsRtcOk());
 
   client_thread()->BlockingCall([&]() {
-    EXPECT_EQ(client_.dtls->IsDtlsPiggybackSupportedByPeer(),
+    EXPECT_EQ(client_.dtls->IsDtlsPiggybackSupportedByPeerForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
-    EXPECT_EQ(client_.dtls->WasDtlsCompletedByPiggybacking(),
+    EXPECT_EQ(client_.dtls->WasDtlsCompletedByPiggybackingForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
+    if (client_.config.dtls_in_stun && server_.config.dtls_in_stun) {
+      EXPECT_THAT(
+          WaitUntil(
+              [&] {
+                return client_.dtls->IsDtlsInStunHandshakeCompleteForTesting();
+              },
+              IsTrue(), wait_until_settings()),
+          IsRtcOk());
+    }
   });
   server_thread()->BlockingCall([&]() {
-    EXPECT_EQ(server_.dtls->IsDtlsPiggybackSupportedByPeer(),
+    EXPECT_EQ(server_.dtls->IsDtlsPiggybackSupportedByPeerForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
-    EXPECT_EQ(server_.dtls->WasDtlsCompletedByPiggybacking(),
+    EXPECT_EQ(server_.dtls->WasDtlsCompletedByPiggybackingForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
+    if (client_.config.dtls_in_stun && server_.config.dtls_in_stun) {
+      EXPECT_THAT(
+          WaitUntil(
+              [&] {
+                return server_.dtls->IsDtlsInStunHandshakeCompleteForTesting();
+              },
+              IsTrue(), wait_until_settings()),
+          IsRtcOk());
+    }
   });
 
   if (client_.config.dtls_in_stun && server_.config.dtls_in_stun) {
-    EXPECT_GE(dtls_client().dtls->GetStunDataCount(), 0);
-    EXPECT_GE(dtls_server().dtls->GetStunDataCount(), 0);
+    EXPECT_GT(dtls_client().dtls->GetStunDataCountForTesting(), 0);
+    EXPECT_GT(dtls_server().dtls->GetStunDataCountForTesting(), 0);
+    // In the case of ice-lite server acting as DTLS 1.2 client the handshake
+    // completes before any acks.
+    if (!(server_.config.ice_lite && server_.config.dtls_in_stun == 1 &&
+          server_.config.max_protocol_version == SSL_PROTOCOL_DTLS_12 &&
+          server_.config.ssl_role == SSL_CLIENT)) {
+      EXPECT_GT(dtls_client().dtls->GetStunAckCountForTesting(), 0);
+    }
+    EXPECT_GT(dtls_server().dtls->GetStunAckCountForTesting(), 0);
   }
 
-  EXPECT_EQ(client_.dtls->GetRetransmissionCount(), 0);
-  EXPECT_EQ(server_.dtls->GetRetransmissionCount(), 0);
+  EXPECT_EQ(client_.dtls->GetRetransmissionCountForTesting(), 0);
+  EXPECT_EQ(server_.dtls->GetRetransmissionCountForTesting(), 0);
 }
 
 TEST_P(DtlsIceIntegrationTest, AddCandidates) {
@@ -126,24 +151,45 @@ TEST_P(DtlsIceIntegrationTest, AddCandidates) {
   client_.ice()->MaybeStartGathering();
   server_.ice()->MaybeStartGathering();
 
-  // Note: this only reaches the pending piggybacking state.
   EXPECT_THAT(
       WaitUntil(
           [&] { return client_.dtls->writable() && server_.dtls->writable(); },
           IsTrue(), wait_until_settings()),
       IsRtcOk());
-  EXPECT_EQ(client_.dtls->IsDtlsPiggybackSupportedByPeer(),
+  if (client_.config.dtls_in_stun && server_.config.dtls_in_stun) {
+    EXPECT_THAT(
+        WaitUntil(
+            [&] {
+              return client_.dtls->IsDtlsInStunHandshakeCompleteForTesting();
+            },
+            IsTrue(), wait_until_settings()),
+        IsRtcOk());
+    EXPECT_THAT(
+        WaitUntil(
+            [&] {
+              return server_.dtls->IsDtlsInStunHandshakeCompleteForTesting();
+            },
+            IsTrue(), wait_until_settings()),
+        IsRtcOk());
+  }
+  EXPECT_EQ(client_.dtls->IsDtlsPiggybackSupportedByPeerForTesting(),
             client_.config.dtls_in_stun && server_.config.dtls_in_stun);
-  EXPECT_EQ(server_.dtls->IsDtlsPiggybackSupportedByPeer(),
+  EXPECT_EQ(server_.dtls->IsDtlsPiggybackSupportedByPeerForTesting(),
             client_.config.dtls_in_stun && server_.config.dtls_in_stun);
-  EXPECT_EQ(client_.dtls->WasDtlsCompletedByPiggybacking(),
+  EXPECT_EQ(client_.dtls->WasDtlsCompletedByPiggybackingForTesting(),
             client_.config.dtls_in_stun && server_.config.dtls_in_stun);
-  EXPECT_EQ(server_.dtls->WasDtlsCompletedByPiggybacking(),
+  EXPECT_EQ(server_.dtls->WasDtlsCompletedByPiggybackingForTesting(),
             client_.config.dtls_in_stun && server_.config.dtls_in_stun);
 
   if (client_.config.dtls_in_stun && server_.config.dtls_in_stun) {
-    EXPECT_GE(dtls_client().dtls->GetStunDataCount(), 0);
-    EXPECT_GE(dtls_server().dtls->GetStunDataCount(), 0);
+    // In the case of ice-lite server acting as DTLS 1.3 server the handshake
+    // completes before any embedded DTLS packets.
+    if (!(server_.config.ice_lite &&
+          server_.config.max_protocol_version == SSL_PROTOCOL_DTLS_13 &&
+          server_.config.ssl_role == SSL_SERVER)) {
+      EXPECT_GT(dtls_client().dtls->GetStunDataCountForTesting(), 0);
+    }
+    EXPECT_GT(dtls_server().dtls->GetStunDataCountForTesting(), 0);
   }
 
   // Validate that we can add new Connections (that become writable).
@@ -185,18 +231,18 @@ TEST_P(DtlsIceIntegrationTest, ClientLateCertificate) {
       IsRtcOk());
 
   client_thread()->BlockingCall([&]() {
-    EXPECT_EQ(client_.dtls->IsDtlsPiggybackSupportedByPeer(),
+    EXPECT_EQ(client_.dtls->IsDtlsPiggybackSupportedByPeerForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
-    EXPECT_EQ(client_.dtls->WasDtlsCompletedByPiggybacking(),
+    EXPECT_EQ(client_.dtls->WasDtlsCompletedByPiggybackingForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
   });
   server_thread()->BlockingCall([&]() {
-    EXPECT_EQ(server_.dtls->WasDtlsCompletedByPiggybacking(),
+    EXPECT_EQ(server_.dtls->WasDtlsCompletedByPiggybackingForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
   });
 
-  EXPECT_EQ(client_.dtls->GetRetransmissionCount(), 0);
-  EXPECT_EQ(server_.dtls->GetRetransmissionCount(), 0);
+  EXPECT_EQ(client_.dtls->GetRetransmissionCountForTesting(), 0);
+  EXPECT_EQ(server_.dtls->GetRetransmissionCountForTesting(), 0);
 }
 
 TEST_P(DtlsIceIntegrationTest, TestWithPacketLoss) {
@@ -228,11 +274,11 @@ TEST_P(DtlsIceIntegrationTest, TestWithPacketLoss) {
               IsRtcOk());
 
   EXPECT_EQ(client_thread()->BlockingCall([&]() {
-    return client_.dtls->IsDtlsPiggybackSupportedByPeer();
+    return client_.dtls->IsDtlsPiggybackSupportedByPeerForTesting();
   }),
             client_.config.dtls_in_stun && server_.config.dtls_in_stun);
   EXPECT_EQ(server_thread()->BlockingCall([&]() {
-    return server_.dtls->IsDtlsPiggybackSupportedByPeer();
+    return server_.dtls->IsDtlsPiggybackSupportedByPeerForTesting();
   }),
             client_.config.dtls_in_stun && server_.config.dtls_in_stun);
 }
@@ -368,21 +414,21 @@ TEST_P(DtlsIceIntegrationTest, AlmostFullSTUN_BINDING) {
       IsRtcOk());
 
   client_thread()->BlockingCall([&]() {
-    EXPECT_EQ(client_.dtls->IsDtlsPiggybackSupportedByPeer(),
+    EXPECT_EQ(client_.dtls->IsDtlsPiggybackSupportedByPeerForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
-    EXPECT_EQ(client_.dtls->WasDtlsCompletedByPiggybacking(),
+    EXPECT_EQ(client_.dtls->WasDtlsCompletedByPiggybackingForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
   });
 
   server_thread()->BlockingCall([&]() {
-    EXPECT_EQ(server_.dtls->IsDtlsPiggybackSupportedByPeer(),
+    EXPECT_EQ(server_.dtls->IsDtlsPiggybackSupportedByPeerForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
-    EXPECT_EQ(server_.dtls->WasDtlsCompletedByPiggybacking(),
+    EXPECT_EQ(server_.dtls->WasDtlsCompletedByPiggybackingForTesting(),
               client_.config.dtls_in_stun && server_.config.dtls_in_stun);
   });
 
-  EXPECT_EQ(client_.dtls->GetRetransmissionCount(), 0);
-  EXPECT_EQ(server_.dtls->GetRetransmissionCount(), 0);
+  EXPECT_EQ(client_.dtls->GetRetransmissionCountForTesting(), 0);
+  EXPECT_EQ(server_.dtls->GetRetransmissionCountForTesting(), 0);
 }
 
 INSTANTIATE_TEST_SUITE_P(DtlsStunPiggybackingIntegrationTest,
