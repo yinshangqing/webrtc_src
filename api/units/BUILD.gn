@@ -107,5 +107,125 @@ if (rtc_include_tests) {
       "../../test:test_support",
       "//third_party/abseil-cpp/absl/strings",
     ]
+    if (rtc_rust) {
+      deps += [ ":units_rs_bridge_unittests" ]
+    }
+  }
+}
+
+if (rtc_rust) {
+  import("//build/rust/rust_static_library.gni")
+  import("//build/rust/rust_unit_test.gni")
+  import("//build/rust/rust_unit_tests_group.gni")
+
+  rust_static_library("units_rs") {
+    allow_unsafe = true
+    crate_name = "units_rs"
+    crate_root = "units_rs.rs"
+    sources = [
+      "time_delta.rs",
+      "timestamp.rs",
+      "units_rs.rs",
+    ]
+    cxx_bindings = [
+      "time_delta.rs",
+      "timestamp.rs",
+    ]
+    deps = [
+      ":time_delta",
+      ":timestamp",
+      "//build/rust:cxx_rustdeps",
+    ]
+  }
+
+  if (rtc_include_tests) {
+    rust_unit_test("units_rs_tests") {
+      crate_root = "units_rs.rs"
+      sources = [
+        "time_delta.rs",
+        "timestamp.rs",
+        "units_rs.rs",
+      ]
+      deps = [
+        ":time_delta",
+        ":timestamp",
+        "//build/rust:cxx_rustdeps",
+      ]
+    }
+
+    rust_unit_tests_group("units_rust_unit_tests") {
+      deps = [ ":units_rs_tests" ]
+    }
+
+    # This is just a temporary to demonstrate unit interop rust interop.
+    rust_static_library("demo_unit_interop") {
+      testonly = true
+      allow_unsafe = true
+      crate_name = "demo_unit_interop"
+      crate_root = "demo_unit_interop.rs"
+      sources = [ "demo_unit_interop.rs" ]
+      cxx_bindings = [ "demo_unit_interop.rs" ]
+      deps = [
+        ":units_rs",
+        "//third_party/abseil-cpp/absl/strings",
+      ]
+    }
+
+    rtc_library("units_rs_bridge_unittests") {
+      testonly = true
+      sources = [ "units_rs_bridge_unittest.cc" ]
+      deps = [
+        ":demo_unit_interop",
+        ":time_delta",
+        ":timestamp",
+        "../../test:test_support",
+      ]
+    }
+  }
+}
+
+if (rtc_rust) {
+  import("//build/rust/rust_static_library.gni")
+  import("//build/rust/rust_unit_test.gni")
+  import("//build/rust/rust_unit_tests_group.gni")
+
+  rust_static_library("units_rs") {
+    allow_unsafe = true
+    crate_name = "units_rs"
+    crate_root = "units_rs.rs"
+    sources = [
+      "time_delta.rs",
+      "timestamp.rs",
+      "units_rs.rs",
+    ]
+    cxx_bindings = [
+      "time_delta.rs",
+      "timestamp.rs",
+    ]
+    deps = [
+      ":time_delta",
+      ":timestamp",
+      "//build/rust:cxx_rustdeps",
+    ]
+  }
+
+  if (rtc_include_tests) {
+    rust_unit_test("units_rs_tests") {
+      crate_root = "units_rs.rs"
+      sources = [
+        "time_delta.rs",
+        "timestamp.rs",
+        "units_rs.rs",
+      ]
+      deps = [
+        ":time_delta",
+        ":timestamp",
+        "//build/rust:cxx_rustdeps",
+      ]
+    }
+
+    rust_unit_tests_group("units_rust_unit_tests") {
+      deps = [ ":units_rs_tests" ]
+    }
   }
 }
