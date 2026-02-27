@@ -55,6 +55,7 @@
       # "More configs" bots will build all the following configs in sequence.
       # This is using MB's "phases" feature.
       'Linux (more configs)': {
+        'rust': 'rust_x64',
         'dummy_audio_file_devices_no_protobuf':
         'dummy_audio_file_devices_no_protobuf_x64',
         'rtti_no_sctp': 'rtti_no_sctp_x64',
@@ -182,6 +183,7 @@
       'linux_dbg': 'debug_bot_x64',
       'linux_libfuzzer_rel': 'libfuzzer_asan_release_bot_x64',
       'linux_more_configs': {
+        'rust': 'rust_x64',
         'dummy_audio_file_devices_no_protobuf':
         'dummy_audio_file_devices_no_protobuf_x64',
         'rtti_no_sctp': 'rtti_no_sctp_x64',
@@ -407,6 +409,7 @@
     'rtti_no_sctp_no_unicode_win_x86':
     ['debug_bot', 'x86', 'rtti', 'no_sctp', 'win_undef_unicode'],
     'rtti_no_sctp_x64': ['debug_bot', 'x64', 'rtti', 'no_sctp'],
+    'rust_x64': ['x64', 'rust', 'release_bot'],
     'tsan_clang_release_bot_x64':
     ['tsan', 'clang', 'openh264', 'pure_release_bot', 'x64', 'h265'],
     'ubsan_clang_release_bot_x64':
@@ -613,6 +616,9 @@
     },
     'rtti': {
       'gn_args': 'use_rtti=true',
+    },
+    'rust': {
+      'gn_args': 'rtc_rust=true',
     },
     'strict_field_trials': {
       'gn_args': 'rtc_strict_field_trials="dcheck"',
