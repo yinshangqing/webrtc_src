@@ -23,7 +23,13 @@
 
 import("//build/config/linux/pkg_config.gni")
 import("//build/config/sanitizers/sanitizers.gni")
+import("//testing/test.gni")
 import("webrtc.gni")
+
+if (rtc_rust) {
+  import("//build/rust/rust_unit_tests_group.gni")
+}
+
 if (rtc_enable_protobuf) {
   import("//third_party/protobuf/proto_library.gni")
 }
@@ -50,6 +56,8 @@ if (!build_with_chromium) {
         ":audio_engine_tests",
         ":rtc_p2p_unittests",
         ":rtc_unittests",
+
+        # Rust tests are always included but is an empty test when rust is disabled.
         ":test_suites",
         ":voip_unittests",
         ":webrtc_nonparallel_tests",
@@ -93,6 +101,9 @@ if (!build_with_chromium) {
         # (e.g. when target_os = "mac") when is_asan=true. For more details,
         # see bugs.webrtc.org/11027#c5.
         deps += [ ":webrtc_lib_link_test" ]
+      }
+      if (rtc_rust) {
+        deps += [ ":rust_tests" ]
       }
       if (is_ios) {
         deps += [
@@ -769,6 +780,16 @@ if (rtc_include_tests && !build_with_chromium) {
       "audio/voip/test:audio_ingress_unittests",
       "audio/voip/test:voip_core_unittests",
     ]
+  }
+
+  if (rtc_rust) {
+    rtc_rust_test_suite("rust_tests") {
+      testonly = true
+      deps = [
+        "api/units:units_rust_unit_tests",
+        "rust/webrtc_import:tests",
+      ]
+    }
   }
 }
 
