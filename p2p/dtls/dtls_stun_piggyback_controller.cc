@@ -140,6 +140,8 @@ DtlsStunPiggybackController::GetDataToPiggyback(
   RTC_DCHECK(!writing_packets_);
 
   if (pending_packets_.empty()) {
+    if (state_ == State::CONFIRMED)
+      return "";
     return std::nullopt;
   }
 
