@@ -34,7 +34,8 @@ ScreamNetworkController::ScreamNetworkController(NetworkControllerConfig config)
       params_(env_.field_trials()),
       default_pacing_window_(config.default_pacing_time_window),
       allow_initial_bwe_before_media_(
-          config.stream_based_config.enable_repeated_initial_probing),
+          config.stream_based_config.enable_repeated_initial_probing.value_or(
+              false)),
       current_pacing_window_(config.default_pacing_time_window),
       scream_(std::in_place, env_),
       min_target_rate_(
