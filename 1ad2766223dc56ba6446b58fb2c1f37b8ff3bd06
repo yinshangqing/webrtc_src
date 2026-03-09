@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "14dddf8c_f94f2fd5",
+        "filename": "modules/portal/pipewire_utils.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 9944
+      },
+      "writtenOn": "2026-03-09T11:09:32Z",
+      "side": 1,
+      "message": "The behavior here is inconsistent with operator\u003e\u003d. \nAn invalid version is strictly less and bigger than anything else, which can cause issues.\n\nFor your purpose of restricting a minimum possible version the invalid should be treated as an infinetely small value. So you should return true here.\n\nBut I think you don\u0027t need any special handling for invalid versions at all. They are paresd as 0.0.0 which is already smaller than anything else.\n\nJust maybe add a comment about that.\n\nI know it\u0027s just a moved code, and \u003c\u003d is never used anywhere, but it won\u0027t hurt to fix. Or simply remove the operator\u003c\u003d if it\u0027s not used anywhere.",
+      "range": {
+        "startLine": 65,
+        "startChar": 11,
+        "endLine": 65,
+        "endChar": 16
+      },
+      "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1735850a_1db2d681",
+        "filename": "modules/portal/pipewire_utils.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 9944
+      },
+      "writtenOn": "2026-03-09T11:09:32Z",
+      "side": 1,
+      "message": "Could you briefly explain here, how is pw_deinit getting reentered at all?",
+      "range": {
+        "startLine": 113,
+        "startChar": 1,
+        "endLine": 113,
+        "endChar": 37
+      },
+      "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
