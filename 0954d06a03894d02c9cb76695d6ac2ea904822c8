@@ -16,6 +16,24 @@
       "message": "Per [docs](https://github.com/PipeWire/pipewire/commit/d19650178f5c2db4cbd13fe1fadd747eb57b9e81) it\u0027s `0.3.49` ? [The fix](https://github.com/PipeWire/pipewire/commit/b225fe1d54da0fd2e2ab1c9b8db3473a040b4594) suggests the same.",
       "revId": "0954d06a03894d02c9cb76695d6ac2ea904822c8",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "49f0bdbb_5a178cf3",
+        "filename": "modules/portal/pipewire_utils.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 8046
+      },
+      "writtenOn": "2026-03-09T12:57:19Z",
+      "side": 1,
+      "message": "Indeed, I got 3.50 from the bug report https://gitlab.freedesktop.org/pipewire/pipewire/-/issues/2238.",
+      "parentUuid": "26740dca_20e8db81",
+      "revId": "0954d06a03894d02c9cb76695d6ac2ea904822c8",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
