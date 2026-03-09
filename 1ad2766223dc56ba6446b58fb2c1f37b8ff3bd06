@@ -45,6 +45,23 @@
       },
       "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fdc96a6b_7aba1253",
+        "filename": "modules/portal/pipewire_utils.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 116,
+      "author": {
+        "id": 8178
+      },
+      "writtenOn": "2026-03-09T11:10:53Z",
+      "side": 1,
+      "message": "What happens prior to 0.3.50 without this `pw_deinit()`? And if that is fine to omit, why do we need to call it in later versions?",
+      "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
