@@ -152,6 +152,24 @@
       "parentUuid": "fdc96a6b_7aba1253",
       "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3b5c3f6a_b52990ea",
+        "filename": "modules/portal/pipewire_utils.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 116,
+      "author": {
+        "id": 8178
+      },
+      "writtenOn": "2026-03-09T12:53:01Z",
+      "side": 1,
+      "message": "I can see one heap-allocated c string leaking. Otherwise there seems to be mainly some members in a global struct that are not reset. Seems ok.",
+      "parentUuid": "5d844a71_ea79bcac",
+      "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
