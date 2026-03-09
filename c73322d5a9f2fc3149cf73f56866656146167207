@@ -16,6 +16,23 @@
       "message": "Hi Mark, can you look at this change instead of Alex who is not available at the moment. I think you are also an owner of this code.",
       "revId": "c73322d5a9f2fc3149cf73f56866656146167207",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7109ed98_8d552718",
+        "filename": "modules/portal/pipewire_utils.h",
+        "patchSetId": 5
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 14134
+      },
+      "writtenOn": "2026-03-09T23:48:55Z",
+      "side": 1,
+      "message": "std::string_view is now preferred (and should be a drop-in replacement)",
+      "revId": "c73322d5a9f2fc3149cf73f56866656146167207",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
