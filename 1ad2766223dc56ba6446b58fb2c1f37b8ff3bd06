@@ -24,6 +24,30 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5a476db5_35efcf06",
+        "filename": "modules/portal/pipewire_utils.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 8046
+      },
+      "writtenOn": "2026-03-09T11:50:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "14dddf8c_f94f2fd5",
+      "range": {
+        "startLine": 65,
+        "startChar": 11,
+        "endLine": 65,
+        "endChar": 16
+      },
+      "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1735850a_1db2d681",
@@ -47,6 +71,30 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0299dd50_a63ad1d9",
+        "filename": "modules/portal/pipewire_utils.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 8046
+      },
+      "writtenOn": "2026-03-09T11:50:53Z",
+      "side": 1,
+      "message": "The reporter of this issue is sharing screen two times simulatenously, one time in Google Meet and second time in an extension recording the screen. Stopping one stream first, it makes `pw_deinit()` to also free resources used by the other consumer. PipeWire 3.50 fixed that by tracking the number of consumers.",
+      "parentUuid": "1735850a_1db2d681",
+      "range": {
+        "startLine": 113,
+        "startChar": 1,
+        "endLine": 113,
+        "endChar": 37
+      },
+      "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fdc96a6b_7aba1253",
@@ -60,6 +108,24 @@
       "writtenOn": "2026-03-09T11:10:53Z",
       "side": 1,
       "message": "What happens prior to 0.3.50 without this `pw_deinit()`? And if that is fine to omit, why do we need to call it in later versions?",
+      "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5d844a71_ea79bcac",
+        "filename": "modules/portal/pipewire_utils.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 116,
+      "author": {
+        "id": 8046
+      },
+      "writtenOn": "2026-03-09T11:50:53Z",
+      "side": 1,
+      "message": "From the docs:\n/** Deinitialize PipeWire\n *\n * Deinitialize the PipeWire system and free up all resources allocated\n * by pw_init().\n \nSo we would be leaking some resources.",
+      "parentUuid": "fdc96a6b_7aba1253",
       "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
