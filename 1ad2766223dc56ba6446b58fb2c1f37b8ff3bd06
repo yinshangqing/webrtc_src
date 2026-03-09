@@ -95,6 +95,30 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "55ece052_83e23c3a",
+        "filename": "modules/portal/pipewire_utils.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 9944
+      },
+      "writtenOn": "2026-03-09T11:55:54Z",
+      "side": 1,
+      "message": "Thanks! So it seems that it isn\u0027t \"reentrant\", Reentrancy is when you can call the function from itself, or run several in parallel. The term you should use here is \"idempotent\". I won\u0027t insist on that, but maybe update the constant name and the issue description.",
+      "parentUuid": "0299dd50_a63ad1d9",
+      "range": {
+        "startLine": 113,
+        "startChar": 1,
+        "endLine": 113,
+        "endChar": 37
+      },
+      "revId": "1ad2766223dc56ba6446b58fb2c1f37b8ff3bd06",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fdc96a6b_7aba1253",
