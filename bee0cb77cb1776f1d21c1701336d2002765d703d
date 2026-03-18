@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e9e100d_8be0ed48",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 7755
+      },
+      "writtenOn": "2026-03-18T08:30:54Z",
+      "side": 1,
+      "message": "The lack of support is detectable, the question is how it should be detected. Either way works for me, I think throwing in SRD is more obvious.",
+      "revId": "bee0cb77cb1776f1d21c1701336d2002765d703d",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
