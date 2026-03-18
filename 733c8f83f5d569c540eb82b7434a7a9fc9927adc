@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2ed2df57_40d7bb18",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-03-18T20:43:47Z",
+      "side": 1,
+      "message": "Looping in Tommi to say whether we should apply the lambda-returning pattern here sooner rather than later.",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "be8bf290_af6fbfc3",
+        "filename": "pc/peer_connection.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 3119,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-03-18T20:43:47Z",
+      "side": 1,
+      "message": "Tommi will not be happy about adding a BlockingCall, but it\u0027s not like this blocking call is alone in that function.\nTommi\u0027s been trying to move to a pattern where we collect a bunch of functions to be executed on another thread, jump over and execute them all, and then jump back and return the results - would it be worthwhile to help make that pattern easier by having StartSctpTransport return the lambda, and the invoker of StartSctpTransport do network_thread()-\u003eBlockingCall(StartSctpTransport()), to make that pattern easier to apply here?\n\nMight not be worth it, given how many other things need to be done in PushdownMediaDescription, but think about it.",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "83a6a587_e30f38d8",
+        "filename": "pc/peer_connection.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 3122,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-03-18T20:43:47Z",
+      "side": 1,
+      "message": "This will return OK if sctp_transport is not present, which is probably not OK.",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e1ca807b_b7f46899",
+        "filename": "pc/sctp_transport.h",
+        "patchSetId": 2
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-03-18T20:43:47Z",
+      "side": 1,
+      "message": "```suggestion\n  // Initialize the webrtc::SctpTransport. This must be called from\n```",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "46ec5ef0_5d29a3a7",
+        "filename": "pc/sdp_offer_answer_unittest.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 2098,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-03-18T20:43:47Z",
+      "side": 1,
+      "message": "AnswerFromNewPeerAfterProvisionalAnswerFailsSnapSctpInit?",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
