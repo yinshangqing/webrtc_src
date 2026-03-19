@@ -37,6 +37,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "fb554d80_483806b8",
+        "filename": "pc/peer_connection.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 3119,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-03-19T13:46:25Z",
+      "side": 1,
+      "message": "there is a loop a few lines above, where the set*content methods are called, that I\u0027ll be moving over to that mechanism. `StartSctpTransport` could become a part of that.",
+      "parentUuid": "be8bf290_af6fbfc3",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "83a6a587_e30f38d8",
         "filename": "pc/peer_connection.cc",
         "patchSetId": 2
@@ -48,6 +66,41 @@
       "writtenOn": "2026-03-18T20:43:47Z",
       "side": 1,
       "message": "This will return OK if sctp_transport is not present, which is probably not OK.",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "78e5a540_262a7f35",
+        "filename": "pc/peer_connection.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 3122,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-03-19T13:46:25Z",
+      "side": 1,
+      "message": "good catch - should be:\n\n```\nif (!sctp_transport || !sctp_transport-\u003eStart(options)) {\n```",
+      "parentUuid": "83a6a587_e30f38d8",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0b54acfa_f452b45c",
+        "filename": "pc/peer_connection.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 3123,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-03-19T13:46:25Z",
+      "side": 1,
+      "message": "you can use this instead:\n```\nreturn LOG_ERROR(RTCError::InvalidModification()\n    \u003c\u003c \"Failed to start SCTP transport.\");\n```",
       "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
