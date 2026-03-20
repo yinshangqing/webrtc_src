@@ -55,6 +55,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "179cd971_b7db6e2e",
+        "filename": "pc/peer_connection.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 3119,
+      "author": {
+        "id": 7755
+      },
+      "writtenOn": "2026-03-20T08:42:38Z",
+      "side": 1,
+      "message": "problem is that this gets sctp_mid_s_ which... isn\u0027t even guaranteed to be the one that the description is about? Unlikely since we only support a single sctp description but theoretically we could have a rejected one followed by the actual one...\n\nIs it worth it to pull the mid into the function signature?",
+      "parentUuid": "fb554d80_483806b8",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "83a6a587_e30f38d8",
         "filename": "pc/peer_connection.cc",
         "patchSetId": 2
@@ -88,6 +106,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b7ad6f3d_19f912a5",
+        "filename": "pc/peer_connection.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 3122,
+      "author": {
+        "id": 7755
+      },
+      "writtenOn": "2026-03-20T08:42:38Z",
+      "side": 1,
+      "message": "Good catch! Asserted with a DCHECK too.",
+      "parentUuid": "78e5a540_262a7f35",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0b54acfa_f452b45c",
@@ -101,6 +137,24 @@
       "writtenOn": "2026-03-19T13:46:25Z",
       "side": 1,
       "message": "you can use this instead:\n```\nreturn LOG_ERROR(RTCError::InvalidModification()\n    \u003c\u003c \"Failed to start SCTP transport.\");\n```",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e201a03f_e5b46888",
+        "filename": "pc/peer_connection.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 3123,
+      "author": {
+        "id": 7755
+      },
+      "writtenOn": "2026-03-20T08:42:38Z",
+      "side": 1,
+      "message": "fancy buts lets split that style refactor!",
+      "parentUuid": "0b54acfa_f452b45c",
       "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
