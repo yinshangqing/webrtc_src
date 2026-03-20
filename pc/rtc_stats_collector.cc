@@ -2286,12 +2286,10 @@ RTCStatsCollector::PrepareTransceiverStatsInfosAndCallStats_s_w() {
   for (const auto& transceiver_proxy : transceivers) {
     RtpTransceiver* transceiver = transceiver_proxy->internal();
 
-    RtpTransceiverStatsInfo stats{
-        .media_type = transceiver->media_type(),
-        .mid = transceiver->mid(),
-        .transport_name = transceiver->transport_name(),
-        .current_direction = transceiver->current_direction(),
-        .has_channel = transceiver->HasChannel()};
+    RtpTransceiverStatsInfo stats(transceiver->media_type(), transceiver->mid(),
+                                  transceiver->transport_name(),
+                                  transceiver->current_direction(),
+                                  transceiver->HasChannel());
 
     TransceiverReferences refs{.transceiver =
                                    scoped_refptr<RtpTransceiver>(transceiver)};
@@ -2467,6 +2465,24 @@ void RTCStatsCollector::OnSctpDataChannelStateChanged(
       ++internal_record_.data_channels_closed;
     }
   }
+}
+
+RtpTransceiverStatsInfo::RtpTransceiverStatsInfo(
+    MediaType media_type,
+    std::optional<std::string> mid,
+    std::optional<std::string> transport_name,
+    std::optional<RtpTransceiverDirection> current_direction,
+    bool has_channel)
+    : media_type(media_type),
+      mid(std::move(mid)),
+      transport_name(std::move(transport_name)),
+      current_direction(current_direction),
+      has_channel(has_channel) {}
+
+RtpTransceiverStatsInfo::~RtpTransceiverStatsInfo() {
+  RTC_CHECK_EQ(magic_number, kMagicNumber)
+      << "RtpTransceiverStatsInfo memory corrupted! magic_number="
+      << magic_number;
 }
 
 }  // namespace webrtc

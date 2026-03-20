@@ -62,6 +62,13 @@ class RtpReceiverInternal;
 // If a BaseChannel is not available (e.g., if signaling has not started),
 // then `mid` and `transport_name` will be null.
 struct RtpTransceiverStatsInfo {
+  // Diagnostic magic number used to detect memory corruption (e.g., buffer
+  // overflows) that might trigger GWP-ASAN invalid free `0xd` crashes in the
+  // destructor.
+  // TODO: buganizer_issue_494115682 - Remove once bug resolved.
+  static constexpr uint64_t kMagicNumber = 0xDEADC0DEDEADC0DE;
+  uint64_t magic_number = kMagicNumber;
+
   const MediaType media_type;
   const std::optional<std::string> mid;
   std::optional<std::string> transport_name;
@@ -71,6 +78,18 @@ struct RtpTransceiverStatsInfo {
   const std::optional<RtpTransceiverDirection> current_direction;
   bool has_receivers = false;
   const bool has_channel;
+
+  RtpTransceiverStatsInfo(
+      MediaType media_type,
+      std::optional<std::string> mid,
+      std::optional<std::string> transport_name,
+      std::optional<RtpTransceiverDirection> current_direction,
+      bool has_channel);
+
+  RtpTransceiverStatsInfo(RtpTransceiverStatsInfo&&) noexcept = default;
+  RtpTransceiverStatsInfo(const RtpTransceiverStatsInfo&) = delete;
+
+  ~RtpTransceiverStatsInfo();
 };
 
 // References to objects used on the signaling and worker threads for populating
