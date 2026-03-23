@@ -161,6 +161,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "cb8a4950_abc41478",
+        "filename": "pc/peer_connection.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 3123,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-03-23T23:15:09Z",
+      "side": 1,
+      "message": "Since you\u0027re introducing this line, I\u0027d like to not introduce _more_ use of the macro. New code shouldn\u0027t use the `LOG_AND_RETURN_ERROR` macro. It should use the LOG_ERROR approach which doesn\u0027t hide the return statement.",
+      "parentUuid": "e201a03f_e5b46888",
+      "revId": "733c8f83f5d569c540eb82b7434a7a9fc9927adc",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e1ca807b_b7f46899",
         "filename": "pc/sctp_transport.h",
         "patchSetId": 2
