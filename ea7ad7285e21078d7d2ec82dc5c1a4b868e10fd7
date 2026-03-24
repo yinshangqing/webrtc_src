@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0f94c0d8_da874f7a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 7755
+      },
+      "writtenOn": "2026-03-24T08:24:58Z",
+      "side": 1,
+      "message": "Gemini seems to be trained on perl... can I also remove the macro already?",
+      "revId": "ea7ad7285e21078d7d2ec82dc5c1a4b868e10fd7",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
