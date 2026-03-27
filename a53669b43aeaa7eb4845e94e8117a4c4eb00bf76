@@ -18,6 +18,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "68b359f1_4a58e188",
+        "filename": "pc/scoped_operations_batcher.cc",
+        "patchSetId": 4
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-03-27T15:11:46Z",
+      "side": 1,
+      "message": "done",
+      "parentUuid": "fa1b8ab4_f8c3fd6a",
+      "revId": "a53669b43aeaa7eb4845e94e8117a4c4eb00bf76",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1b162451_436f4b9a",
@@ -55,6 +73,30 @@
           ]
         }
       ],
+      "revId": "a53669b43aeaa7eb4845e94e8117a4c4eb00bf76",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5395a5c0_c08db146",
+        "filename": "pc/scoped_operations_batcher.h",
+        "patchSetId": 4
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-03-27T15:11:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1b162451_436f4b9a",
+      "range": {
+        "startLine": 35,
+        "startChar": 47,
+        "endLine": 35,
+        "endChar": 68
+      },
       "revId": "a53669b43aeaa7eb4845e94e8117a4c4eb00bf76",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
