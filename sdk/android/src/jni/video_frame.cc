@@ -300,14 +300,16 @@ ScopedJavaLocalRef<jobject> NativeToJavaVideoFrame(JNIEnv* jni,
     Java_Buffer_retain(jni, j_video_frame_buffer);
     return Java_VideoFrame_Constructor(
         jni, j_video_frame_buffer, static_cast<jint>(frame.rotation()),
-        static_cast<jlong>(frame.timestamp_us() *
-                           rtc::kNumNanosecsPerMicrosec));
+        static_cast<jlong>(frame.timestamp_us() * kNumNanosecsPerMicrosec));
   } else {
+    rtc::scoped_refptr<I420BufferInterface> i420_buffer = buffer->ToI420();
+    if (!i420_buffer) {
+      return nullptr;
+    }
     return Java_VideoFrame_Constructor(
-        jni, WrapI420Buffer(jni, buffer->ToI420()),
+        jni, WrapI420Buffer(jni, i420_buffer),
         static_cast<jint>(frame.rotation()),
-        static_cast<jlong>(frame.timestamp_us() *
-                           rtc::kNumNanosecsPerMicrosec));
+        static_cast<jlong>(frame.timestamp_us() * kNumNanosecsPerMicrosec));
   }
 }
 
