@@ -1073,5 +1073,23 @@ TEST(AudioSendStreamTest, UseEncoderBitrateRange) {
   send_stream->Stop();
 }
 
+TEST(AudioSendStreamTest, DeregistersAudioLevelWhenIdChanges) {
+  ConfigHelper helper(false, true, false);
+  auto send_stream = helper.CreateAudioSendStream();
+
+  // Reconfigure with new ID for AudioLevel.
+  auto new_config = helper.config();
+  new_config.rtp.extensions.clear();
+  new_config.rtp.extensions.push_back(
+      RtpExtension(RtpExtension::kAudioLevelUri, kAudioLevelId + 1));
+
+  EXPECT_CALL(*helper.rtp_rtcp(), ResetRtpHeaderExtensions(_)).Times(1);
+  EXPECT_CALL(*helper.channel_send(),
+              SetSendAudioLevelIndicationStatus(true, kAudioLevelId + 1))
+      .Times(1);
+
+  send_stream->Reconfigure(new_config, nullptr);
+}
+
 }  // namespace test
 }  // namespace webrtc

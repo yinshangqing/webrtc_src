@@ -25,6 +25,7 @@
 #include "api/environment/environment.h"
 #include "api/rtp_headers.h"
 #include "api/rtp_packet_sender.h"
+#include "api/rtp_parameters.h"
 #include "api/units/time_delta.h"
 #include "api/units/timestamp.h"
 #include "logging/rtc_event_log/events/rtc_event_rtp_packet_outgoing.h"
@@ -231,6 +232,14 @@ bool RTPSender::IsRtpHeaderExtensionRegistered(RTPExtensionType type) const {
 void RTPSender::DeregisterRtpHeaderExtension(absl::string_view uri) {
   MutexLock lock(&send_mutex_);
   rtp_header_extension_map_.Deregister(uri);
+  supports_bwe_extension_ = HasBweExtension(rtp_header_extension_map_);
+  UpdateHeaderSizes();
+}
+
+void RTPSender::ResetRtpHeaderExtensions(
+    std::span<const RtpExtension> extensions) {
+  MutexLock lock(&send_mutex_);
+  rtp_header_extension_map_.Reset(extensions);
   supports_bwe_extension_ = HasBweExtension(rtp_header_extension_map_);
   UpdateHeaderSizes();
 }

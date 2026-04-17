@@ -61,6 +61,10 @@ class MockRtpRtcpInterface : public RtpRtcpInterface {
               DeregisterSendRtpHeaderExtension,
               (absl::string_view uri),
               (override));
+  MOCK_METHOD(void,
+              ResetRtpHeaderExtensions,
+              (std::span<const RtpExtension> extensions),
+              (override));
   MOCK_METHOD(bool, SupportsPadding, (), (const, override));
   MOCK_METHOD(bool, SupportsRtxPayloadPadding, (), (const, override));
   MOCK_METHOD(uint32_t, StartTimestamp, (), (const, override));

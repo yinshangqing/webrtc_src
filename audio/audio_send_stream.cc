@@ -54,7 +54,6 @@
 #include "modules/audio_coding/codecs/red/audio_encoder_copy_red.h"
 #include "modules/rtp_rtcp/include/report_block_data.h"
 #include "modules/rtp_rtcp/include/rtp_rtcp_defines.h"
-#include "modules/rtp_rtcp/source/rtp_header_extensions.h"
 #include "rtc_base/checks.h"
 #include "rtc_base/experiments/struct_parameters_parser.h"
 #include "rtc_base/logging.h"
@@ -271,18 +270,13 @@ void AudioSendStream::ConfigureStream(
   const ExtensionIds old_ids = FindExtensionIds(old_config.rtp.extensions);
   const ExtensionIds new_ids = FindExtensionIds(new_config.rtp.extensions);
 
+  // Reset all header extensions in the module to match the new configuration.
+  rtp_rtcp_module_->ResetRtpHeaderExtensions(new_config.rtp.extensions);
+
   // Audio level indication
   if (first_time || new_ids.audio_level != old_ids.audio_level) {
     channel_send_->SetSendAudioLevelIndicationStatus(new_ids.audio_level != 0,
                                                      new_ids.audio_level);
-  }
-
-  if (first_time || new_ids.abs_send_time != old_ids.abs_send_time) {
-    absl::string_view uri = AbsoluteSendTime::Uri();
-    rtp_rtcp_module_->DeregisterSendRtpHeaderExtension(uri);
-    if (new_ids.abs_send_time) {
-      rtp_rtcp_module_->RegisterRtpHeaderExtension(uri, new_ids.abs_send_time);
-    }
   }
 
   bool transport_seq_num_id_changed =
@@ -293,13 +287,8 @@ void AudioSendStream::ConfigureStream(
       channel_send_->ResetSenderCongestionControlObjects();
     }
 
-    absl::string_view uri = TransportSequenceNumber::Uri();
-    rtp_rtcp_module_->DeregisterSendRtpHeaderExtension(uri);
-
     if (!allocate_audio_without_feedback_ &&
         new_ids.transport_sequence_number != 0) {
-      rtp_rtcp_module_->RegisterRtpHeaderExtension(
-          uri, new_ids.transport_sequence_number);
       // Probing in application limited region is only used in combination with
       // send side congestion control, wich depends on feedback packets which
       // requires transport sequence numbers to be enabled.
@@ -312,19 +301,10 @@ void AudioSendStream::ConfigureStream(
     channel_send_->RegisterSenderCongestionControlObjects(rtp_transport_);
   }
   // MID RTP header extension.
-  if ((first_time || new_ids.mid != old_ids.mid ||
-       new_config.rtp.mid != old_config.rtp.mid) &&
-      new_ids.mid != 0 && !new_config.rtp.mid.empty()) {
-    rtp_rtcp_module_->RegisterRtpHeaderExtension(RtpMid::Uri(), new_ids.mid);
-    rtp_rtcp_module_->SetMid(new_config.rtp.mid);
-  }
-
-  if (first_time || new_ids.abs_capture_time != old_ids.abs_capture_time) {
-    absl::string_view uri = AbsoluteCaptureTimeExtension::Uri();
-    rtp_rtcp_module_->DeregisterSendRtpHeaderExtension(uri);
-    if (new_ids.abs_capture_time) {
-      rtp_rtcp_module_->RegisterRtpHeaderExtension(uri,
-                                                   new_ids.abs_capture_time);
+  if (first_time || new_ids.mid != old_ids.mid ||
+      new_config.rtp.mid != old_config.rtp.mid) {
+    if (new_ids.mid != 0 && !new_config.rtp.mid.empty()) {
+      rtp_rtcp_module_->SetMid(new_config.rtp.mid);
     }
   }
 

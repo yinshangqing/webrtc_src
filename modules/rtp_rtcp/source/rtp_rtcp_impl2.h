@@ -113,6 +113,8 @@ class ModuleRtpRtcpImpl2 final : public RtpRtcpInterface,
 
   void RegisterRtpHeaderExtension(absl::string_view uri, int id) override;
   void DeregisterSendRtpHeaderExtension(absl::string_view uri) override;
+  void ResetRtpHeaderExtensions(
+      std::span<const RtpExtension> extensions) override;
 
   bool SupportsPadding() const override;
   bool SupportsRtxPayloadPadding() const override;

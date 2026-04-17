@@ -214,6 +214,9 @@ class RtpRtcpInterface : public RtcpFeedbackSenderInterface {
 
   virtual void DeregisterSendRtpHeaderExtension(absl::string_view uri) = 0;
 
+  virtual void ResetRtpHeaderExtensions(
+      std::span<const RtpExtension> extensions) = 0;
+
   // Returns true if RTP module is send media, and any of the extensions
   // required for bandwidth estimation is registered.
   virtual bool SupportsPadding() const = 0;

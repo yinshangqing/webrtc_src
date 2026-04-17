@@ -79,6 +79,8 @@ class RTPSender {
       RTC_LOCKS_EXCLUDED(send_mutex_);
   void DeregisterRtpHeaderExtension(absl::string_view uri)
       RTC_LOCKS_EXCLUDED(send_mutex_);
+  void ResetRtpHeaderExtensions(std::span<const RtpExtension> extensions)
+      RTC_LOCKS_EXCLUDED(send_mutex_);
 
   bool SupportsPadding() const RTC_LOCKS_EXCLUDED(send_mutex_);
   bool SupportsRtxPayloadPadding() const RTC_LOCKS_EXCLUDED(send_mutex_);

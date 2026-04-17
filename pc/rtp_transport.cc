@@ -238,22 +238,6 @@ RTCError RtpTransport::VerifyRtpHeaderExtensionMap(
     return error;
   }
 
-  for (const auto& new_extension : extensions) {
-    if (new_extension.id == 0) {
-      continue;
-    }
-    auto it = absl::c_find_if(
-        historical_rtp_header_extensions_,
-        [&](const RtpExtension& ext) { return ext.id == new_extension.id; });
-    if (it != historical_rtp_header_extensions_.end() &&
-        it->uri != new_extension.uri) {
-      return RTCError::InvalidParameter()
-             << "RTP extension ID reassignment not supported (id="
-             << new_extension.id << ", old_uri=\"" << it->uri
-             << "\", new_uri=\"" << new_extension.uri << "\").";
-    }
-  }
-
   return RTCError::OK();
 }
 
@@ -267,27 +251,35 @@ RTCError RtpTransport::RegisterRtpHeaderExtensionMap(
     return error;
   }
 
+  // Check for conflicts with other MIDs.
+  for (const auto& new_extension : extensions) {
+    if (new_extension.id == 0) {
+      continue;
+    }
+    for (const auto& [other_mid, other_extensions] :
+         header_extensions_by_mid_) {
+      if (other_mid == mid) {
+        continue;
+      }
+      auto it = absl::c_find_if(other_extensions, [&](const RtpExtension& ext) {
+        return ext.id == new_extension.id;
+      });
+      if (it != other_extensions.end() && it->uri != new_extension.uri) {
+        return RTCError::InvalidParameter()
+               << "RTP extension ID reassignment not supported (id="
+               << new_extension.id << ", old_uri=\"" << it->uri
+               << "\", new_uri=\"" << new_extension.uri << "\") by mid "
+               << other_mid;
+      }
+    }
+  }
+
   auto existing_extensions =
       absl::c_find_if(header_extensions_by_mid_,
                       [mid](const auto& kv) { return kv.first == mid; });
   if (existing_extensions != header_extensions_by_mid_.end() &&
       existing_extensions->second == extensions) {
     return RTCError::OK();
-  }
-
-  for (const RtpExtension& extension : extensions) {
-    if (extension.id == 0) {
-      continue;
-    }
-    auto it = absl::c_find_if(historical_rtp_header_extensions_,
-                              [&extension](const RtpExtension& ext) {
-                                return ext.id == extension.id;
-                              });
-    if (it == historical_rtp_header_extensions_.end()) {
-      historical_rtp_header_extensions_.push_back(extension);
-    } else {
-      RTC_DCHECK_EQ(it->uri, extension.uri);
-    }
   }
 
   RemoveExtensionMapForMid(mid, header_extensions_by_mid_);

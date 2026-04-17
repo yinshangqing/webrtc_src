@@ -22,6 +22,7 @@
 #include "absl/strings/string_view.h"
 #include "api/environment/environment.h"
 #include "api/rtp_headers.h"
+#include "api/rtp_parameters.h"
 #include "api/sequence_checker.h"
 #include "api/task_queue/pending_task_safety_flag.h"
 #include "api/task_queue/task_queue_base.h"
@@ -587,6 +588,11 @@ void ModuleRtpRtcpImpl2::RegisterRtpHeaderExtension(absl::string_view uri,
 void ModuleRtpRtcpImpl2::DeregisterSendRtpHeaderExtension(
     absl::string_view uri) {
   rtp_sender_->packet_generator.DeregisterRtpHeaderExtension(uri);
+}
+
+void ModuleRtpRtcpImpl2::ResetRtpHeaderExtensions(
+    std::span<const RtpExtension> extensions) {
+  rtp_sender_->packet_generator.ResetRtpHeaderExtensions(extensions);
 }
 
 void ModuleRtpRtcpImpl2::SetTmmbn(std::vector<rtcp::TmmbItem> bounding_set) {
