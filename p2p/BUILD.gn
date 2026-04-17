@@ -531,6 +531,28 @@ rtc_library("packet_transport_internal") {
   ]
 }
 
+rtc_library("quic_transport_internal") {
+  sources = [
+    "base/quic_transport_internal.cc",
+    "base/quic_transport_internal.h",
+  ]
+  deps = [
+    ":ice_transport_internal",
+    ":packet_transport_internal",
+    "../api:rtc_error",
+    "../api:scoped_refptr",
+    "../api:sequence_checker",
+    "../api/units:timestamp",
+    "../rtc_base:callback_list",
+    "../rtc_base:checks",
+    "../rtc_base:ssl",
+    "//third_party/abseil-cpp/absl/strings",
+  ]
+  if (webrtc_has_quiche) {
+    deps += [ "//third_party/quiche:quic_core" ]
+  }
+}
+
 rtc_library("port") {
   sources = [
     "base/port.cc",

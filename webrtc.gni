@@ -146,6 +146,9 @@ declare_args() {
   # When set to true, Plan B will be deprecated.
   deprecate_plan_b = true
 
+  # Set this to true to enable the QUIC transport.
+  webrtc_has_quiche = false
+
   # Determines whether NEON code will be built.
   rtc_build_with_neon =
       (current_cpu == "arm" && arm_use_neon) || current_cpu == "arm64"
