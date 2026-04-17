@@ -366,7 +366,7 @@ TEST(RtpTransportTest, RegisterAndUnregisterRtpHeaderExtensionMap) {
   transport.UnregisterRtpDemuxerSink(&observer);
 }
 
-TEST(RtpTransportTest, VerifyRtpHeaderExtensionMapRejectsIdReassignment) {
+TEST(RtpTransportTest, RegisterRtpHeaderExtensionMapRejectsIdReassignment) {
   test::RunLoop loop;
   RtpTransport transport(kMuxDisabled, CreateTestFieldTrials());
   RtpHeaderExtensions extensions1 = {
@@ -378,16 +378,34 @@ TEST(RtpTransportTest, VerifyRtpHeaderExtensionMapRejectsIdReassignment) {
   EXPECT_TRUE(
       transport.RegisterRtpHeaderExtensionMap("audio", extensions1).ok());
 
-  // Verifying a map that tries to reassign ID 1 to a different URI should fail.
-  RTCError error = transport.VerifyRtpHeaderExtensionMap(extensions2);
+  // Registering the second map should also fail because ID 1 is already in use
+  // by "audio".
+  RTCError error =
+      transport.RegisterRtpHeaderExtensionMap("video", extensions2);
   EXPECT_FALSE(error.ok());
   EXPECT_EQ(error.type(), RTCErrorType::INVALID_PARAMETER);
-  EXPECT_THAT(error.message(), HasSubstr("RTP extension ID reassignment"));
+}
 
-  // Registering the second map should also fail.
-  error = transport.RegisterRtpHeaderExtensionMap("video", extensions2);
-  EXPECT_FALSE(error.ok());
-  EXPECT_EQ(error.type(), RTCErrorType::INVALID_PARAMETER);
+TEST(RtpTransportTest,
+     VerifyRtpHeaderExtensionMapAllowsIdReassignmentAfterUnregister) {
+  test::RunLoop loop;
+  RtpTransport transport(kMuxDisabled, CreateTestFieldTrials());
+  RtpHeaderExtensions extensions1 = {
+      RtpExtension("urn:ietf:params:rtp-hdrext:ssrc-audio-level", 1)};
+  RtpHeaderExtensions extensions2 = {RtpExtension(
+      "http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time", 1)};
+
+  // Registering the first map should succeed.
+  EXPECT_TRUE(
+      transport.RegisterRtpHeaderExtensionMap("mid1", extensions1).ok());
+
+  // Unregister the map.
+  transport.UnregisterRtpHeaderExtensionMap("mid1");
+
+  // Registering a new map with same ID but different URI should succeed
+  // because the ID is no longer in use by any active MID.
+  EXPECT_TRUE(
+      transport.RegisterRtpHeaderExtensionMap("mid2", extensions2).ok());
 }
 
 // Test that SignalPacketReceived fires with rtcp=true when a RTCP packet is

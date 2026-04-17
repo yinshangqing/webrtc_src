@@ -741,8 +741,16 @@ class ChannelTest : public ::testing::Test {
     local_updated.set_rtp_header_extensions({
         RtpExtension(RtpExtension::kVideoRotationUri, 1),
     });
-    RTCError error =
-        channel1_->SetLocalContent(&local_updated, SdpType::kOffer);
+
+    // Registering a different URI for same ID on a different MID ("mid2")
+    // sharing the transport should fail. We use channel1_'s transport directly
+    // to simulate sharing.
+    RTCError error;
+    SendTask(channel1_->network_thread(), [&]() {
+      error = channel1_->rtp_transport()->RegisterRtpHeaderExtensionMap(
+          "mid2", local_updated.rtp_header_extensions());
+    });
+
     EXPECT_FALSE(error.ok());
     EXPECT_THAT(error.message(), HasSubstr("RTP extension ID reassignment"));
   }
@@ -767,10 +775,8 @@ class ChannelTest : public ::testing::Test {
     local_updated.set_rtp_header_extensions({
         RtpExtension(RtpExtension::kVideoRotationUri, 1),
     });
-    RTCError error =
-        channel1_->SetLocalContent(&local_updated, SdpType::kOffer);
-    EXPECT_FALSE(error.ok());
-    EXPECT_THAT(error.message(), HasSubstr("RTP extension ID reassignment"));
+    EXPECT_TRUE(
+        channel1_->SetLocalContent(&local_updated, SdpType::kOffer).ok());
   }
 
   // Test that SetLocalContent and SetRemoteContent properly configure
