@@ -1883,6 +1883,29 @@ void SdpOfferAnswerHandler::SetLocalDescription(
       });
 }
 
+// Extracts all RTP header extensions from the description and adds them to
+// the historical map to avoid ID reuse for different URIs.
+void SdpOfferAnswerHandler::AddHistoricalRtpHeaderExtensions(
+    const SessionDescription& description) {
+  RTC_DCHECK_RUN_ON(signaling_thread());
+  for (const ContentInfo& content : description.contents()) {
+    if (content.rejected || !content.media_description()) {
+      continue;
+    }
+    for (const auto& extension :
+         content.media_description()->rtp_header_extensions()) {
+      auto it = absl::c_find_if(
+          historical_rtp_header_extensions_,
+          [&](const RtpExtension& ext) { return ext.id == extension.id; });
+      if (it == historical_rtp_header_extensions_.end()) {
+        historical_rtp_header_extensions_.push_back(extension);
+      } else if (it->uri != extension.uri) {
+        it->uri = extension.uri;
+      }
+    }
+  }
+}
+
 RTCError SdpOfferAnswerHandler::ApplyLocalDescription(
     std::unique_ptr<SessionDescriptionInterface> desc,
     const flat_map<std::string, const ContentGroup*>& bundle_groups_by_mid) {
@@ -2157,6 +2180,7 @@ RTCError SdpOfferAnswerHandler::ApplyLocalDescription(
         local_description()->description(), transceivers());
   }
 
+  AddHistoricalRtpHeaderExtensions(*local_description()->description());
   return RTCError::OK();
 }
 
@@ -2350,6 +2374,7 @@ void SdpOfferAnswerHandler::ApplyRemoteDescription(
   operation->SignalCompletion();
 
   SetRemoteDescriptionPostProcess(operation->type() == SdpType::kAnswer);
+  AddHistoricalRtpHeaderExtensions(*remote_description()->description());
 }
 
 void SdpOfferAnswerHandler::ApplyRemoteDescriptionUpdateTransceiverState(
@@ -4507,6 +4532,8 @@ void SdpOfferAnswerHandler::GetOptionsForOffer(
     MediaSessionOptions* session_options) {
   RTC_DCHECK_RUN_ON(signaling_thread());
   ExtractSharedMediaSessionOptions(offer_answer_options, session_options);
+  session_options->historical_rtp_header_extensions =
+      historical_rtp_header_extensions_;
 
   if (IsUnifiedPlan()) {
     GetOptionsForUnifiedPlanOffer(offer_answer_options, session_options);
@@ -4802,6 +4829,8 @@ void SdpOfferAnswerHandler::GetOptionsForAnswer(
     MediaSessionOptions* session_options) {
   RTC_DCHECK_RUN_ON(signaling_thread());
   ExtractSharedMediaSessionOptions(offer_answer_options, session_options);
+  session_options->historical_rtp_header_extensions =
+      historical_rtp_header_extensions_;
 
   if (IsUnifiedPlan()) {
     GetOptionsForUnifiedPlanAnswer(offer_answer_options, session_options);

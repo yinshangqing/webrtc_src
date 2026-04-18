@@ -412,15 +412,18 @@ RTCError CreateMediaContentOffer(
 // Adds all extensions from `reference_extensions` to `offered_extensions` that
 // don't already exist in `offered_extensions` and ensures the IDs don't
 // collide. If an extension is added, it's also added to
-// `all_encountered_extensions`. Also when doing the addition a new ID is set
-// for that extension. `offered_extensions` is for either audio or video while
+// `all_encountered_extensions`. If the extension was previously seen in
+// `historical_extensions`, its previous ID is reused to maintain stable
+// mapping as required by RFC 8285; otherwise, a new ID is allocated.
+// `offered_extensions` is for either audio or video while
 // `all_encountered_extensions` is used for both audio and video. There could be
 // overlap between audio extensions and video extensions.
 void MergeRtpHdrExts(const RtpHeaderExtensions& reference_extensions,
                      bool enable_encrypted_rtp_header_extensions,
                      RtpHeaderExtensions* offered_extensions,
                      RtpHeaderExtensions* all_encountered_extensions,
-                     UsedRtpHeaderExtensionIds* used_ids) {
+                     UsedRtpHeaderExtensionIds* used_ids,
+                     const std::vector<RtpExtension>& historical_extensions) {
   for (auto reference_extension : reference_extensions) {
     if (!RtpExtension::FindHeaderExtensionByUriAndEncryption(
             *offered_extensions, reference_extension.uri,
@@ -434,6 +437,14 @@ void MergeRtpHdrExts(const RtpHeaderExtensions& reference_extensions,
           RtpExtension::FindHeaderExtensionByUriAndEncryption(
               *all_encountered_extensions, reference_extension.uri,
               reference_extension.encrypt);
+      if (!existing) {
+        existing = RtpExtension::FindHeaderExtensionByUriAndEncryption(
+            historical_extensions, reference_extension.uri,
+            reference_extension.encrypt);
+        if (existing) {
+          all_encountered_extensions->push_back(*existing);
+        }
+      }
       if (existing) {
         // E.g. in the case where the same RTP header extension is used for
         // audio and video.
@@ -742,7 +753,8 @@ MediaSessionDescriptionFactory::CreateOfferOrError(
   AudioVideoRtpHeaderExtensions extensions_with_ids =
       GetOfferedRtpHeaderExtensionsWithIds(
           current_active_contents, session_options.offer_extmap_allow_mixed,
-          session_options.media_description_options);
+          session_options.media_description_options,
+          session_options.historical_rtp_header_extensions);
 
   auto offer = std::make_unique<SessionDescription>();
 
@@ -1056,8 +1068,8 @@ MediaSessionDescriptionFactory::AudioVideoRtpHeaderExtensions
 MediaSessionDescriptionFactory::GetOfferedRtpHeaderExtensionsWithIds(
     const std::vector<const ContentInfo*>& current_active_contents,
     bool extmap_allow_mixed,
-    const std::vector<MediaDescriptionOptions>& media_description_options)
-    const {
+    const std::vector<MediaDescriptionOptions>& media_description_options,
+    const std::vector<RtpExtension>& historical_extensions) const {
   // All header extensions allocated from the same range to avoid potential
   // issues when using BUNDLE.
 
@@ -1067,7 +1079,8 @@ MediaSessionDescriptionFactory::GetOfferedRtpHeaderExtensionsWithIds(
   // WebRTC to signal that two-byte RTP header extensions are supported.
   UsedRtpHeaderExtensionIds used_ids(
       extmap_allow_mixed ? UsedRtpHeaderExtensionIds::IdDomain::kTwoByteAllowed
-                         : UsedRtpHeaderExtensionIds::IdDomain::kOneByteOnly);
+                         : UsedRtpHeaderExtensionIds::IdDomain::kOneByteOnly,
+      historical_extensions);
 
   RtpHeaderExtensions all_encountered_extensions;
 
@@ -1081,12 +1094,12 @@ MediaSessionDescriptionFactory::GetOfferedRtpHeaderExtensionsWithIds(
       MergeRtpHdrExts(content->media_description()->rtp_header_extensions(),
                       enable_encrypted_rtp_header_extensions_,
                       &offered_extensions.audio, &all_encountered_extensions,
-                      &used_ids);
+                      &used_ids, historical_extensions);
     } else if (IsMediaContentOfType(content, MediaType::VIDEO)) {
       MergeRtpHdrExts(content->media_description()->rtp_header_extensions(),
                       enable_encrypted_rtp_header_extensions_,
                       &offered_extensions.video, &all_encountered_extensions,
-                      &used_ids);
+                      &used_ids, historical_extensions);
     }
   }
 
@@ -1098,13 +1111,15 @@ MediaSessionDescriptionFactory::GetOfferedRtpHeaderExtensionsWithIds(
         filtered_rtp_header_extensions(UnstoppedOrPresentRtpHeaderExtensions(
             entry.header_extensions, all_encountered_extensions));
     if (entry.type == MediaType::AUDIO)
-      MergeRtpHdrExts(
-          filtered_extensions, enable_encrypted_rtp_header_extensions_,
-          &offered_extensions.audio, &all_encountered_extensions, &used_ids);
+      MergeRtpHdrExts(filtered_extensions,
+                      enable_encrypted_rtp_header_extensions_,
+                      &offered_extensions.audio, &all_encountered_extensions,
+                      &used_ids, historical_extensions);
     else if (entry.type == MediaType::VIDEO)
-      MergeRtpHdrExts(
-          filtered_extensions, enable_encrypted_rtp_header_extensions_,
-          &offered_extensions.video, &all_encountered_extensions, &used_ids);
+      MergeRtpHdrExts(filtered_extensions,
+                      enable_encrypted_rtp_header_extensions_,
+                      &offered_extensions.video, &all_encountered_extensions,
+                      &used_ids, historical_extensions);
   }
   return offered_extensions;
 }

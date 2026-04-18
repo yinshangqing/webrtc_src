@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "api/field_trials.h"
 #include "api/rtc_error.h"
 #include "api/rtp_parameters.h"
 #include "api/test/rtc_error_matchers.h"
@@ -388,6 +389,30 @@ TEST(RtpTransportTest, VerifyRtpHeaderExtensionMapRejectsIdReassignment) {
   error = transport.RegisterRtpHeaderExtensionMap("video", extensions2);
   EXPECT_FALSE(error.ok());
   EXPECT_EQ(error.type(), RTCErrorType::INVALID_PARAMETER);
+}
+
+TEST(RtpTransportTest, RejectsHistoricalIdReassignment) {
+  test::RunLoop loop;
+  FieldTrials trials = CreateTestFieldTrials();
+  RtpTransport transport(kMuxDisabled, trials);
+  RtpHeaderExtensions extensions1 = {
+      RtpExtension("urn:ietf:params:rtp-hdrext:ssrc-audio-level", 1)};
+  RtpHeaderExtensions extensions2 = {RtpExtension(
+      "http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time", 1)};
+
+  // Registering the first map should succeed.
+  EXPECT_TRUE(
+      transport.RegisterRtpHeaderExtensionMap("audio", extensions1).ok());
+
+  // Unregister the map. Now it is only in historical map.
+  transport.UnregisterRtpHeaderExtensionMap("audio");
+
+  // Verifying a map that tries to reassign ID 1 to a different URI should FAIL
+  // because field trial is disabled.
+  RTCError error = transport.VerifyRtpHeaderExtensionMap(extensions2);
+  EXPECT_FALSE(error.ok());
+  EXPECT_EQ(error.type(), RTCErrorType::INVALID_PARAMETER);
+  EXPECT_THAT(error.message(), HasSubstr("RTP extension ID reassignment"));
 }
 
 // Test that SignalPacketReceived fires with rtcp=true when a RTCP packet is
