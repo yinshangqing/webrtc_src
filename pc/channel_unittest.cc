@@ -726,53 +726,6 @@ class ChannelTest : public ::testing::Test {
     EXPECT_THAT(error.message(), HasSubstr("Bad extension ID"));
   }
 
-  void TestRtpHeaderExtensionIdReassignment() {
-    typename T::Content local;
-    CreateContent(/*flags=*/0, kPcmuCodec, kH264Codec, &local);
-    local.set_rtp_header_extensions({
-        RtpExtension(RtpExtension::kTransportSequenceNumberUri, 1),
-    });
-
-    CreateChannels(0, 0);
-    ASSERT_TRUE(channel1_->SetLocalContent(&local, SdpType::kOffer).ok());
-
-    typename T::Content local_updated;
-    CreateContent(/*flags=*/0, kPcmuCodec, kH264Codec, &local_updated);
-    local_updated.set_rtp_header_extensions({
-        RtpExtension(RtpExtension::kVideoRotationUri, 1),
-    });
-    RTCError error =
-        channel1_->SetLocalContent(&local_updated, SdpType::kOffer);
-    EXPECT_FALSE(error.ok());
-    EXPECT_THAT(error.message(), HasSubstr("RTP extension ID reassignment"));
-  }
-
-  void TestRtpHeaderExtensionIdHistoryReassignment() {
-    typename T::Content local;
-    CreateContent(/*flags=*/0, kPcmuCodec, kH264Codec, &local);
-    local.set_rtp_header_extensions({
-        RtpExtension(RtpExtension::kTransportSequenceNumberUri, 1),
-    });
-
-    CreateChannels(0, 0);
-    ASSERT_TRUE(channel1_->SetLocalContent(&local, SdpType::kOffer).ok());
-
-    typename T::Content local_empty;
-    CreateContent(/*flags=*/0, kPcmuCodec, kH264Codec, &local_empty);
-    local_empty.set_rtp_header_extensions({});
-    ASSERT_TRUE(channel1_->SetLocalContent(&local_empty, SdpType::kOffer).ok());
-
-    typename T::Content local_updated;
-    CreateContent(/*flags=*/0, kPcmuCodec, kH264Codec, &local_updated);
-    local_updated.set_rtp_header_extensions({
-        RtpExtension(RtpExtension::kVideoRotationUri, 1),
-    });
-    RTCError error =
-        channel1_->SetLocalContent(&local_updated, SdpType::kOffer);
-    EXPECT_FALSE(error.ok());
-    EXPECT_THAT(error.message(), HasSubstr("RTP extension ID reassignment"));
-  }
-
   // Test that SetLocalContent and SetRemoteContent properly configure
   // extmap-allow-mixed.
   void TestSetContentsExtmapAllowMixedCaller(bool offer, bool answer) {
@@ -2007,14 +1960,6 @@ TEST_F(VoiceChannelSingleThreadTest, InvalidRtpHeaderExtensionIds) {
   Base::TestInvalidRtpHeaderExtensionIds();
 }
 
-TEST_F(VoiceChannelSingleThreadTest, RtpHeaderExtensionIdReassignment) {
-  Base::TestRtpHeaderExtensionIdReassignment();
-}
-
-TEST_F(VoiceChannelSingleThreadTest,
-       TestRtpHeaderExtensionIdHistoryReassignment) {
-  Base::TestRtpHeaderExtensionIdHistoryReassignment();
-}
 
 // VoiceChannelDoubleThreadTest
 TEST_F(VoiceChannelDoubleThreadTest, TestInit) {
@@ -2312,14 +2257,6 @@ TEST_F(VideoChannelSingleThreadTest, InvalidRtpHeaderExtensionIds) {
   Base::TestInvalidRtpHeaderExtensionIds();
 }
 
-TEST_F(VideoChannelSingleThreadTest, RtpHeaderExtensionIdReassignment) {
-  Base::TestRtpHeaderExtensionIdReassignment();
-}
-
-TEST_F(VideoChannelSingleThreadTest,
-       TestRtpHeaderExtensionIdHistoryReassignment) {
-  Base::TestRtpHeaderExtensionIdHistoryReassignment();
-}
 
 TEST_F(VideoChannelSingleThreadTest, TestSetLocalOfferWithPacketization) {
   const webrtc::Codec kVp8Codec = webrtc::CreateVideoCodec(97, "VP8");

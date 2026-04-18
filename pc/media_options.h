@@ -120,6 +120,8 @@ struct MediaSessionOptions {
 
   // Parse and serialize the draft-hancke-tsvwg-snap sctp-init.
   bool use_sctp_snap = false;
+  // Historically used RTP header extensions to avoid ID reuse.
+  std::vector<RtpExtension> historical_rtp_header_extensions;
 };
 
 }  //  namespace webrtc

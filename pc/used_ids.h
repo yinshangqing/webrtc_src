@@ -57,6 +57,15 @@ class UsedIds {
     SetIdUsed(new_id);
   }
 
+  // Marks an ID as used without renumbering. Used for populating historical
+  // IDs that cannot be changed.
+  void SetIdUsed(int new_id) {
+    RTC_DCHECK(new_id >= min_allowed_id_);
+    RTC_DCHECK(new_id <= max_allowed_id_);
+    RTC_DCHECK(!IsIdUsed(new_id));
+    id_set_.insert(new_id);
+  }
+
  protected:
   virtual bool IsIdUsed(int new_id) {
     return id_set_.find(new_id) != id_set_.end();
@@ -77,12 +86,6 @@ class UsedIds {
     return next_id_;
   }
 
-  void SetIdUsed(int new_id) {
-    RTC_DCHECK(new_id >= min_allowed_id_);
-    RTC_DCHECK(new_id <= max_allowed_id_);
-    RTC_DCHECK(!IsIdUsed(new_id));
-    id_set_.insert(new_id);
-  }
   int next_id_;
   std::set<int> id_set_;
 };
