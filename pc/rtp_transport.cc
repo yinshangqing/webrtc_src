@@ -229,6 +229,8 @@ bool RtpTransport::SendPacket(bool rtcp,
   return true;
 }
 
+// TODO: webrtc:503013383 - Remove this method as it is no longer used in
+// production code.
 RTCError RtpTransport::VerifyRtpHeaderExtensionMap(
     const RtpHeaderExtensions& extensions) const {
   RTC_DCHECK_RUN_ON(&network_thread_checker_);
@@ -238,21 +240,6 @@ RTCError RtpTransport::VerifyRtpHeaderExtensionMap(
     return error;
   }
 
-  for (const auto& new_extension : extensions) {
-    if (new_extension.id == 0) {
-      continue;
-    }
-    auto it = absl::c_find_if(
-        historical_rtp_header_extensions_,
-        [&](const RtpExtension& ext) { return ext.id == new_extension.id; });
-    if (it != historical_rtp_header_extensions_.end() &&
-        it->uri != new_extension.uri) {
-      return RTCError::InvalidParameter()
-             << "RTP extension ID reassignment not supported (id="
-             << new_extension.id << ", old_uri=\"" << it->uri
-             << "\", new_uri=\"" << new_extension.uri << "\").";
-    }
-  }
 
   return RTCError::OK();
 }
@@ -262,7 +249,7 @@ RTCError RtpTransport::RegisterRtpHeaderExtensionMap(
     const RtpHeaderExtensions& extensions) {
   RTC_DCHECK_RUN_ON(&network_thread_checker_);
 
-  RTCError error = VerifyRtpHeaderExtensionMap(extensions);
+  RTCError error = VerifyExtensionIds(extensions);
   if (!error.ok()) {
     return error;
   }
@@ -275,20 +262,6 @@ RTCError RtpTransport::RegisterRtpHeaderExtensionMap(
     return RTCError::OK();
   }
 
-  for (const RtpExtension& extension : extensions) {
-    if (extension.id == 0) {
-      continue;
-    }
-    auto it = absl::c_find_if(historical_rtp_header_extensions_,
-                              [&extension](const RtpExtension& ext) {
-                                return ext.id == extension.id;
-                              });
-    if (it == historical_rtp_header_extensions_.end()) {
-      historical_rtp_header_extensions_.push_back(extension);
-    } else {
-      RTC_DCHECK_EQ(it->uri, extension.uri);
-    }
-  }
 
   RemoveExtensionMapForMid(mid, header_extensions_by_mid_);
   header_extensions_by_mid_.emplace_back(std::string(mid), extensions);

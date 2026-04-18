@@ -29,6 +29,7 @@
 #include "api/media_types.h"
 #include "api/peer_connection_interface.h"
 #include "api/rtc_error.h"
+#include "api/rtp_parameters.h"
 #include "api/rtp_transceiver_direction.h"
 #include "api/rtp_transceiver_interface.h"
 #include "api/scoped_refptr.h"
@@ -190,6 +191,10 @@ class SdpOfferAnswerHandler : public SdpStateProvider {
   // This is used for allocating stream ids for data channels.
   // See also `InternalDataChannelInit::fallback_ssl_role`.
   std::optional<SSLRole> GuessSslRole() const;
+  // Stores all RTP header extensions seen in the description to prevent
+  // ID reassignment to different URIs in future negotiations, as required by
+  // RFC 8285.
+  void AddHistoricalRtpHeaderExtensions(const SessionDescription& description);
 
   // Gathers tasks from all transceivers to tear down the state that
   // belongs to the network and worker threads.
@@ -735,6 +740,9 @@ class SdpOfferAnswerHandler : public SdpStateProvider {
   SdpPayloadTypeSuggester pt_suggester_;
 
   int max_sctp_streams_;
+
+  std::vector<RtpExtension> historical_rtp_header_extensions_
+      RTC_GUARDED_BY(signaling_thread());
 
   WeakPtrFactory<SdpOfferAnswerHandler> weak_ptr_factory_
       RTC_GUARDED_BY(signaling_thread());

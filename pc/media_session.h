@@ -20,6 +20,7 @@
 #include "api/environment/environment.h"
 #include "api/media_types.h"
 #include "api/rtc_error.h"
+#include "api/rtp_parameters.h"
 #include "api/transport/sctp_transport_factory_interface.h"
 #include "media/base/media_engine.h"
 #include "media/base/stream_params.h"
@@ -89,8 +90,8 @@ class MediaSessionDescriptionFactory {
   AudioVideoRtpHeaderExtensions GetOfferedRtpHeaderExtensionsWithIds(
       const std::vector<const ContentInfo*>& current_active_contents,
       bool extmap_allow_mixed,
-      const std::vector<MediaDescriptionOptions>& media_description_options)
-      const;
+      const std::vector<MediaDescriptionOptions>& media_description_options,
+      const std::vector<RtpExtension>& historical_extensions) const;
   RTCError AddTransportOffer(const std::string& content_name,
                              const TransportOptions& transport_options,
                              const SessionDescription* current_desc,
