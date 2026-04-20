@@ -225,8 +225,13 @@ void VCMDecodedFrameCallback::Decoded(VideoFrame& decodedImage,
   timing_frame_info.render_time_ms =
       frame_info->render_time ? frame_info->render_time->ms() : -1;
   timing_frame_info.rtp_timestamp = decodedImage.rtp_timestamp();
-  timing_frame_info.receive_start_ms = frame_info->timing.receive_start_ms;
-  timing_frame_info.receive_finish_ms = frame_info->timing.receive_finish_ms;
+  timing_frame_info.receive_start_ms = frame_info->timing.receive_start_ms
+                                           ? frame_info->timing.receive_start_ms
+                                           : -1;
+  timing_frame_info.receive_finish_ms =
+      frame_info->timing.receive_finish_ms
+          ? frame_info->timing.receive_finish_ms
+          : -1;
   RTC_HISTOGRAM_COUNTS_1000(
       "WebRTC.Video.GenericDecoder.PacketReceiveDelay",
       timing_frame_info.receive_finish_ms - timing_frame_info.receive_start_ms);

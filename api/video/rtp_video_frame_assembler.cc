@@ -185,8 +185,8 @@ RtpVideoFrameAssembler::Impl::AssembleFrames(
           last_packet.seq_num(),                                //
           last_packet.marker_bit,                               //
           /*times_nacked=*/0,                                   //
-          /*first_packet_received_time=*/0,                     //
-          /*last_packet_received_time=*/0,                      //
+          /*first_packet_received_time=*/std::nullopt,          //
+          /*last_packet_received_time=*/std::nullopt,           //
           first_packet->timestamp,                              //
           /*ntp_time_ms=*/0,                                    //
           /*timing=*/VideoSendTiming(),                         //

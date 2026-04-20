@@ -35,12 +35,15 @@ class EncodedFrame : public EncodedImage {
   EncodedFrame(const EncodedFrame&) = default;
   virtual ~EncodedFrame() {}
 
-  // When this frame was received.
-  // TODO(bugs.webrtc.org/13756): Use Timestamp instead of int.
-  virtual int64_t ReceivedTime() const { return -1; }
-  // Returns a Timestamp from `ReceivedTime`, or nullopt if there is no receive
-  // time.
-  std::optional<Timestamp> ReceivedTimestamp() const;
+  // When this frame was received (milliseconds).
+  int64_t ReceivedTime() const {
+    const auto t = ReceivedTimestamp();
+    return t ? t->ms() : -1;
+  }
+  // When this frame was received, or nullopt if there is no receive timestamp.
+  virtual std::optional<Timestamp> ReceivedTimestamp() const {
+    return std::nullopt;
+  }
 
   // When this frame should be rendered.
   // TODO(bugs.webrtc.org/13756): Use Timestamp instead of int.
