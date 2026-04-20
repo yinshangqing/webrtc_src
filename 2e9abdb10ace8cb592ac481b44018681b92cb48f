@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1ba49ad9_53304437",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-20T11:03:25Z",
+      "side": 1,
+      "message": "You were right about a number of files being touched. Still, I think this is a more permanent solution (if Gemini got it right; tests pass.)",
+      "revId": "2e9abdb10ace8cb592ac481b44018681b92cb48f",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
