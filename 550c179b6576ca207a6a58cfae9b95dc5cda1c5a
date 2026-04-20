@@ -1,0 +1,550 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "df06d01f_d82a1914",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "mostly nits",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2ff4ec4b_7e79929b",
+        "filename": "call/fake_payload_type_suggester.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "remove `webrtc::` from code that\u0027s already in the webrtc namespace.\n(here and elsewhere)",
+      "fixSuggestions": [
+        {
+          "fixId": "65e185b0_d36bac6f",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "call/fake_payload_type_suggester.h",
+              "range": {
+                "startLine": 26,
+                "startChar": 0,
+                "endLine": 27,
+                "endChar": 0
+              },
+              "replacement": "class FakePayloadTypeSuggester : public PayloadTypeSuggester {\n"
+            },
+            {
+              "path": "call/fake_payload_type_suggester.h",
+              "range": {
+                "startLine": 28,
+                "startChar": 0,
+                "endLine": 31,
+                "endChar": 0
+              },
+              "replacement": "  RTCErrorOr\u003cPayloadType\u003e SuggestPayloadType(absl::string_view mid,\n                                              const Codec\u0026 codec) override {\n"
+            },
+            {
+              "path": "call/fake_payload_type_suggester.h",
+              "range": {
+                "startLine": 34,
+                "startChar": 0,
+                "endLine": 38,
+                "endChar": 0
+              },
+              "replacement": "  RTCError AddLocalMapping(absl::string_view, PayloadType payload_type,\n                           const Codec\u0026 codec) override {\n    return RTCError::OK();\n"
+            },
+            {
+              "path": "call/fake_payload_type_suggester.h",
+              "range": {
+                "startLine": 39,
+                "startChar": 0,
+                "endLine": 40,
+                "endChar": 0
+              },
+              "replacement": "  RTCErrorOr\u003cint\u003e SuggestRtpHeaderExtensionId(\n"
+            },
+            {
+              "path": "call/fake_payload_type_suggester.h",
+              "range": {
+                "startLine": 46,
+                "startChar": 0,
+                "endLine": 49,
+                "endChar": 0
+              },
+              "replacement": "  RTCError AddRtpHeaderExtensionMapping(absl::string_view mid,\n                                        const RtpExtension\u0026 extension,\n                                        bool local) override {\n"
+            },
+            {
+              "path": "call/fake_payload_type_suggester.h",
+              "range": {
+                "startLine": 54,
+                "startChar": 0,
+                "endLine": 56,
+                "endChar": 0
+              },
+              "replacement": "  PayloadTypePicker pt_picker_;\n  RtpHeaderExtensionPicker rtp_extension_picker_;\n"
+            }
+          ]
+        }
+      ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fe10f119_b60147b8",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 341,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "if `uri_to_find_` is a flat_map, I believe the conversion to std::string isn\u0027t needed",
+      "fixSuggestions": [
+        {
+          "fixId": "cf5631fe_792c3f68",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "call/payload_type_picker.cc",
+              "range": {
+                "startLine": 341,
+                "startChar": 0,
+                "endLine": 342,
+                "endChar": 0
+              },
+              "replacement": "  auto it \u003d uri_to_id_.find({uri, encrypt});\n"
+            },
+            {
+              "path": "call/payload_type_picker.cc",
+              "range": {
+                "startLine": 357,
+                "startChar": 0,
+                "endLine": 358,
+                "endChar": 0
+              },
+              "replacement": "  auto it \u003d uri_to_id_.find({uri, encrypt});\n"
+            }
+          ]
+        }
+      ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0c0d68be_fea5e88e",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 344,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "nit:`// TODO: bugs.webrtc.org/41480892 - \u003c...\u003e` is shorter",
+      "fixSuggestions": [
+        {
+          "fixId": "569f8f7a_8a9201d3",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "call/payload_type_picker.cc",
+              "range": {
+                "startLine": 276,
+                "startChar": 0,
+                "endLine": 277,
+                "endChar": 0
+              },
+              "replacement": "      // TODO: bugs.webrtc.org/41480892 - return an error.\n"
+            },
+            {
+              "path": "call/payload_type_picker.cc",
+              "range": {
+                "startLine": 344,
+                "startChar": 0,
+                "endLine": 345,
+                "endChar": 0
+              },
+              "replacement": "      // TODO: bugs.webrtc.org/41480892 - This will return an error in\n"
+            }
+          ]
+        }
+      ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d4fa75f2_0e402fe6",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 351,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "converting to std::string again. Same to consider below.",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f15618eb_2803d70a",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 419,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "Nit: mention that 15 is reserved (as per RFC 8285).",
+      "fixSuggestions": [
+        {
+          "fixId": "7543a2bf_07740629",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "call/payload_type_picker.cc",
+              "range": {
+                "startLine": 419,
+                "startChar": 0,
+                "endLine": 420,
+                "endChar": 0
+              },
+              "replacement": "    // Two-byte range: 16-255. (Avoid 15, which is reserved as per RFC 8285).\n"
+            }
+          ]
+        }
+      ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "43907846_0f3ecc07",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 420,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "looks like this code isn\u0027t covered by test? can it be added?",
+      "fixSuggestions": [
+        {
+          "fixId": "8264a181_27ed6a54",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "call/payload_type_picker.cc",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "    // TODO(b/334925828): Add unit tests specifically covering the allocation\n    // logic in the 16-255 range.\n"
+            },
+            {
+              "path": "call/payload_type_picker.cc",
+              "range": {
+                "startLine": 427,
+                "startChar": 0,
+                "endLine": 428,
+                "endChar": 0
+              },
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "07114c5a_fac3ed3d",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 432,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "could we include a RTC_DCHECK in AddMapping that ensures that `id` is within the valid range and not a reserved value (\u003e0 and \u003c 255, not 15 as specified in RFC 8285)?",
+      "fixSuggestions": [
+        {
+          "fixId": "869d5408_29a1dff3",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "call/payload_type_picker.cc",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "  RTC_DCHECK_GT(id, 0);\n  RTC_DCHECK_LE(id, 255);\n  RTC_DCHECK_NE(id, 15);\n"
+            }
+          ]
+        }
+      ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6608fa2f_5b08c27a",
+        "filename": "call/payload_type_picker.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "nit: maybe these small classes can be final",
+      "fixSuggestions": [
+        {
+          "fixId": "0b527c87_05b98316",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "call/payload_type_picker.h",
+              "range": {
+                "startLine": 32,
+                "startChar": 0,
+                "endLine": 33,
+                "endChar": 0
+              },
+              "replacement": "class PayloadTypePicker final {\n"
+            },
+            {
+              "path": "call/payload_type_picker.h",
+              "range": {
+                "startLine": 46,
+                "startChar": 0,
+                "endLine": 47,
+                "endChar": 0
+              },
+              "replacement": "  class MapEntry final {\n"
+            },
+            {
+              "path": "call/payload_type_picker.h",
+              "range": {
+                "startLine": 76,
+                "startChar": 0,
+                "endLine": 77,
+                "endChar": 0
+              },
+              "replacement": "class PayloadTypeRecorder final {\n"
+            },
+            {
+              "path": "call/payload_type_picker.h",
+              "range": {
+                "startLine": 111,
+                "startChar": 0,
+                "endLine": 112,
+                "endChar": 0
+              },
+              "replacement": "class RtpHeaderExtensionRecorder final {\n"
+            },
+            {
+              "path": "call/payload_type_picker.h",
+              "range": {
+                "startLine": 128,
+                "startChar": 0,
+                "endLine": 129,
+                "endChar": 0
+              },
+              "replacement": "class RtpHeaderExtensionPicker final {\n"
+            },
+            {
+              "path": "call/payload_type_picker.h",
+              "range": {
+                "startLine": 141,
+                "startChar": 0,
+                "endLine": 142,
+                "endChar": 0
+              },
+              "replacement": "  struct MapEntry final {\n"
+            }
+          ]
+        }
+      ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "95a82f50_b25245ff",
+        "filename": "call/payload_type_picker.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "flat_map appropriate?",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "61a3fa1a_6661c3e6",
+        "filename": "call/payload_type_picker.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "flat_set?",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7eade8be_287b33d2",
+        "filename": "pc/media_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 427,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "pass by reference?",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "79ab2e47_c00b8608",
+        "filename": "pc/media_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 452,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "print out the error returned by SuggestRtpHeaderExtensionId?",
+      "fixSuggestions": [
+        {
+          "fixId": "6949ce8c_525d1a9c",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/media_session.cc",
+              "range": {
+                "startLine": 452,
+                "startChar": 0,
+                "endLine": 453,
+                "endChar": 0
+              },
+              "replacement": "                            \u003c\u003c reference_extension.uri\n                            \u003c\u003c \" Error: \" \u003c\u003c suggested_id.error();\n"
+            }
+          ]
+        }
+      ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ddcb3910_d25dc937",
+        "filename": "pc/media_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 493,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "reference here too?",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "524c6221_fac36d58",
+        "filename": "pc/media_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 596,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "suggester not checked - could be passed by reference here as well",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db285897_a14b2d3c",
+        "filename": "pc/sdp_payload_type_suggester.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-04-20T14:39:05Z",
+      "side": 1,
+      "message": "this return value is ignored in several places. Should it be checked more rigorously?",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
