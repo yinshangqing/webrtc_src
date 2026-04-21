@@ -18,6 +18,23 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "01e1c317_9f2ac18e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Addressed nits. Thanks!",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2ff4ec4b_7e79929b",
@@ -103,6 +120,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9468496d_f23936d8",
+        "filename": "call/fake_payload_type_suggester.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Drive-by fix, yes. Done.",
+      "parentUuid": "2ff4ec4b_7e79929b",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fe10f119_b60147b8",
@@ -144,6 +179,24 @@
           ]
         }
       ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3a608448_b5e5d28d",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 341,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Actually making std::pair explicit was necessary in order to get inference to work. But the std::string wasn\u0027t.",
+      "parentUuid": "fe10f119_b60147b8",
       "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
@@ -195,6 +248,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "44b47743_37f33b08",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 344,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "But issues is the canonical URI. bugs is for backwards compatibility.",
+      "parentUuid": "0c0d68be_fea5e88e",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d4fa75f2_0e402fe6",
         "filename": "call/payload_type_picker.cc",
         "patchSetId": 3
@@ -206,6 +277,24 @@
       "writtenOn": "2026-04-20T14:39:05Z",
       "side": 1,
       "message": "converting to std::string again. Same to consider below.",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a959c04c_567849c8",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 351,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Didn\u0027t compile without the conversion. prefixing with std::pair didn\u0027t help either.\nKeeping as-is; mysterious are the ways of templates.",
+      "parentUuid": "d4fa75f2_0e402fe6",
       "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
@@ -241,6 +330,24 @@
           ]
         }
       ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "720f8b86_6d647d4e",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 419,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Actually RFC 8285 doesn\u0027t say that - it says it\u0027s reserved for the one-byte form, but not in the two-byte form. But the inference that 15 can be represented in the two-byte form is left as an exercise for the reader. I suspect others may have bugs here, so will keep avoiding it.",
+      "parentUuid": "f15618eb_2803d70a",
       "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
@@ -290,6 +397,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "79a86d54_bf9ae5a5",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 420,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Will look for the tests in the deleted class and see if they can be ported. But leaving that for another CL.",
+      "parentUuid": "43907846_0f3ecc07",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "07114c5a_fac3ed3d",
@@ -321,6 +446,24 @@
           ]
         }
       ],
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "181630b6_88ca88a2",
+        "filename": "call/payload_type_picker.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 432,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Done, with 15 being a warning not an error.",
+      "parentUuid": "07114c5a_fac3ed3d",
       "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
@@ -410,6 +553,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9a53f41e_a4aa0796",
+        "filename": "call/payload_type_picker.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "I guess there\u0027s some value in making any class that doesn\u0027t need to be mocked as \"final\"? Done.",
+      "parentUuid": "6608fa2f_5b08c27a",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "95a82f50_b25245ff",
@@ -423,6 +584,24 @@
       "writtenOn": "2026-04-20T14:39:05Z",
       "side": 1,
       "message": "flat_map appropriate?",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "81841864_08e0125d",
+        "filename": "call/payload_type_picker.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Applied without thought. Changing all occurences of std::map to flat_map.",
+      "parentUuid": "95a82f50_b25245ff",
       "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
@@ -444,6 +623,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "182bb298_ce7057a9",
+        "filename": "call/payload_type_picker.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "61a3fa1a_6661c3e6",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7eade8be_287b33d2",
@@ -457,6 +654,24 @@
       "writtenOn": "2026-04-20T14:39:05Z",
       "side": 1,
       "message": "pass by reference?",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1968eed0_9863b5e7",
+        "filename": "pc/media_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 427,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Done.",
+      "parentUuid": "7eade8be_287b33d2",
       "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
@@ -496,6 +711,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d703549b_b7e4cc82",
+        "filename": "pc/media_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 452,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "79ab2e47_c00b8608",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ddcb3910_d25dc937",
@@ -509,6 +742,24 @@
       "writtenOn": "2026-04-20T14:39:05Z",
       "side": 1,
       "message": "reference here too?",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1fc09bbf_5da2d0c8",
+        "filename": "pc/media_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 493,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ddcb3910_d25dc937",
       "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
@@ -530,6 +781,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "43dae3d0_8bcfef00",
+        "filename": "pc/media_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 596,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "524c6221_fac36d58",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "db285897_a14b2d3c",
@@ -543,6 +812,24 @@
       "writtenOn": "2026-04-20T14:39:05Z",
       "side": 1,
       "message": "this return value is ignored in several places. Should it be checked more rigorously?",
+      "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d7a6b590_f150e57b",
+        "filename": "pc/sdp_payload_type_suggester.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-21T07:28:45Z",
+      "side": 1,
+      "message": "Added [[nodiscard]] to the parent class. That flagged the callers.",
+      "parentUuid": "db285897_a14b2d3c",
       "revId": "550c179b6576ca207a6a58cfae9b95dc5cda1c5a",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
