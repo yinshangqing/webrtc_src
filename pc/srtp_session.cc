@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <optional>
 #include <vector>
 
 #include "absl/strings/string_view.h"
@@ -142,7 +143,7 @@ void LibSrtpInitializer::DecrementLibsrtpUsageCountAndMaybeDeinit() {
 // One more than the maximum libsrtp error code. Required by
 // RTC_HISTOGRAM_ENUMERATION. Keep this in sync with srtp_error_status_t defined
 // in srtp.h.
-constexpr int kSrtpErrorCodeBoundary = 28;
+constexpr int kSrtpErrorCodeBoundary = 29;
 
 SrtpSession::SrtpSession() {}
 
@@ -158,6 +159,20 @@ SrtpSession::~SrtpSession() {
   if (inited_) {
     LibSrtpInitializer::Get().DecrementLibsrtpUsageCountAndMaybeDeinit();
   }
+}
+
+bool SrtpSession::UseCryptex(bool enable, bool require, bool sending_session) {
+  use_cryptex_ = enable;
+  require_cryptex_ = require;
+  if (session_) {
+    srtp_ssrc_t ssrc;
+    ssrc.type = sending_session ? ssrc_any_outbound : ssrc_any_inbound;
+    int err = srtp_set_stream_use_cryptex(session_, &ssrc, enable);
+    if (err != srtp_err_status_ok) {
+      return false;
+    }
+  }
+  return true;
 }
 
 bool SrtpSession::SetSend(int crypto_suite,
@@ -269,7 +284,21 @@ bool SrtpSession::UnprotectRtp(CopyOnWriteBuffer& buffer) {
   }
   int out_len = buffer.size();
 
+  std::optional<uint16_t> extension_profile;
+  if (require_cryptex_) {
+    // After decryption this will be set to 0xBEDE or 0x1000 for one/two byte
+    // extensions so must be parsed before decryption. If no extensions are
+    // present this returns std::nullopt.
+    extension_profile = ParseRtpExtensionProfile(buffer);
+  }
   int err = srtp_unprotect(session_, buffer.MutableData<char>(), &out_len);
+  if (err == srtp_err_status_ok && require_cryptex_ &&
+      (extension_profile == 0xBEDE || extension_profile == 0x1000)) {
+    // An additional check whether cryptex was not is used is required.
+    // TODO: bugs.webrtc.org/455813732 - libSRTP wіll be doing this check
+    // after https://github.com/cisco/libsrtp/pull/805
+    err = srtp_err_status_cryptex_err;
+  }
   if (err != srtp_err_status_ok) {
     // Limit the error logging to avoid excessive logs when there are lots of
     // bad packets.
@@ -392,6 +421,11 @@ bool SrtpSession::DoSetKey(int type,
       RTC_LOG(LS_ERROR) << "Failed to update SRTP session, err=" << err;
       return false;
     }
+  }
+  int err = srtp_set_stream_use_cryptex(session_, &policy.ssrc, use_cryptex_);
+  if (err != srtp_err_status_ok) {
+    RTC_LOG(LS_ERROR) << "Failed to update SRTP session cryptex, err=" << err;
+    return false;
   }
 
   rtp_auth_tag_len_ = policy.rtp.auth_tag_len;

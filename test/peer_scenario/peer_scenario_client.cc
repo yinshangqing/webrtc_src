@@ -22,6 +22,7 @@
 #include "absl/memory/memory.h"
 #include "api/audio_options.h"
 #include "api/create_modular_peer_connection_factory.h"
+#include "api/crypto/crypto_options.h"
 #include "api/data_channel_interface.h"
 #include "api/enable_media_with_defaults.h"
 #include "api/environment/environment.h"
@@ -319,6 +320,10 @@ PeerScenarioClient::PeerScenarioClient(
   pc_factory_ = CreateModularPeerConnectionFactory(std::move(pcf_deps));
   PeerConnectionFactoryInterface::Options pc_options;
   pc_options.disable_encryption = config.disable_encryption;
+  if (config.disable_encryption == false) {
+    config.rtc_config.crypto_options.srtp.cryptex_policy =
+        CryptoOptions::Srtp::CryptexPolicy::kDisabled;
+  }
   pc_factory_->SetOptions(pc_options);
 
   PeerConnectionDependencies pc_deps(observer_.get());

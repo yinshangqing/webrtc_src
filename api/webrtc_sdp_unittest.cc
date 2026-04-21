@@ -145,6 +145,7 @@ constexpr char kSdpFullString[] =
     "a=fingerprint:sha-1 "
     "4A:AD:B9:B1:3F:82:18:3B:54:02:12:DF:3E:5D:49:6B:19:E5:7C:AB\r\n"
     "a=mid:audio_content_name\r\n"
+    "a=cryptex\r\n"
     "a=sendrecv\r\n"
     "a=msid:local_stream_1 audio_track_id_1\r\n"
     "a=rtcp-mux\r\n"
@@ -172,6 +173,7 @@ constexpr char kSdpFullString[] =
     "a=fingerprint:sha-1 "
     "4A:AD:B9:B1:3F:82:18:3B:54:02:12:DF:3E:5D:49:6B:19:E5:7C:AB\r\n"
     "a=mid:video_content_name\r\n"
+    "a=cryptex\r\n"
     "a=sendrecv\r\n"
     "a=msid:local_stream_1 video_track_id_1\r\n"
     "a=rtpmap:120 VP8/90000\r\n"
@@ -195,6 +197,7 @@ constexpr char kSdpString[] =
     "4A:AD:B9:B1:3F:82:18:3B:54:02:12:DF:3E:5D:49:6B:19:E5:7C:AB\r\n"
 
     "a=mid:audio_content_name\r\n"
+    "a=cryptex\r\n"
     "a=sendrecv\r\n"
     "a=msid:local_stream_1 audio_track_id_1\r\n"
     "a=rtcp-mux\r\n"
@@ -211,6 +214,7 @@ constexpr char kSdpString[] =
     "4A:AD:B9:B1:3F:82:18:3B:54:02:12:DF:3E:5D:49:6B:19:E5:7C:AB\r\n"
 
     "a=mid:video_content_name\r\n"
+    "a=cryptex\r\n"
     "a=sendrecv\r\n"
     "a=msid:local_stream_1 video_track_id_1\r\n"
     "a=rtpmap:120 VP8/90000\r\n"
@@ -609,6 +613,7 @@ constexpr char kUnifiedPlanSdpFullStringWithSpecialMsid[] =
     "4A:AD:B9:B1:3F:82:18:3B:54:02:12:DF:3E:5D:49:6B:19:E5:7C:AB\r\n"
 
     "a=mid:audio_content_name\r\n"
+    "a=cryptex\r\n"
     "a=sendrecv\r\n"
     "a=msid:local_stream_1 audio_track_id_1\r\n"
     "a=rtcp-mux\r\n"
@@ -627,6 +632,7 @@ constexpr char kUnifiedPlanSdpFullStringWithSpecialMsid[] =
     "4A:AD:B9:B1:3F:82:18:3B:54:02:12:DF:3E:5D:49:6B:19:E5:7C:AB\r\n"
 
     "a=mid:audio_content_name_2\r\n"
+    "a=cryptex\r\n"
     "a=sendrecv\r\n"
     "a=msid:local_stream_1 audio_track_id_2\r\n"
     "a=msid:local_stream_2 audio_track_id_2\r\n"
@@ -648,6 +654,7 @@ constexpr char kUnifiedPlanSdpFullStringWithSpecialMsid[] =
     "4A:AD:B9:B1:3F:82:18:3B:54:02:12:DF:3E:5D:49:6B:19:E5:7C:AB\r\n"
 
     "a=mid:audio_content_name_3\r\n"
+    "a=cryptex\r\n"
     "a=sendrecv\r\n"
     "a=msid:- audio_track_id_3\r\n"
     "a=rtcp-mux\r\n"
@@ -1375,7 +1382,7 @@ class WebRtcSdpTest : public ::testing::Test {
     EXPECT_EQ(cd1->streams(), cd2->streams());
 
     // extmap-allow-mixed
-    EXPECT_EQ(cd1->extmap_allow_mixed_enum(), cd2->extmap_allow_mixed_enum());
+    EXPECT_EQ(cd1->extmap_allow_mixed_level(), cd2->extmap_allow_mixed_level());
 
     // extmap
     ASSERT_EQ(cd1->rtp_header_extensions().size(),
@@ -2234,8 +2241,10 @@ TEST_F(WebRtcSdpTest, SerializeMediaContentDescriptionWithExtmapAllowMixed) {
   MediaContentDescription* audio_desc =
       jdesc_->description()->GetContentDescriptionByName(kAudioContentName);
   ASSERT_THAT(audio_desc, NotNull());
-  video_desc->set_extmap_allow_mixed_enum(MediaContentDescription::kMedia);
-  audio_desc->set_extmap_allow_mixed_enum(MediaContentDescription::kMedia);
+  video_desc->set_extmap_allow_mixed_level(
+      MediaContentDescription::AttributeLevel::kMedia);
+  audio_desc->set_extmap_allow_mixed_level(
+      MediaContentDescription::AttributeLevel::kMedia);
   TestSerialize(jdesc_);
 }
 
@@ -2245,8 +2254,14 @@ TEST_F(WebRtcSdpTest, SerializeSessionDescriptionWithExtmap) {
   std::string message = SdpSerialize(MakeDescriptionWithoutCandidates());
 
   std::string sdp_with_extmap = kSdpString;
-  InjectAfter("a=mid:audio_content_name\r\n", kExtmap, &sdp_with_extmap);
-  InjectAfter("a=mid:video_content_name\r\n", kExtmap, &sdp_with_extmap);
+  InjectAfter(
+      "a=mid:audio_content_name\r\n"
+      "a=cryptex\r\n",
+      kExtmap, &sdp_with_extmap);
+  InjectAfter(
+      "a=mid:video_content_name\r\n"
+      "a=cryptex\r\n",
+      kExtmap, &sdp_with_extmap);
 
   EXPECT_EQ(sdp_with_extmap, message);
 }
@@ -2482,10 +2497,16 @@ TEST_F(WebRtcSdpTest, DeserializeSessionDescriptionWithBundle) {
 
 TEST_F(WebRtcSdpTest, DeserializeSessionDescriptionWithBandwidth) {
   std::string sdp_with_bandwidth = kSdpFullString;
-  InjectAfter("a=mid:video_content_name\r\na=sendrecv\r\n", "b=AS:100\r\n",
-              &sdp_with_bandwidth);
-  InjectAfter("a=mid:audio_content_name\r\na=sendrecv\r\n", "b=AS:50\r\n",
-              &sdp_with_bandwidth);
+  InjectAfter(
+      "a=mid:video_content_name\r\n"
+      "a=cryptex\r\n"
+      "a=sendrecv\r\n",
+      "b=AS:100\r\n", &sdp_with_bandwidth);
+  InjectAfter(
+      "a=mid:audio_content_name\r\n"
+      "a=cryptex\r\n"
+      "a=sendrecv\r\n",
+      "b=AS:50\r\n", &sdp_with_bandwidth);
   std::unique_ptr<SessionDescriptionInterface> jdesc_with_bandwidth =
       SdpDeserialize(sdp_with_bandwidth);
   ASSERT_THAT(jdesc_with_bandwidth, NotNull());
@@ -2498,10 +2519,16 @@ TEST_F(WebRtcSdpTest, DeserializeSessionDescriptionWithBandwidth) {
 
 TEST_F(WebRtcSdpTest, DeserializeSessionDescriptionWithTiasBandwidth) {
   std::string sdp_with_bandwidth = kSdpFullString;
-  InjectAfter("a=mid:video_content_name\r\na=sendrecv\r\n", "b=TIAS:100000\r\n",
-              &sdp_with_bandwidth);
-  InjectAfter("a=mid:audio_content_name\r\na=sendrecv\r\n", "b=TIAS:50000\r\n",
-              &sdp_with_bandwidth);
+  InjectAfter(
+      "a=mid:video_content_name\r\n"
+      "a=cryptex\r\n"
+      "a=sendrecv\r\n",
+      "b=TIAS:100000\r\n", &sdp_with_bandwidth);
+  InjectAfter(
+      "a=mid:audio_content_name\r\n"
+      "a=cryptex\r\n"
+      "a=sendrecv\r\n",
+      "b=TIAS:50000\r\n", &sdp_with_bandwidth);
   std::unique_ptr<SessionDescriptionInterface> jdesc_with_bandwidth =
       SdpDeserialize(sdp_with_bandwidth);
   ASSERT_THAT(jdesc_with_bandwidth, NotNull());
@@ -2622,8 +2649,10 @@ TEST_F(WebRtcSdpTest, DeserializeMediaContentDescriptionWithExtmapAllowMixed) {
   MediaContentDescription* audio_desc =
       jdesc_->description()->GetContentDescriptionByName(kAudioContentName);
   ASSERT_THAT(audio_desc, NotNull());
-  video_desc->set_extmap_allow_mixed_enum(MediaContentDescription::kMedia);
-  audio_desc->set_extmap_allow_mixed_enum(MediaContentDescription::kMedia);
+  video_desc->set_extmap_allow_mixed_level(
+      MediaContentDescription::AttributeLevel::kMedia);
+  audio_desc->set_extmap_allow_mixed_level(
+      MediaContentDescription::AttributeLevel::kMedia);
 
   std::string sdp_with_extmap_allow_mixed = kSdpFullString;
   InjectAfter("a=mid:audio_content_name\r\n", kExtmapAllowMixed,

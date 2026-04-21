@@ -42,6 +42,9 @@ class SrtpSession {
   SrtpSession(const SrtpSession&) = delete;
   SrtpSession& operator=(const SrtpSession&) = delete;
 
+  // Enable or disable cryptex. May update existing session.
+  bool UseCryptex(bool enabled, bool require, bool sending_session);
+
   // Configures the session for sending data using the specified
   // crypto suite and key. Receiving must be done by a separate session.
   bool SetSend(int crypto_suite,
@@ -117,6 +120,11 @@ class SrtpSession {
   bool inited_ = false;
   int last_send_seq_num_ = -1;
   int decryption_failure_count_ = 0;
+
+  // Supported since libsrtp v2.8.0.
+  bool use_cryptex_ = false;
+  bool require_cryptex_ = false;
+
   bool dump_plain_rtp_ = false;
 };
 
