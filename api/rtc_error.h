@@ -144,8 +144,9 @@ class RTC_EXPORT RTCError {
   //
   // Preferred over the default constructor for code readability.
   static RTCError OK();
-  static RTCError InvalidParameter() {
-    return RTCError(RTCErrorType::INVALID_PARAMETER);
+  static RTCError InvalidParameter(
+      absl::string_view message = absl::string_view()) {
+    return RTCError(RTCErrorType::INVALID_PARAMETER, message);
   }
   static RTCError InvalidState() {
     return RTCError(RTCErrorType::INVALID_STATE);
