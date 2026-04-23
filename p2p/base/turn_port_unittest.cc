@@ -739,7 +739,7 @@ class TurnPortTest : public ::testing::Test, public TurnPort::CallbacksForTest {
 
     ByteBufferWriter buf;
     msg->Write(&buf);
-    conn1->Send(buf.Data(), buf.Length(), options);
+    conn1->Send(buf.DataView(), options);
 
     // Now restore the password before continuing.
     conn1->set_remote_password_for_test(pwd);
@@ -806,8 +806,10 @@ class TurnPortTest : public ::testing::Test, public TurnPort::CallbacksForTest {
         buf[j] = 0xFF - static_cast<unsigned char>(j);
       }
       options.ect_1 = (i % 2 == 0);
-      conn1->Send(buf, i + 1, options);
-      conn2->Send(buf, i + 1, options);
+      conn1->Send(std::span(reinterpret_cast<const uint8_t*>(buf), i + 1),
+                  options);
+      conn2->Send(std::span(reinterpret_cast<const uint8_t*>(buf), i + 1),
+                  options);
       time_controller_.AdvanceTime(kSimulatedRtt);
     }
 
@@ -879,7 +881,8 @@ class TurnPortTest : public ::testing::Test, public TurnPort::CallbacksForTest {
 
     // Send some data from Udp to TurnPort.
     unsigned char buf[256] = {0};
-    conn2->Send(buf, sizeof(buf), options);
+    conn2->Send(std::span(reinterpret_cast<const uint8_t*>(buf), sizeof(buf)),
+                options);
 
     // Now release the TurnPort allocation.
     // This will send a REFRESH with lifetime 0 to server.
@@ -917,7 +920,7 @@ class TurnPortTest : public ::testing::Test, public TurnPort::CallbacksForTest {
   std::unique_ptr<TurnPortTestVirtualSocketServer> ss_;
   GlobalSimulatedTimeController time_controller_;
   const Environment env_;
-  webrtc::Thread* main_;
+  Thread* main_;
   std::unique_ptr<AsyncPacketSocket> socket_;
   TestTurnServer turn_server_;
   std::unique_ptr<TurnPort> turn_port_;
@@ -1694,7 +1697,9 @@ TEST_F(TurnPortTest, TestChannelBindGetErrorResponse) {
   turn_server_.server()->set_reject_bind_requests(true);
 
   std::string data = "ABC";
-  conn1->Send(data.data(), data.length(), options);
+  conn1->Send(
+      std::span(reinterpret_cast<const uint8_t*>(data.data()), data.length()),
+      options);
 
   EXPECT_THAT(
       WaitUntil([&] { return CheckConnectionFailedAndPruned(conn1); }, IsTrue(),
@@ -1708,7 +1713,9 @@ TEST_F(TurnPortTest, TestChannelBindGetErrorResponse) {
         // received unchanneled, not channeled.
         udp_packets_.emplace_back(packet);
       });
-  conn1->Send(data.data(), data.length(), options);
+  conn1->Send(
+      std::span(reinterpret_cast<const uint8_t*>(data.data()), data.length()),
+      options);
   EXPECT_THAT(WaitUntil([&] { return !udp_packets_.empty(); }, IsTrue(),
                         {.timeout = kSimulatedRtt, .clock = &time_controller_}),
               IsRtcOk());
@@ -2247,12 +2254,11 @@ TEST_P(TurnPortIPAddressTypeMetricsTest, TestIPAddressTypeMetrics) {
   metrics::Reset();
 
   SetDnsResolverExpectations(
-      [](webrtc::MockAsyncDnsResolver* resolver,
-         webrtc::MockAsyncDnsResolverResult* resolver_result) {
+      [](MockAsyncDnsResolver* resolver,
+         MockAsyncDnsResolverResult* resolver_result) {
         EXPECT_CALL(*resolver, Start(SocketAddress("localhost", 5000),
                                      /*family=*/AF_INET, _))
-            .WillOnce([](const webrtc::SocketAddress& /* addr */,
-                         int /* family */,
+            .WillOnce([](const SocketAddress& /* addr */, int /* family */,
                          absl::AnyInvocable<void()> callback) { callback(); });
         EXPECT_CALL(*resolver, result)
             .WillRepeatedly(ReturnPointee(resolver_result));

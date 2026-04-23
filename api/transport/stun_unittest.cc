@@ -10,6 +10,8 @@
 
 #include "api/transport/stun.h"
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <memory>
@@ -544,19 +546,18 @@ class StunTest : public ::testing::Test {
   }
 
   size_t ReadStunMessageTestCase(StunMessage* msg,
-                                 const uint8_t* testcase,
-                                 size_t size) {
-    ByteBufferReader buf(std::span(testcase, size));
+                                 std::span<const uint8_t> data) {
+    ByteBufferReader buf(data);
     if (msg->Read(&buf)) {
       // Returns the size the stun message should report itself as being
-      return (size - 20);
+      return (data.size() - 20);
     } else {
       return 0;
     }
   }
 };
 
-#define ReadStunMessage(X, Y) ReadStunMessageTestCase(X, Y, sizeof(Y));
+#define ReadStunMessage(X, Y) ReadStunMessageTestCase(X, Y);
 
 // Test that the GetStun*Type and IsStun*Type methods work as expected.
 TEST_F(StunTest, MessageTypes) {
@@ -1155,25 +1156,19 @@ TEST_F(StunTest, FailToReadRtcpPacket) {
 TEST_F(StunTest, ValidateMessageIntegrity) {
   // Try the messages from RFC 5769.
   EXPECT_TRUE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kRfc5769SampleRequest),
-      sizeof(kRfc5769SampleRequest), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kRfc5769SampleRequest));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kRfc5769SampleRequest),
-      sizeof(kRfc5769SampleRequest), "InvalidPassword"));
+      "InvalidPassword", kRfc5769SampleRequest));
 
   EXPECT_TRUE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kRfc5769SampleResponse),
-      sizeof(kRfc5769SampleResponse), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kRfc5769SampleResponse));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kRfc5769SampleResponse),
-      sizeof(kRfc5769SampleResponse), "InvalidPassword"));
+      "InvalidPassword", kRfc5769SampleResponse));
 
   EXPECT_TRUE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kRfc5769SampleResponseIPv6),
-      sizeof(kRfc5769SampleResponseIPv6), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kRfc5769SampleResponseIPv6));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kRfc5769SampleResponseIPv6),
-      sizeof(kRfc5769SampleResponseIPv6), "InvalidPassword"));
+      "InvalidPassword", kRfc5769SampleResponseIPv6));
 
   // We first need to compute the key for the long-term authentication HMAC.
   std::string key;
@@ -1181,53 +1176,44 @@ TEST_F(StunTest, ValidateMessageIntegrity) {
                             kRfc5769SampleMsgWithAuthRealm,
                             kRfc5769SampleMsgWithAuthPassword, &key);
   EXPECT_TRUE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kRfc5769SampleRequestLongTermAuth),
-      sizeof(kRfc5769SampleRequestLongTermAuth), key));
+      key, kRfc5769SampleRequestLongTermAuth));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kRfc5769SampleRequestLongTermAuth),
-      sizeof(kRfc5769SampleRequestLongTermAuth), "InvalidPassword"));
+      "InvalidPassword", kRfc5769SampleRequestLongTermAuth));
 
   // Try some edge cases.
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithZeroLength),
-      sizeof(kStunMessageWithZeroLength), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kStunMessageWithZeroLength));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithExcessLength),
-      sizeof(kStunMessageWithExcessLength), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kStunMessageWithExcessLength));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithSmallLength),
-      sizeof(kStunMessageWithSmallLength), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kStunMessageWithSmallLength));
 
   // Again, but with the lengths matching what is claimed in the headers.
+  auto GetSubspan = [](std::span<const uint8_t> view) {
+    size_t claimed_len = kStunHeaderSize + GetBE16(view.subspan(2, 2));
+    return view.subspan(0, std::min(claimed_len, view.size()));
+  };
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithZeroLength),
-      kStunHeaderSize + GetBE16(kZeroLenView.subspan(2, 2)),
-      kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, GetSubspan(kZeroLenView)));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithExcessLength),
-      kStunHeaderSize + GetBE16(kExcessLenView.subspan(2, 2)),
-      kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, GetSubspan(kExcessLenView)));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithSmallLength),
-      kStunHeaderSize + GetBE16(kSmallLenView.subspan(2, 2)),
-      kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, GetSubspan(kSmallLenView)));
 
   // Check that a too-short HMAC doesn't cause buffer overflow.
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithBadHmacAtEnd),
-      sizeof(kStunMessageWithBadHmacAtEnd), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kStunMessageWithBadHmacAtEnd));
 
   // Test that munging a single bit anywhere in the message causes the
   // message-integrity check to fail, unless it is after the M-I attribute.
-  char buf[sizeof(kRfc5769SampleRequest)];
-  memcpy(buf, kRfc5769SampleRequest, sizeof(kRfc5769SampleRequest));
-  for (size_t i = 0; i < sizeof(buf); ++i) {
+  auto buf = std::to_array(kRfc5769SampleRequest);
+  for (size_t i = 0; i < buf.size(); ++i) {
     buf[i] ^= 0x01;
     if (i > 0)
       buf[i - 1] ^= 0x01;
-    EXPECT_EQ(i >= sizeof(buf) - 8,
+    EXPECT_EQ(i >= buf.size() - 8,
               StunMessage::ValidateMessageIntegrityForTesting(
-                  buf, sizeof(buf), kRfc5769SampleMsgPassword));
+                  kRfc5769SampleMsgPassword, buf));
   }
 }
 
@@ -1248,8 +1234,7 @@ TEST_F(StunTest, AddMessageIntegrity) {
   ByteBufferWriter buf1;
   EXPECT_TRUE(msg.Write(&buf1));
   EXPECT_TRUE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(buf1.Data()), buf1.Length(),
-      kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, buf1.DataView()));
 
   IceMessage msg2;
   ByteBufferReader buf2(kRfc5769SampleResponseWithoutMI);
@@ -1264,61 +1249,51 @@ TEST_F(StunTest, AddMessageIntegrity) {
   ByteBufferWriter buf3;
   EXPECT_TRUE(msg2.Write(&buf3));
   EXPECT_TRUE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(buf3.Data()), buf3.Length(),
-      kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, buf3.DataView()));
 }
 
 // Check our STUN message validation code against the RFC5769 test messages.
 TEST_F(StunTest, ValidateMessageIntegrity32) {
   // Try the messages from RFC 5769.
   EXPECT_TRUE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(kSampleRequestMI32),
-      sizeof(kSampleRequestMI32), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kSampleRequestMI32));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(kSampleRequestMI32),
-      sizeof(kSampleRequestMI32), "InvalidPassword"));
+      "InvalidPassword", kSampleRequestMI32));
 
   // Try some edge cases.
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithZeroLength),
-      sizeof(kStunMessageWithZeroLength), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kStunMessageWithZeroLength));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithExcessLength),
-      sizeof(kStunMessageWithExcessLength), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kStunMessageWithExcessLength));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithSmallLength),
-      sizeof(kStunMessageWithSmallLength), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kStunMessageWithSmallLength));
 
   // Again, but with the lengths matching what is claimed in the headers.
+  auto GetSubspan = [](std::span<const uint8_t> view) {
+    size_t claimed_len = kStunHeaderSize + GetBE16(view.subspan(2, 2));
+    return view.subspan(0, std::min(claimed_len, view.size()));
+  };
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithZeroLength),
-      kStunHeaderSize + GetBE16(kZeroLenView.subspan(2, 2)),
-      kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, GetSubspan(kZeroLenView)));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithExcessLength),
-      kStunHeaderSize + GetBE16(kExcessLenView.subspan(2, 2)),
-      kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, GetSubspan(kExcessLenView)));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithSmallLength),
-      kStunHeaderSize + GetBE16(kSmallLenView.subspan(2, 2)),
-      kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, GetSubspan(kSmallLenView)));
 
   // Check that a too-short HMAC doesn't cause buffer overflow.
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(kStunMessageWithBadHmacAtEnd),
-      sizeof(kStunMessageWithBadHmacAtEnd), kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, kStunMessageWithBadHmacAtEnd));
 
   // Test that munging a single bit anywhere in the message causes the
   // message-integrity check to fail, unless it is after the M-I attribute.
-  char buf[sizeof(kSampleRequestMI32)];
-  memcpy(buf, kSampleRequestMI32, sizeof(kSampleRequestMI32));
-  for (size_t i = 0; i < sizeof(buf); ++i) {
+  auto buf = std::to_array(kSampleRequestMI32);
+  for (size_t i = 0; i < buf.size(); ++i) {
     buf[i] ^= 0x01;
     if (i > 0)
       buf[i - 1] ^= 0x01;
-    EXPECT_EQ(i >= sizeof(buf) - 8,
+    EXPECT_EQ(i >= buf.size() - 8,
               StunMessage::ValidateMessageIntegrity32ForTesting(
-                  buf, sizeof(buf), kRfc5769SampleMsgPassword));
+                  kRfc5769SampleMsgPassword, buf));
   }
 }
 
@@ -1337,8 +1312,7 @@ TEST_F(StunTest, AddMessageIntegrity32) {
   ByteBufferWriter buf1;
   EXPECT_TRUE(msg.Write(&buf1));
   EXPECT_TRUE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(buf1.Data()), buf1.Length(),
-      kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, buf1.DataView()));
 
   IceMessage msg2;
   ByteBufferReader buf2(kRfc5769SampleResponseWithoutMI);
@@ -1353,8 +1327,7 @@ TEST_F(StunTest, AddMessageIntegrity32) {
   ByteBufferWriter buf3;
   EXPECT_TRUE(msg2.Write(&buf3));
   EXPECT_TRUE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(buf3.Data()), buf3.Length(),
-      kRfc5769SampleMsgPassword));
+      kRfc5769SampleMsgPassword, buf3.DataView()));
 }
 
 // Validate that the message validates if both MESSAGE-INTEGRITY-32 and
@@ -1363,7 +1336,7 @@ TEST_F(StunTest, AddMessageIntegrity32) {
 TEST_F(StunTest, AddMessageIntegrity32AndMessageIntegrity) {
   IceMessage msg;
   auto attr = StunAttribute::CreateByteString(STUN_ATTR_USERNAME);
-  attr->CopyBytes("keso", sizeof("keso"));
+  attr->CopyBytes(std::to_array<uint8_t>({'k', 'e', 's', 'o', '\0'}));
   msg.AddAttribute(std::move(attr));
   msg.AddMessageIntegrity32("password1");
   msg.AddMessageIntegrity("password2");
@@ -1371,51 +1344,38 @@ TEST_F(StunTest, AddMessageIntegrity32AndMessageIntegrity) {
   ByteBufferWriter buf1;
   EXPECT_TRUE(msg.Write(&buf1));
   EXPECT_TRUE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(buf1.Data()), buf1.Length(), "password1"));
-  EXPECT_TRUE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(buf1.Data()), buf1.Length(), "password2"));
+      "password1", buf1.DataView()));
+  EXPECT_TRUE(StunMessage::ValidateMessageIntegrityForTesting("password2",
+                                                              buf1.DataView()));
 
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrity32ForTesting(
-      reinterpret_cast<const char*>(buf1.Data()), buf1.Length(), "password2"));
+      "password2", buf1.DataView()));
   EXPECT_FALSE(StunMessage::ValidateMessageIntegrityForTesting(
-      reinterpret_cast<const char*>(buf1.Data()), buf1.Length(), "password1"));
+      "password1", buf1.DataView()));
 }
 
 // Check our STUN message validation code against the RFC5769 test messages.
 TEST_F(StunTest, ValidateFingerprint) {
-  EXPECT_TRUE(StunMessage::ValidateFingerprint(
-      reinterpret_cast<const char*>(kRfc5769SampleRequest),
-      sizeof(kRfc5769SampleRequest)));
-  EXPECT_TRUE(StunMessage::ValidateFingerprint(
-      reinterpret_cast<const char*>(kRfc5769SampleResponse),
-      sizeof(kRfc5769SampleResponse)));
-  EXPECT_TRUE(StunMessage::ValidateFingerprint(
-      reinterpret_cast<const char*>(kRfc5769SampleResponseIPv6),
-      sizeof(kRfc5769SampleResponseIPv6)));
+  EXPECT_TRUE(StunMessage::ValidateFingerprint(kRfc5769SampleRequest));
+  EXPECT_TRUE(StunMessage::ValidateFingerprint(kRfc5769SampleResponse));
+  EXPECT_TRUE(StunMessage::ValidateFingerprint(kRfc5769SampleResponseIPv6));
 
-  EXPECT_FALSE(StunMessage::ValidateFingerprint(
-      reinterpret_cast<const char*>(kStunMessageWithZeroLength),
-      sizeof(kStunMessageWithZeroLength)));
-  EXPECT_FALSE(StunMessage::ValidateFingerprint(
-      reinterpret_cast<const char*>(kStunMessageWithExcessLength),
-      sizeof(kStunMessageWithExcessLength)));
-  EXPECT_FALSE(StunMessage::ValidateFingerprint(
-      reinterpret_cast<const char*>(kStunMessageWithSmallLength),
-      sizeof(kStunMessageWithSmallLength)));
+  EXPECT_FALSE(StunMessage::ValidateFingerprint(kStunMessageWithZeroLength));
+  EXPECT_FALSE(StunMessage::ValidateFingerprint(kStunMessageWithExcessLength));
+  EXPECT_FALSE(StunMessage::ValidateFingerprint(kStunMessageWithSmallLength));
 
   // Test that munging a single bit anywhere in the message causes the
   // fingerprint check to fail.
-  char buf[sizeof(kRfc5769SampleRequest)];
-  memcpy(buf, kRfc5769SampleRequest, sizeof(kRfc5769SampleRequest));
-  for (size_t i = 0; i < sizeof(buf); ++i) {
+  auto buf = std::to_array(kRfc5769SampleRequest);
+  for (size_t i = 0; i < buf.size(); ++i) {
     buf[i] ^= 0x01;
     if (i > 0)
       buf[i - 1] ^= 0x01;
-    EXPECT_FALSE(StunMessage::ValidateFingerprint(buf, sizeof(buf)));
+    EXPECT_FALSE(StunMessage::ValidateFingerprint(buf));
   }
   // Put them all back to normal and the check should pass again.
-  buf[sizeof(buf) - 1] ^= 0x01;
-  EXPECT_TRUE(StunMessage::ValidateFingerprint(buf, sizeof(buf)));
+  buf[buf.size() - 1] ^= 0x01;
+  EXPECT_TRUE(StunMessage::ValidateFingerprint(buf));
 }
 
 TEST_F(StunTest, AddFingerprint) {
@@ -1426,8 +1386,7 @@ TEST_F(StunTest, AddFingerprint) {
 
   ByteBufferWriter buf1;
   EXPECT_TRUE(msg.Write(&buf1));
-  EXPECT_TRUE(StunMessage::ValidateFingerprint(
-      reinterpret_cast<const char*>(buf1.Data()), buf1.Length()));
+  EXPECT_TRUE(StunMessage::ValidateFingerprint(buf1.DataView()));
 }
 
 // Test that we can remove attribute from a message.
@@ -1439,7 +1398,7 @@ TEST_F(StunTest, RemoveAttribute) {
 
   {
     auto attr = StunAttribute::CreateByteString(STUN_ATTR_USERNAME);
-    attr->CopyBytes("kes", sizeof("kes"));
+    attr->CopyBytes(std::to_array<uint8_t>({'k', 'e', 's', '\0'}));
     msg.AddAttribute(std::move(attr));
   }
 
@@ -1457,13 +1416,13 @@ TEST_F(StunTest, RemoveAttribute) {
   // Now add same attribute type twice.
   {
     auto attr = StunAttribute::CreateByteString(STUN_ATTR_USERNAME);
-    attr->CopyBytes("kes", sizeof("kes"));
+    attr->CopyBytes(std::to_array<uint8_t>({'k', 'e', 's', '\0'}));
     msg.AddAttribute(std::move(attr));
   }
 
   {
     auto attr = StunAttribute::CreateByteString(STUN_ATTR_USERNAME);
-    attr->CopyBytes("kenta", sizeof("kenta"));
+    attr->CopyBytes(std::to_array<uint8_t>({'k', 'e', 'n', 't', 'a', '\0'}));
     msg.AddAttribute(std::move(attr));
   }
 
@@ -1496,7 +1455,8 @@ TEST_F(StunTest, ClearAttributes) {
   StunMessage msg;
 
   auto attr = StunAttribute::CreateByteString(STUN_ATTR_USERNAME);
-  attr->CopyBytes("kes", sizeof("kes"));
+  attr->CopyBytes(std::span<const uint8_t>(
+      reinterpret_cast<const uint8_t*>("kes"), sizeof("kes")));
   msg.AddAttribute(std::move(attr));
   size_t len = msg.length();
 
@@ -1513,7 +1473,8 @@ TEST_F(StunTest, CopyAttribute) {
   for (auto buffer_ptr : buffer_ptrs) {
     {  // Test StunByteStringAttribute.
       auto attr = StunAttribute::CreateByteString(STUN_ATTR_USERNAME);
-      attr->CopyBytes("kes", sizeof("kes"));
+      attr->CopyBytes(std::span<const uint8_t>(
+          reinterpret_cast<const uint8_t*>("kes"), sizeof("kes")));
 
       auto copy = CopyStunAttribute(*attr, buffer_ptr);
       ASSERT_EQ(copy->value_type(), STUN_VALUE_BYTE_STRING);
@@ -1681,8 +1642,7 @@ TEST_F(StunTest, GoogMiscInfo) {
   EXPECT_TRUE(msg.Write(&out));
   ASSERT_EQ(size, out.Length());
 
-  size_t read_size = ReadStunMessageTestCase(
-      &msg, reinterpret_cast<const uint8_t*>(out.Data()), out.Length());
+  size_t read_size = ReadStunMessageTestCase(&msg, out.DataView());
   ASSERT_EQ(read_size + 20, size);
   CheckStunHeader(msg, STUN_BINDING_REQUEST, read_size);
   const StunUInt16ListAttribute* types =
@@ -1697,16 +1657,14 @@ TEST_F(StunTest, GoogMiscInfo) {
 
 TEST_F(StunTest, IsStunMethod) {
   int methods[] = {STUN_BINDING_REQUEST};
-  EXPECT_TRUE(StunMessage::IsStunMethod(
-      methods, reinterpret_cast<const char*>(kRfc5769SampleRequest),
-      sizeof(kRfc5769SampleRequest)));
+  EXPECT_TRUE(StunMessage::IsStunMethod(methods, kRfc5769SampleRequest));
 }
 
 TEST_F(StunTest, SizeRestrictionOnAttributes) {
   StunMessage msg(STUN_BINDING_REQUEST, "ABCDEFGHIJKL");
   auto long_username = StunAttribute::CreateByteString(STUN_ATTR_USERNAME);
   std::string long_string(509, 'x');
-  long_username->CopyBytes(long_string.c_str(), long_string.size());
+  long_username->CopyBytes(long_string);
   msg.AddAttribute(std::move(long_username));
   ByteBufferWriter out;
   ASSERT_FALSE(msg.Write(&out));

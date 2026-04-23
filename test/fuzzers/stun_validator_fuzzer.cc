@@ -19,8 +19,9 @@ namespace webrtc {
 void FuzzOneInput(FuzzDataHelper fuzz_data) {
   absl::string_view message = fuzz_data.ReadString();
 
-  webrtc::StunMessage::ValidateFingerprint(message.data(), message.size());
-  webrtc::StunMessage::ValidateMessageIntegrityForTesting(message.data(),
-                                                          message.size(), "");
+  std::span<const uint8_t> data(
+      reinterpret_cast<const uint8_t*>(message.data()), message.size());
+  StunMessage::ValidateFingerprint(data);
+  StunMessage::ValidateMessageIntegrityForTesting("", data);
 }
 }  // namespace webrtc

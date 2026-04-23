@@ -117,6 +117,7 @@ rtc_library("stun_types") {
     "../../rtc_base:socket_address",
     "../../rtc_base:stringutils",
     "../../system_wrappers:metrics",
+    "//third_party/abseil-cpp/absl/base:core_headers",
     "//third_party/abseil-cpp/absl/strings:string_view",
   ]
 }
