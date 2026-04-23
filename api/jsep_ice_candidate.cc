@@ -76,11 +76,6 @@ void IceCandidateCollection::add(std::unique_ptr<IceCandidate> candidate) {
   candidates_.push_back(std::move(candidate));
 }
 
-void IceCandidateCollection::add(IceCandidate* candidate) {
-  RTC_DCHECK_RUN_ON(&sequence_checker_);
-  candidates_.push_back(absl::WrapUnique(candidate));
-}
-
 void IceCandidateCollection::Append(IceCandidateCollection collection) {
   RTC_DCHECK_RUN_ON(&sequence_checker_);
   RTC_DCHECK_RUN_ON(&collection.sequence_checker_);

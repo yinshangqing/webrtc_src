@@ -159,8 +159,6 @@ class IceCandidateCollection final {
 
   // Adds and takes ownership of the IceCandidate.
   void add(std::unique_ptr<IceCandidate> candidate);
-  [[deprecated("Use unique_ptr version")]]
-  void add(IceCandidate* candidate);
 
   // Appends a collection of candidates.
   void Append(IceCandidateCollection collection);

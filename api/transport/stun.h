@@ -677,9 +677,6 @@ enum TurnErrorType {
   STUN_ERROR_UNSUPPORTED_PROTOCOL = 442
 };
 
-[[deprecated("Use STUN_ERROR_SERVER_NOT_REACHABLE")]] extern const int
-    SERVER_NOT_REACHABLE_ERROR;
-
 extern const char STUN_ERROR_REASON_FORBIDDEN[];
 extern const char STUN_ERROR_REASON_ALLOCATION_MISMATCH[];
 extern const char STUN_ERROR_REASON_WRONG_CREDENTIALS[];

@@ -29,12 +29,6 @@ class ReceiveStatistics;
 // are passed on to a sink representing the associated media stream.
 class RtxReceiveStream : public RtpPacketSinkInterface {
  public:
-  // TODO: b/305890678 - Remove when downstream users have been updated.
-  [[deprecated("Use other ctor")]] RtxReceiveStream(
-      RtpPacketSinkInterface* media_sink,
-      std::map<int, int> associated_payload_types,
-      uint32_t media_ssrc,
-      ReceiveStatistics* rtp_receive_statistics = nullptr);
   RtxReceiveStream(const Environment& env,
                    RtpPacketSinkInterface* media_sink,
                    std::map<int, int> associated_payload_types,
