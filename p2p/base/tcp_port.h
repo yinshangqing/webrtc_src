@@ -81,11 +81,15 @@ class TCPPort : public Port {
           bool allow_listen);
 
   // Handles sending using the local TCP socket.
-  int SendTo(const void* data,
-             size_t size,
+  int SendTo(std::span<const uint8_t> data,
              const SocketAddress& addr,
              const AsyncSocketPacketOptions& options,
              bool payload) override;
+  [[deprecated]] int SendTo(const void* data,
+                            size_t size,
+                            const SocketAddress& addr,
+                            const AsyncSocketPacketOptions& options,
+                            bool payload) override;
 
   // Accepts incoming TCP connection.
   void OnNewConnection(AsyncListenSocket* socket,
@@ -133,9 +137,11 @@ class TCPConnection : public Connection {
                 AsyncPacketSocket* socket = nullptr);
   ~TCPConnection() override;
 
-  int Send(const void* data,
-           size_t size,
+  int Send(std::span<const uint8_t> data,
            const AsyncSocketPacketOptions& options) override;
+  [[deprecated]] int Send(const void* data,
+                          size_t size,
+                          const AsyncSocketPacketOptions& options) override;
   int GetError() override;
 
   AsyncPacketSocket* socket() { return socket_.get(); }

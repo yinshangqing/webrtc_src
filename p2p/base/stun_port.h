@@ -128,11 +128,15 @@ class RTC_EXPORT UDPPort : public Port {
           bool emit_local_for_anyaddress);
   bool Init();
 
-  int SendTo(const void* data,
-             size_t size,
+  int SendTo(std::span<const uint8_t> data,
              const SocketAddress& addr,
              const AsyncSocketPacketOptions& options,
              bool payload) override;
+  [[deprecated]] int SendTo(const void* data,
+                            size_t size,
+                            const SocketAddress& addr,
+                            const AsyncSocketPacketOptions& options,
+                            bool payload) override;
 
   void UpdateNetworkCost() override;
 
@@ -211,7 +215,7 @@ class RTC_EXPORT UDPPort : public Port {
       absl::string_view reason);
 
   // Sends STUN requests to the server.
-  void SendStunRequest(const void* data, size_t size, StunRequest* req);
+  void SendStunRequest(std::span<const uint8_t> data, StunRequest* req);
 
   // TODO(mallinaht): Move this up to Port when SignalAddressReady is
   // changed to SignalPortReady.

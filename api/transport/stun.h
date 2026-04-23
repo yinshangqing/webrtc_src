@@ -256,11 +256,14 @@ class StunMessage {
   // Verify that a buffer has stun magic cookie and one of the specified
   // methods. Note that it does not check for the existance of FINGERPRINT.
   static bool IsStunMethod(std::span<int> methods,
-                           const char* data,
-                           size_t size);
+                           std::span<const uint8_t> data);
+  [[deprecated]] static bool IsStunMethod(std::span<int> methods,
+                                          const char* data,
+                                          size_t size);
 
   // Verifies that a given buffer is STUN by checking for a correct FINGERPRINT.
-  static bool ValidateFingerprint(const char* data, size_t size);
+  static bool ValidateFingerprint(std::span<const uint8_t> data);
+  [[deprecated]] static bool ValidateFingerprint(const char* data, size_t size);
 
   // Generates a new 12 byte (RFC5389) transaction id.
   static std::string GenerateTransactionId();
@@ -295,13 +298,21 @@ class StunMessage {
                        std::function<bool(int type)> attribute_type_mask) const;
 
   // Expose raw-buffer ValidateMessageIntegrity function for testing.
-  static bool ValidateMessageIntegrityForTesting(const char* data,
-                                                 size_t size,
-                                                 const std::string& password);
+  static bool ValidateMessageIntegrityForTesting(const std::string& password,
+                                                 std::span<const uint8_t> data);
+  [[deprecated]] static bool ValidateMessageIntegrityForTesting(
+      const char* data,
+      size_t size,
+      const std::string& password);
+
   // Expose raw-buffer ValidateMessageIntegrity function for testing.
-  static bool ValidateMessageIntegrity32ForTesting(const char* data,
-                                                   size_t size,
-                                                   const std::string& password);
+  static bool ValidateMessageIntegrity32ForTesting(
+      const std::string& password,
+      std::span<const uint8_t> data);
+  [[deprecated]] static bool ValidateMessageIntegrity32ForTesting(
+      const char* data,
+      size_t size,
+      const std::string& password);
 
  protected:
   // Verifies that the given attribute is allowed for this message.
@@ -506,7 +517,10 @@ class StunByteStringAttribute : public StunAttribute {
  public:
   explicit StunByteStringAttribute(uint16_t type);
   StunByteStringAttribute(uint16_t type, absl::string_view str);
-  StunByteStringAttribute(uint16_t type, const void* bytes, size_t length);
+  StunByteStringAttribute(uint16_t type, std::span<const uint8_t> bytes);
+  [[deprecated]] StunByteStringAttribute(uint16_t type,
+                                         const void* bytes,
+                                         size_t length);
   StunByteStringAttribute(uint16_t type, const std::vector<uint32_t>& values);
   StunByteStringAttribute(uint16_t type, uint16_t length);
   ~StunByteStringAttribute() override;
@@ -531,7 +545,8 @@ class StunByteStringAttribute : public StunAttribute {
 
   std::optional<std::vector<uint32_t>> GetUInt32Vector() const;
 
-  void CopyBytes(const void* bytes, size_t length);
+  void CopyBytes(std::span<const uint8_t> bytes);
+  [[deprecated]] void CopyBytes(const void* bytes, size_t length);
   void CopyBytes(absl::string_view bytes);
 
   uint8_t GetByte(size_t index) const;

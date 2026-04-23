@@ -441,13 +441,22 @@ class RTC_EXPORT Port : public PortInterface {
           callback) override;
   void SubscribeReadPacket(
       const void* tag,
+      absl::AnyInvocable<void(PortInterface*,
+                              std::span<const uint8_t>,
+                              const SocketAddress&)> callback) override;
+  [[deprecated]] void SubscribeReadPacket(
+      const void* tag,
       absl::AnyInvocable<
           void(PortInterface*, const char*, size_t, const SocketAddress&)>
           callback) override;
   void NotifyReadPacket(PortInterface* prot,
-                        const char* data,
-                        size_t size,
+                        std::span<const uint8_t> data,
                         const SocketAddress& remote_address) override;
+  [[deprecated]] void NotifyReadPacket(
+      PortInterface* prot,
+      const char* data,
+      size_t size,
+      const SocketAddress& remote_address) override;
 
   [[deprecated("Use SubscribeSentPacket(const void* tag, ...)")]]
   void SubscribeSentPacket(
@@ -497,11 +506,15 @@ class RTC_EXPORT Port : public PortInterface {
   // with this port's username fragment, msg will contain the parsed STUN
   // message.  Otherwise, the function may send a STUN response internally.
   // remote_username contains the remote fragment of the STUN username.
-  bool GetStunMessage(const char* data,
-                      size_t size,
+  bool GetStunMessage(std::span<const uint8_t> data,
                       const SocketAddress& addr,
                       std::unique_ptr<IceMessage>* out_msg,
                       std::string* out_username) override;
+  [[deprecated]] bool GetStunMessage(const char* data,
+                                     size_t size,
+                                     const SocketAddress& addr,
+                                     std::unique_ptr<IceMessage>* out_msg,
+                                     std::string* out_username) override;
 
   // Checks if the address in addr is compatible with the port's ip.
   bool IsCompatibleAddress(const SocketAddress& addr);
@@ -622,7 +635,7 @@ class RTC_EXPORT Port : public PortInterface {
                const std::string&,
                bool>
       unknown_address_callbacks_;
-  CallbackList<PortInterface*, const char*, size_t, const SocketAddress&>
+  CallbackList<PortInterface*, std::span<const uint8_t>, const SocketAddress&>
       read_packet_callbacks_;
   CallbackList<const SentPacketInfo&> sent_packet_callbacks_;
 

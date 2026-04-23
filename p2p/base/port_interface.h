@@ -87,11 +87,15 @@ class PortInterface {
 
   // Sends the given packet to the given address, provided that the address is
   // that of a connection or an address that has sent to us already.
-  virtual int SendTo(const void* data,
-                     size_t size,
+  virtual int SendTo(std::span<const uint8_t> data,
                      const SocketAddress& addr,
                      const AsyncSocketPacketOptions& options,
                      bool payload) = 0;
+  [[deprecated]] virtual int SendTo(const void* data,
+                                    size_t size,
+                                    const SocketAddress& addr,
+                                    const AsyncSocketPacketOptions& options,
+                                    bool payload) = 0;
 
   // Indicates that we received a successful STUN binding request from an
   // address that doesn't correspond to any current connection.  To turn this
@@ -143,20 +147,28 @@ class PortInterface {
   // unknown address).  Calling this method turns off delivery of packets
   // through this port.
   virtual void EnablePortPackets() = 0;
-  [[deprecated("Use SubscribeReadPacket(const void* tag, ...)")]]
-  virtual void SubscribeReadPacket(
+  [[deprecated("Use SubscribeReadPacket(const void* tag, ...)")]] virtual void
+  SubscribeReadPacket(
       absl::AnyInvocable<
           void(PortInterface*, const char*, size_t, const SocketAddress&)>
           callback) = 0;
   virtual void SubscribeReadPacket(
       const void* tag,
+      absl::AnyInvocable<void(PortInterface*,
+                              std::span<const uint8_t>,
+                              const SocketAddress&)> callback) = 0;
+  [[deprecated]] virtual void SubscribeReadPacket(
+      const void* tag,
       absl::AnyInvocable<
           void(PortInterface*, const char*, size_t, const SocketAddress&)>
           callback) = 0;
   virtual void NotifyReadPacket(PortInterface* port_interface,
-                                const char*,
-                                size_t,
-                                const SocketAddress&) = 0;
+                                std::span<const uint8_t> data,
+                                const SocketAddress& addr) = 0;
+  [[deprecated]] virtual void NotifyReadPacket(PortInterface* port_interface,
+                                               const char* data,
+                                               size_t size,
+                                               const SocketAddress& addr) = 0;
 
   // Emitted each time a packet is sent on this port.
   [[deprecated("Use SubscribeSentPacket(const void* tag, ...)")]]
@@ -208,11 +220,16 @@ class PortInterface {
   // with this port's username fragment, msg will contain the parsed STUN
   // message.  Otherwise, the function may send a STUN response internally.
   // remote_username contains the remote fragment of the STUN username.
-  virtual bool GetStunMessage(const char* data,
-                              size_t size,
+  virtual bool GetStunMessage(std::span<const uint8_t> data,
                               const SocketAddress& addr,
                               std::unique_ptr<IceMessage>* out_msg,
                               std::string* out_username) = 0;
+  [[deprecated]] virtual bool GetStunMessage(
+      const char* data,
+      size_t size,
+      const SocketAddress& addr,
+      std::unique_ptr<IceMessage>* out_msg,
+      std::string* out_username) = 0;
 
   // This method will return local and remote username fragements from the
   // stun username attribute if present.

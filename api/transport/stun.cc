@@ -348,21 +348,35 @@ StunMessage::IntegrityStatus StunMessage::RevalidateMessageIntegrity(
 }
 
 bool StunMessage::ValidateMessageIntegrityForTesting(
+    const std::string& password,
+    std::span<const uint8_t> data) {
+  return ValidateMessageIntegrityOfType(
+      STUN_ATTR_MESSAGE_INTEGRITY, kStunMessageIntegritySize,
+      reinterpret_cast<const char*>(data.data()), data.size(), password);
+}
+
+bool StunMessage::ValidateMessageIntegrityForTesting(
     const char* data,
     size_t size,
     const std::string& password) {
-  return ValidateMessageIntegrityOfType(STUN_ATTR_MESSAGE_INTEGRITY,
-                                        kStunMessageIntegritySize, data, size,
-                                        password);
+  return ValidateMessageIntegrityForTesting(
+      password, std::span(reinterpret_cast<const uint8_t*>(data), size));
+}
+
+bool StunMessage::ValidateMessageIntegrity32ForTesting(
+    const std::string& password,
+    std::span<const uint8_t> data) {
+  return ValidateMessageIntegrityOfType(
+      STUN_ATTR_GOOG_MESSAGE_INTEGRITY_32, kStunMessageIntegrity32Size,
+      reinterpret_cast<const char*>(data.data()), data.size(), password);
 }
 
 bool StunMessage::ValidateMessageIntegrity32ForTesting(
     const char* data,
     size_t size,
     const std::string& password) {
-  return ValidateMessageIntegrityOfType(STUN_ATTR_GOOG_MESSAGE_INTEGRITY_32,
-                                        kStunMessageIntegrity32Size, data, size,
-                                        password);
+  return ValidateMessageIntegrity32ForTesting(
+      password, std::span(reinterpret_cast<const uint8_t*>(data), size));
 }
 
 // Verifies a STUN message has a valid MESSAGE-INTEGRITY attribute, using the
@@ -494,7 +508,8 @@ bool StunMessage::AddMessageIntegrityOfType(int attr_type,
   }
 
   // Insert correct HMAC into the attribute.
-  msg_integrity_attr->CopyBytes(hmac, attr_size);
+  msg_integrity_attr->CopyBytes(
+      std::span(reinterpret_cast<const uint8_t*>(hmac), attr_size));
   password_ = std::string(key);
   integrity_ = IntegrityStatus::kIntegrityOk;
   return true;
@@ -503,35 +518,39 @@ bool StunMessage::AddMessageIntegrityOfType(int attr_type,
 // Verifies a message is in fact a STUN message, by performing the checks
 // outlined in RFC 5389, section 7.3, including the FINGERPRINT check detailed
 // in section 15.5.
-bool StunMessage::ValidateFingerprint(const char* data, size_t size) {
+bool StunMessage::ValidateFingerprint(std::span<const uint8_t> data) {
   // Check the message length.
   size_t fingerprint_attr_size =
       kStunAttributeHeaderSize + StunUInt32Attribute::SIZE;
-  if (size % 4 != 0 || size < kStunHeaderSize + fingerprint_attr_size)
+  if (data.size() % 4 != 0 ||
+      data.size() < kStunHeaderSize + fingerprint_attr_size)
     return false;
-
-  std::span<const uint8_t> data_view(reinterpret_cast<const uint8_t*>(data),
-                                     size);
 
   // Skip the rest if the magic cookie isn't present.
   size_t magic_cookie_offset =
       kStunTransactionIdOffset - kStunMagicCookieLength;
-  if (GetBE32(data_view.subspan(magic_cookie_offset, 4)) != kStunMagicCookie)
+  if (GetBE32(data.subspan(magic_cookie_offset, 4)) != kStunMagicCookie)
     return false;
 
   // Check the fingerprint type and length.
-  size_t fingerprint_attr_offset = size - fingerprint_attr_size;
-  if (GetBE16(data_view.subspan(fingerprint_attr_offset, 2)) !=
+  size_t fingerprint_attr_offset = data.size() - fingerprint_attr_size;
+  if (GetBE16(data.subspan(fingerprint_attr_offset, 2)) !=
           STUN_ATTR_FINGERPRINT ||
-      GetBE16(data_view.subspan(fingerprint_attr_offset + sizeof(uint16_t),
-                                2)) != StunUInt32Attribute::SIZE)
+      GetBE16(data.subspan(fingerprint_attr_offset + sizeof(uint16_t), 2)) !=
+          StunUInt32Attribute::SIZE)
     return false;
 
   // Check the fingerprint value.
   uint32_t fingerprint = GetBE32(
-      data_view.subspan(fingerprint_attr_offset + kStunAttributeHeaderSize, 4));
+      data.subspan(fingerprint_attr_offset + kStunAttributeHeaderSize, 4));
   return ((fingerprint ^ STUN_FINGERPRINT_XOR_VALUE) ==
-          ComputeCrc32(data, size - fingerprint_attr_size));
+          ComputeCrc32(reinterpret_cast<const char*>(data.data()),
+                       data.size() - fingerprint_attr_size));
+}
+
+bool StunMessage::ValidateFingerprint(const char* data, size_t size) {
+  return ValidateFingerprint(
+      std::span(reinterpret_cast<const uint8_t*>(data), size));
 }
 
 // static
@@ -540,28 +559,31 @@ std::string StunMessage::GenerateTransactionId() {
 }
 
 bool StunMessage::IsStunMethod(std::span<int> methods,
-                               const char* data,
-                               size_t size) {
+                               std::span<const uint8_t> data) {
   // Check the message length.
-  if (size % 4 != 0 || size < kStunHeaderSize)
+  if (data.size() % 4 != 0 || data.size() < kStunHeaderSize)
     return false;
-
-  std::span<const uint8_t> data_view(reinterpret_cast<const uint8_t*>(data),
-                                     size);
 
   // Skip the rest if the magic cookie isn't present.
   size_t magic_cookie_offset =
       kStunTransactionIdOffset - kStunMagicCookieLength;
-  if (GetBE32(data_view.subspan(magic_cookie_offset, 4)) != kStunMagicCookie)
+  if (GetBE32(data.subspan(magic_cookie_offset, 4)) != kStunMagicCookie)
     return false;
 
-  int method = GetBE16(data_view);
+  int method = GetBE16(data);
   for (int m : methods) {
     if (m == method) {
       return true;
     }
   }
   return false;
+}
+
+bool StunMessage::IsStunMethod(std::span<int> methods,
+                               const char* data,
+                               size_t size) {
+  return IsStunMethod(methods,
+                      std::span(reinterpret_cast<const uint8_t*>(data), size));
 }
 
 bool StunMessage::AddFingerprint() {
@@ -1117,11 +1139,17 @@ StunByteStringAttribute::StunByteStringAttribute(uint16_t type,
 }
 
 StunByteStringAttribute::StunByteStringAttribute(uint16_t type,
+                                                 std::span<const uint8_t> bytes)
+    : StunAttribute(type, 0), bytes_(nullptr) {
+  CopyBytes(bytes);
+}
+
+StunByteStringAttribute::StunByteStringAttribute(uint16_t type,
                                                  const void* bytes,
                                                  size_t length)
-    : StunAttribute(type, 0), bytes_(nullptr) {
-  CopyBytes(bytes, length);
-}
+    : StunByteStringAttribute(
+          type,
+          std::span(reinterpret_cast<const uint8_t*>(bytes), length)) {}
 
 StunByteStringAttribute::StunByteStringAttribute(
     uint16_t type,
@@ -1131,7 +1159,7 @@ StunByteStringAttribute::StunByteStringAttribute(
   for (const auto& value : values) {
     writer.WriteUInt32(value);
   }
-  CopyBytes(writer.Data(), writer.Length());
+  CopyBytes(writer.DataView());
 }
 
 StunByteStringAttribute::StunByteStringAttribute(uint16_t type, uint16_t length)
@@ -1160,15 +1188,18 @@ std::optional<std::vector<uint32_t>> StunByteStringAttribute::GetUInt32Vector()
 }
 
 void StunByteStringAttribute::CopyBytes(absl::string_view bytes) {
-  uint8_t* new_bytes = new uint8_t[bytes.size()];
-  memcpy(new_bytes, bytes.data(), bytes.size());
-  SetBytes(new_bytes, bytes.size());
+  CopyBytes(
+      std::span(reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size()));
 }
 
 void StunByteStringAttribute::CopyBytes(const void* bytes, size_t length) {
-  uint8_t* new_bytes = new uint8_t[length];
-  memcpy(new_bytes, bytes, length);
-  SetBytes(new_bytes, length);
+  CopyBytes(std::span(reinterpret_cast<const uint8_t*>(bytes), length));
+}
+
+void StunByteStringAttribute::CopyBytes(std::span<const uint8_t> bytes) {
+  uint8_t* new_bytes = new uint8_t[bytes.size()];
+  memcpy(new_bytes, bytes.data(), bytes.size());
+  SetBytes(new_bytes, bytes.size());
 }
 
 uint8_t StunByteStringAttribute::GetByte(size_t index) const {
