@@ -35,10 +35,8 @@ if (!build_with_chromium) {
   }
 
   if (rtc_include_tests) {
-    group("video_analyzer_unittests") {
-      testonly = true
-
-      deps = [
+    rtc_test_suite("video_analyzer_unittests") {
+      tests = [
         ":analyzing_video_sink_test",
         ":analyzing_video_sinks_helper_test",
         ":default_video_quality_analyzer_frames_comparator_test",
@@ -430,7 +428,7 @@ rtc_library("default_video_quality_analyzer_shared") {
 }
 
 if (rtc_include_tests) {
-  rtc_library("simulcast_dummy_buffer_helper_test") {
+  rtc_cc_test("simulcast_dummy_buffer_helper_test") {
     testonly = true
     sources = [ "simulcast_dummy_buffer_helper_test.cc" ]
     deps = [
@@ -442,7 +440,7 @@ if (rtc_include_tests) {
     ]
   }
 
-  rtc_library("analyzing_video_sink_test") {
+  rtc_cc_test("analyzing_video_sink_test") {
     testonly = true
     sources = [ "analyzing_video_sink_test.cc" ]
     deps = [
@@ -467,7 +465,7 @@ if (rtc_include_tests) {
     ]
   }
 
-  rtc_library("analyzing_video_sinks_helper_test") {
+  rtc_cc_test("analyzing_video_sinks_helper_test") {
     testonly = true
     sources = [ "analyzing_video_sinks_helper_test.cc" ]
     deps = [
@@ -479,7 +477,7 @@ if (rtc_include_tests) {
     ]
   }
 
-  rtc_library("default_video_quality_analyzer_frames_comparator_test") {
+  rtc_cc_test("default_video_quality_analyzer_frames_comparator_test") {
     testonly = true
     sources = [ "default_video_quality_analyzer_frames_comparator_test.cc" ]
     deps = [
@@ -499,7 +497,7 @@ if (rtc_include_tests) {
     ]
   }
 
-  rtc_library("names_collection_test") {
+  rtc_cc_test("names_collection_test") {
     testonly = true
     sources = [ "names_collection_test.cc" ]
     deps = [
@@ -508,7 +506,7 @@ if (rtc_include_tests) {
     ]
   }
 
-  rtc_library("multi_reader_queue_test") {
+  rtc_cc_test("multi_reader_queue_test") {
     testonly = true
     sources = [ "multi_reader_queue_test.cc" ]
     deps = [
@@ -517,7 +515,7 @@ if (rtc_include_tests) {
     ]
   }
 
-  rtc_library("default_video_quality_analyzer_stream_state_test") {
+  rtc_cc_test("default_video_quality_analyzer_stream_state_test") {
     testonly = true
     sources = [ "default_video_quality_analyzer_stream_state_test.cc" ]
     deps = [
@@ -529,7 +527,7 @@ if (rtc_include_tests) {
   }
 
   if (!build_with_chromium) {
-    rtc_library("default_video_quality_analyzer_test") {
+    rtc_cc_test("default_video_quality_analyzer_test") {
       testonly = true
       sources = [ "default_video_quality_analyzer_test.cc" ]
       deps = [
@@ -558,7 +556,7 @@ if (rtc_include_tests) {
       ]
     }
 
-    rtc_library("default_video_quality_analyzer_metric_names_test") {
+    rtc_cc_test("default_video_quality_analyzer_metric_names_test") {
       testonly = true
       sources = [ "default_video_quality_analyzer_metric_names_test.cc" ]
       deps = [
@@ -587,7 +585,7 @@ if (rtc_include_tests) {
     }
   }
 
-  rtc_library("video_dumping_test") {
+  rtc_cc_test("video_dumping_test") {
     testonly = true
     sources = [ "video_dumping_test.cc" ]
     deps = [
@@ -603,7 +601,7 @@ if (rtc_include_tests) {
     ]
   }
 
-  rtc_library("single_process_encoded_image_data_injector_unittest") {
+  rtc_cc_test("single_process_encoded_image_data_injector_unittest") {
     testonly = true
     sources = [ "single_process_encoded_image_data_injector_unittest.cc" ]
     deps = [
@@ -617,7 +615,7 @@ if (rtc_include_tests) {
     ]
   }
 
-  rtc_library("video_frame_tracking_id_injector_unittest") {
+  rtc_cc_test("video_frame_tracking_id_injector_unittest") {
     testonly = true
     sources = [ "video_frame_tracking_id_injector_unittest.cc" ]
     deps = [

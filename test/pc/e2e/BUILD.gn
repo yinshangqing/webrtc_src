@@ -27,10 +27,8 @@ if (!build_with_chromium) {
   }
 
   if (rtc_include_tests) {
-    group("e2e_unittests") {
-      testonly = true
-
-      deps = [
+    rtc_test_suite("e2e_unittests") {
+      tests = [
         ":peer_connection_e2e_smoke_test",
         ":peer_connection_quality_test_metric_names_test",
         ":peer_connection_quality_test_test",
@@ -313,7 +311,7 @@ if (!build_with_chromium) {
       }
     }
 
-    rtc_library("peer_connection_e2e_smoke_test") {
+    rtc_cc_test("peer_connection_e2e_smoke_test") {
       testonly = true
 
       sources = [ "peer_connection_e2e_smoke_test.cc" ]
@@ -364,7 +362,7 @@ if (!build_with_chromium) {
       }
     }
 
-    rtc_library("peer_connection_quality_test_metric_names_test") {
+    rtc_cc_test("peer_connection_quality_test_metric_names_test") {
       testonly = true
       sources = [ "peer_connection_quality_test_metric_names_test.cc" ]
       deps = [
@@ -393,7 +391,7 @@ if (!build_with_chromium) {
       ]
     }
 
-    rtc_library("stats_based_network_quality_metrics_reporter_test") {
+    rtc_cc_test("stats_based_network_quality_metrics_reporter_test") {
       testonly = true
       sources = [ "stats_based_network_quality_metrics_reporter_test.cc" ]
       deps = [
@@ -420,7 +418,7 @@ if (!build_with_chromium) {
       ]
     }
 
-    rtc_library("peer_connection_quality_test_test") {
+    rtc_cc_test("peer_connection_quality_test_test") {
       testonly = true
       sources = [ "peer_connection_quality_test_test.cc" ]
       deps = [
@@ -473,7 +471,7 @@ if (!build_with_chromium) {
       ]
     }
 
-    rtc_library("stats_poller_test") {
+    rtc_cc_test("stats_poller_test") {
       testonly = true
       sources = [ "stats_poller_test.cc" ]
       deps = [

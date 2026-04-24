@@ -684,7 +684,7 @@ if (rtc_include_tests) {
       }
     }
 
-    rtc_library("fixed_fps_video_frame_writer_adapter_test") {
+    rtc_cc_test("fixed_fps_video_frame_writer_adapter_test") {
       testonly = true
       sources = [ "testsupport/fixed_fps_video_frame_writer_adapter_test.cc" ]
       deps = [
@@ -1084,12 +1084,38 @@ if (rtc_include_tests) {
         ":video_codec_tester_unittest",
         ":video_frame_matcher_unittest",
         ":wait_until_unittest",
+        ":copy_to_file_audio_capturer_unittest",
+        "fuzzers:fuzz_data_helper_unittest",
+        ":fixed_fps_video_frame_writer_adapter_test",
+        "jitter:jitter_unittests",
+        "pc/e2e/analyzer/video/dvqa:dvqa_unittests",
+        "peer_scenario/bwe_integration_tests",
+        "peer_scenario/tests",
+        "scenario:scenario_unittests",
+        "time_controller:time_controller_unittests",
+        "pc/e2e:peer_connection_e2e_smoke_test",
+        "pc/e2e:peer_connection_quality_test_metric_names_test",
+        "pc/e2e:peer_connection_quality_test_test",
+        "pc/e2e:stats_based_network_quality_metrics_reporter_test",
+        "pc/e2e:stats_poller_test",
+        "pc/e2e/analyzer/video:analyzing_video_sink_test",
+        "pc/e2e/analyzer/video:analyzing_video_sinks_helper_test",
+        "pc/e2e/analyzer/video:default_video_quality_analyzer_frames_comparator_test",
+        "pc/e2e/analyzer/video:default_video_quality_analyzer_metric_names_test",
+        "pc/e2e/analyzer/video:default_video_quality_analyzer_stream_state_test",
+        "pc/e2e/analyzer/video:default_video_quality_analyzer_test",
+        "pc/e2e/analyzer/video:multi_reader_queue_test",
+        "pc/e2e/analyzer/video:names_collection_test",
+        "pc/e2e/analyzer/video:simulcast_dummy_buffer_helper_test",
+        "pc/e2e/analyzer/video:single_process_encoded_image_data_injector_unittest",
+        "pc/e2e/analyzer/video:video_dumping_test",
+        "pc/e2e/analyzer/video:video_frame_tracking_id_injector_unittest",
       ]
       if (rtc_enable_protobuf) {
         tests += [ ":perf_test_histogram_writer_unittest" ]
       }
       if (is_ios) {
-        deps = [ ":test_support_unittests_bundle_data" ]
+        deps += [ ":test_support_unittests_bundle_data" ]
       }
     }
   }
@@ -1516,7 +1542,7 @@ if (!build_with_chromium) {
     ]
   }
 
-  rtc_library("copy_to_file_audio_capturer_unittest") {
+  rtc_cc_test("copy_to_file_audio_capturer_unittest") {
     testonly = true
     sources = [ "testsupport/copy_to_file_audio_capturer_unittest.cc" ]
     deps = [
