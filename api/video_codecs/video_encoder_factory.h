@@ -20,6 +20,7 @@
 #include "api/ref_counted_base.h"
 #include "api/units/data_rate.h"
 #include "api/video/render_resolution.h"
+#include "api/video/resolution.h"
 #include "api/video_codecs/sdp_video_format.h"
 #include "api/video_codecs/video_encoder.h"
 #include "rtc_base/system/rtc_export.h"
@@ -88,9 +89,17 @@ class RTC_EXPORT VideoEncoderFactory {
   // of valid values for `scalability_mode`.
   // NOTE: QueryCodecSupport is currently an experimental feature that is
   // subject to change without notice.
+  [[deprecated("Use the 3-parameter version instead")]]
   virtual CodecSupport QueryCodecSupport(
       const SdpVideoFormat& format,
-      std::optional<std::string> scalability_mode) const;
+      std::optional<std::string> scalability_mode) const {
+    return QueryCodecSupport(format, scalability_mode, std::nullopt);
+  }
+
+  virtual CodecSupport QueryCodecSupport(
+      const SdpVideoFormat& format,
+      std::optional<std::string> scalability_mode,
+      std::optional<Resolution> resolution) const;
 
   // Creates a VideoEncoder for the specified format.
   virtual std::unique_ptr<VideoEncoder> Create(

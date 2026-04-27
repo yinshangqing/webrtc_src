@@ -25,8 +25,10 @@ namespace webrtc {
 class RTC_EXPORT InternalDecoderFactory : public VideoDecoderFactory {
  public:
   std::vector<SdpVideoFormat> GetSupportedFormats() const override;
-  CodecSupport QueryCodecSupport(const SdpVideoFormat& format,
-                                 bool reference_scaling) const override;
+  CodecSupport QueryCodecSupport(
+      const SdpVideoFormat& format,
+      bool reference_scaling,
+      std::optional<Resolution> resolution) const override;
   std::unique_ptr<VideoDecoder> Create(const Environment& env,
                                        const SdpVideoFormat& format) override;
 };

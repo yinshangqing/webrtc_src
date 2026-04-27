@@ -54,9 +54,11 @@ class BuiltinVideoEncoderFactory : public VideoEncoderFactory {
 
   CodecSupport QueryCodecSupport(
       const SdpVideoFormat& format,
-      std::optional<std::string> scalability_mode) const override {
+      std::optional<std::string> scalability_mode,
+      std::optional<Resolution> resolution) const override {
     return internal_encoder_factory_->QueryCodecSupport(format,
-                                                        scalability_mode);
+                                                        scalability_mode,
+                                                        resolution);
   }
 
  private:

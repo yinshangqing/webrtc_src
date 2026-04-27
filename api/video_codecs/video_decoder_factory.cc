@@ -16,7 +16,8 @@ namespace webrtc {
 
 VideoDecoderFactory::CodecSupport VideoDecoderFactory::QueryCodecSupport(
     const SdpVideoFormat& format,
-    bool reference_scaling) const {
+    bool reference_scaling,
+    std::optional<Resolution> resolution) const {
   // Default implementation, query for supported formats and check if the
   // specified format is supported. Returns false if `reference_scaling` is
   // true.

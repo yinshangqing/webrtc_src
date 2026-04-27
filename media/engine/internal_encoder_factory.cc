@@ -57,11 +57,13 @@ std::unique_ptr<VideoEncoder> InternalEncoderFactory::Create(
 
 VideoEncoderFactory::CodecSupport InternalEncoderFactory::QueryCodecSupport(
     const SdpVideoFormat& format,
-    std::optional<std::string> scalability_mode) const {
+    std::optional<std::string> scalability_mode,
+    std::optional<Resolution> resolution) const {
   auto original_format =
       FuzzyMatchSdpVideoFormat(Factory().GetSupportedFormats(), format);
   return original_format
-             ? Factory().QueryCodecSupport(*original_format, scalability_mode)
+             ? Factory().QueryCodecSupport(*original_format, scalability_mode,
+                                           resolution)
              : VideoEncoderFactory::CodecSupport{.is_supported = false};
 }
 
