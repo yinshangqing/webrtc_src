@@ -699,7 +699,32 @@ if (rtc_include_tests) {
       ]
     }
 
-    rtc_test("test_support_unittests") {
+    rtc_cc_test("test_support_unittests_core") {
+      sources = [
+        "call_config_utils_unittest.cc",
+        "create_test_field_trials_unittest.cc",
+        "direct_transport_unittest.cc",
+        "fake_vp8_encoder_unittest.cc",
+        "frame_generator_capturer_unittest.cc",
+        "frame_generator_unittest.cc",
+        "near_matcher_unittest.cc",
+        "rtp_file_reader_unittest.cc",
+        "rtp_file_writer_unittest.cc",
+        "run_loop_unittest.cc",
+        "testsupport/ivf_frame_reader_unittest.cc",
+        "testsupport/ivf_video_frame_generator_unittest.cc",
+        "testsupport/perf_test_unittest.cc",
+        "testsupport/test_artifacts_unittest.cc",
+        "testsupport/video_frame_writer_unittest.cc",
+        "testsupport/y4m_frame_generator_test.cc",
+        "testsupport/y4m_frame_reader_unittest.cc",
+        "testsupport/y4m_frame_writer_unittest.cc",
+        "testsupport/yuv_frame_reader_unittest.cc",
+        "testsupport/yuv_frame_writer_unittest.cc",
+        "video_codec_tester_unittest.cc",
+        "video_frame_matcher_unittest.cc",
+        "wait_until_unittest.cc",
+      ]
       deps = [
         ":call_config_utils",
         ":copy_to_file_audio_capturer_unittest",
@@ -789,61 +814,36 @@ if (rtc_include_tests) {
         "jitter:jitter_unittests",
         "pc/e2e:e2e_unittests",
         "pc/e2e/analyzer/video:video_analyzer_unittests",
-        "pc/e2e/analyzer/video/dvqa:dvqa_unittests",
-        "peer_scenario/bwe_integration_tests",
-        "peer_scenario/tests",
-        "scenario:scenario_unittests",
         "time_controller",
-        "time_controller:time_controller_unittests",
         "//third_party/abseil-cpp/absl/flags:flag",
         "//third_party/abseil-cpp/absl/strings:string_view",
         "//third_party/libyuv",
       ]
-      sources = [
-        "call_config_utils_unittest.cc",
-        "create_test_field_trials_unittest.cc",
-        "direct_transport_unittest.cc",
-        "fake_vp8_encoder_unittest.cc",
-        "frame_generator_capturer_unittest.cc",
-        "frame_generator_unittest.cc",
-        "near_matcher_unittest.cc",
-        "rtp_file_reader_unittest.cc",
-        "rtp_file_writer_unittest.cc",
-        "run_loop_unittest.cc",
-        "testsupport/ivf_frame_reader_unittest.cc",
-        "testsupport/ivf_video_frame_generator_unittest.cc",
-        "testsupport/perf_test_unittest.cc",
-        "testsupport/test_artifacts_unittest.cc",
-        "testsupport/video_frame_writer_unittest.cc",
-        "testsupport/y4m_frame_generator_test.cc",
-        "testsupport/y4m_frame_reader_unittest.cc",
-        "testsupport/y4m_frame_writer_unittest.cc",
-        "testsupport/yuv_frame_reader_unittest.cc",
-        "testsupport/yuv_frame_writer_unittest.cc",
-        "video_codec_tester_unittest.cc",
-        "video_frame_matcher_unittest.cc",
-        "wait_until_unittest.cc",
-      ]
-
       if (rtc_enable_protobuf) {
         sources += [ "testsupport/perf_test_histogram_writer_unittest.cc" ]
         deps += [ "//third_party/catapult/tracing/tracing:histogram" ]
       }
-
       data = test_support_unittests_resources
       if (is_android) {
         shard_timeout = 900
       }
-
       if (is_ios) {
         deps += [ ":test_support_unittests_bundle_data" ]
       }
-
       if (!is_android) {
-        # This is needed in order to avoid:
-        # undefined symbol: webrtc::videocapturemodule::VideoCaptureImpl::Create
         deps += [ "../modules/video_capture:video_capture_internal_impl" ]
       }
+    }
+
+    rtc_test_suite("test_support_unittests") {
+      tests = [
+        ":test_support_unittests_core",
+        "pc/e2e/analyzer/video/dvqa:dvqa_unittests",
+        "peer_scenario/bwe_integration_tests",
+        "peer_scenario/tests",
+        "scenario:scenario_unittests",
+        "time_controller:time_controller_unittests",
+      ]
     }
   }
 }
