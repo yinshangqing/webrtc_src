@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad55aa11_97951937",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-04-27T09:06:41Z",
+      "side": 1,
+      "message": "Running this chiefly as a test on whether the instructions are sufficient to identify the non-used symbols. So far, the result is pretty awful; in 6 out of 10 cases, the AI failed to identify the downstream usages. Hoping for improvement; in the meantime, let\u0027s retire these ones.",
+      "revId": "210535b52023900f2ede61d24f5dcd843a88a0e0",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
