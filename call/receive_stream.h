@@ -34,10 +34,6 @@ class ReceiveStreamInterface {
     // This member will not change mid-stream and can be assumed to be const
     // post initialization.
     uint32_t remote_ssrc = 0;
-    // This member is no longer used by WebRTC, but retained in order to
-    // allow downstream code to compile.
-    // TODO: issues.webrtc.org/41480926 - Delete when downstream changed.
-    [[deprecated("No longer used")]] uint32_t local_ssrc = 0;
   };
 
  protected:
