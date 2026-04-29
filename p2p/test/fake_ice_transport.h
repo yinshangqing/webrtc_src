@@ -63,7 +63,8 @@ class FakeIceTransportInternal : public IceTransportInternal {
                                     int component,
                                     TaskQueueBase* network_thread = nullptr,
                                     absl::string_view field_trials_string = "")
-      : name_(name),
+      : IceTransportInternal(network_thread),
+        name_(name),
         component_(component),
         network_thread_(network_thread ? network_thread
                                        : TaskQueueBase::Current()),

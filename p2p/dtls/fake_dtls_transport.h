@@ -68,8 +68,10 @@ class FakeDtlsTransport : public DtlsTransportInternal {
           OnNetworkRouteChanged(network_route);
         });
   }
-  explicit FakeDtlsTransport(std::unique_ptr<FakeIceTransportInternal> ice)
-      : owned_ice_transport_(std::move(ice)),
+  explicit FakeDtlsTransport(std::unique_ptr<FakeIceTransportInternal> ice,
+                             Thread* network_thread = nullptr)
+      : DtlsTransportInternal(network_thread),
+        owned_ice_transport_(std::move(ice)),
         transport_name_(owned_ice_transport_->transport_name()),
         component_(owned_ice_transport_->component()),
         dtls_fingerprint_("", std::span<const uint8_t>()) {
@@ -96,7 +98,8 @@ class FakeDtlsTransport : public DtlsTransportInternal {
       : FakeDtlsTransport(
             std::make_unique<FakeIceTransportInternal>(name,
                                                        component,
-                                                       network_thread)) {}
+                                                       network_thread),
+            network_thread) {}
 
   ~FakeDtlsTransport() override {
     if (dest_ && dest_->dest_ == this) {
