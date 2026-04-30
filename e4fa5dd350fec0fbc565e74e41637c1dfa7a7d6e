@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "addacc0d_0ca5c200",
+        "filename": "tools_webrtc/mb/mb_config.pyl",
+        "patchSetId": 39
+      },
+      "lineNbr": 197,
+      "author": {
+        "id": 5087
+      },
+      "writtenOn": "2026-04-30T14:04:05Z",
+      "side": 1,
+      "message": "This is duplicated with line 186.",
+      "range": {
+        "startLine": 197,
+        "startChar": 8,
+        "endLine": 197,
+        "endChar": 27
+      },
+      "revId": "e4fa5dd350fec0fbc565e74e41637c1dfa7a7d6e",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d542b451_2d7290af",
+        "filename": "tools_webrtc/mb/mb_config.pyl",
+        "patchSetId": 39
+      },
+      "lineNbr": 623,
+      "author": {
+        "id": 5087
+      },
+      "writtenOn": "2026-04-30T14:04:05Z",
+      "side": 1,
+      "message": "Overall, do we even need this file if we default to true in webrtc.gni?",
+      "range": {
+        "startLine": 621,
+        "startChar": 0,
+        "endLine": 623,
+        "endChar": 6
+      },
+      "revId": "e4fa5dd350fec0fbc565e74e41637c1dfa7a7d6e",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9c6c8606_ed307cfd",
+        "filename": "webrtc.gni",
+        "patchSetId": 39
+      },
+      "lineNbr": 1430,
+      "author": {
+        "id": 5087
+      },
+      "writtenOn": "2026-04-30T14:04:05Z",
+      "side": 1,
+      "message": "Can we move the `imports` at the top of the file? Maybe wrapped into a `if (rtc_rust)`?\n\nFor GN is not an issue but it is easier to maintain/review.",
+      "range": {
+        "startLine": 1429,
+        "startChar": 0,
+        "endLine": 1430,
+        "endChar": 48
+      },
+      "revId": "e4fa5dd350fec0fbc565e74e41637c1dfa7a7d6e",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
