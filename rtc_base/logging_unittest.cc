@@ -10,6 +10,8 @@
 
 #include "rtc_base/logging.h"
 
+#include <string_view>
+
 #if RTC_LOG_ENABLED()
 
 #include <stdlib.h>
@@ -155,6 +157,23 @@ TEST(LogTest, SingleStream) {
   LogMessage::RemoveLogToStream(&stream);
   EXPECT_EQ(LS_NONE, LogMessage::GetLogToStream(&stream));
   EXPECT_EQ(sev, LogMessage::GetLogToStream(nullptr));
+}
+
+TEST(LogTest, LogStdStringView) {
+  std::string str;
+  LogSinkImpl stream(&str);
+  LogMessage::AddLogToStream(&stream, LS_INFO);
+
+  constexpr std::string_view kLongPath =
+      "/a/very/long/path/string/that/exceeds/the/small/string/optimization/"
+      "buffer/size/which/is/typically/around/fifteen/to/twenty/two/characters/"
+      "and/this/is/definitely/longer/than/one/hundred/characters/to/trigger/"
+      "any/potential/asan/errors";
+  RTC_LOG(LS_INFO) << kLongPath;
+
+  EXPECT_THAT(str, HasSubstr(kLongPath));
+
+  LogMessage::RemoveLogToStream(&stream);
 }
 
 TEST(LogTest, LogIfLogIfConditionIsTrue) {

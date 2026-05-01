@@ -55,6 +55,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -313,7 +314,8 @@ enum class LogArgType : int8_t {
   kLongDouble,
   kCharP,
   kStdString,
-  kStringView,
+  kStdStringView,  // std::string_view, for downstream compatibility.
+  kStringView,     // absl::string_view
   kVoidP,
   kLogMetadata,
   kLogMetadataErr,
@@ -377,6 +379,19 @@ inline Val<LogArgType::kStdString, const std::string*> MakeVal(
 }
 inline Val<LogArgType::kStringView, const absl::string_view*> MakeVal(
     const absl::string_view& x) {
+  return {&x};
+}
+
+// `std::string_view` must be supported separately from `absl::string_view`
+// because they are distinct types on certain toolchains (e.g., Android NDKs),
+// and this separate overload prevents dangling references across implicit
+// conversions.
+template <
+    typename T,
+    std::enable_if_t<std::is_same<T, std::string_view>::value &&
+                     !std::is_same<T, absl::string_view>::value>* = nullptr>
+inline Val<LogArgType::kStdStringView, const std::string_view*> MakeVal(
+    const T& x) {
   return {&x};
 }
 
