@@ -18,6 +18,7 @@
 #include "absl/cleanup/cleanup.h"
 #include "api/call/transport.h"
 #include "api/sequence_checker.h"
+#include "api/task_queue/task_queue_base.h"
 #include "api/test/network_emulation/network_emulation_interfaces.h"
 #include "api/units/data_size.h"
 #include "api/units/time_delta.h"
@@ -111,7 +112,14 @@ bool NetworkNodeTransport::SendRtp(std::span<const uint8_t> packet,
   sent_packet.send_time_ms = send_time_ms;
   sent_packet.info.packet_size_bytes = packet.size();
   sent_packet.info.packet_type = PacketType::kData;
-  sender_call_->OnSentPacket(sent_packet);
+  TaskQueueBase* network_thread = sender_call_->network_thread();
+  if (network_thread && !network_thread->IsCurrent()) {
+    network_thread->PostTask([sender_call = sender_call_, sent_packet]() {
+      sender_call->OnSentPacket(sent_packet);
+    });
+  } else {
+    sender_call_->OnSentPacket(sent_packet);
+  }
 
   MutexLock lock(&mutex_);
   if (!endpoint_)

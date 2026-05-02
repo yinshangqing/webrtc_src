@@ -28,6 +28,7 @@
 #include "modules/rtp_rtcp/source/rtp_util.h"
 #include "rtc_base/checks.h"
 #include "rtc_base/event.h"
+#include "rtc_base/thread.h"
 #include "test/direct_transport.h"
 #include "test/gtest.h"
 #include "test/test_flags.h"
@@ -85,7 +86,7 @@ class PacketTransport : public test::DirectTransport {
   enum TransportType { kReceiver, kSender };
 
   PacketTransport(const Environment& env,
-                  TaskQueueBase* task_queue,
+                  Thread* network_thread,
                   Call* send_call,
                   RtpRtcpObserver* observer,
                   TransportType transport_type,
@@ -94,7 +95,7 @@ class PacketTransport : public test::DirectTransport {
                   std::span<const RtpExtension> audio_extensions,
                   std::span<const RtpExtension> video_extensions)
       : test::DirectTransport(env,
-                              task_queue,
+                              network_thread,
                               std::move(nw_pipe),
                               send_call,
                               payload_type_map,
