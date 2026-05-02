@@ -52,6 +52,7 @@
 #include "call/video_send_stream.h"
 #include "modules/audio_device/include/test_audio_device.h"
 #include "modules/rtp_rtcp/source/rtp_packet_received.h"
+#include "rtc_base/thread.h"
 #include "system_wrappers/include/clock.h"
 #include "test/create_test_field_trials.h"
 #include "test/fake_videorenderer.h"
@@ -270,6 +271,7 @@ class CallTest : public ::testing::Test, public RtpPacketSinkInterface {
   void AddRtpExtensionByUri(const std::string& uri,
                             std::vector<RtpExtension>* extensions) const;
 
+  std::unique_ptr<Thread> network_thread_;
   std::unique_ptr<TaskQueueBase, TaskQueueDeleter> task_queue_;
   std::vector<RtpExtension> rtp_extensions_;
   scoped_refptr<AudioProcessing> apm_send_;

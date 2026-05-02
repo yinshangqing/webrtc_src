@@ -109,7 +109,14 @@ bool DirectTransport::SendRtp(std::span<const uint8_t> data,
     sent_packet.info.included_in_allocation = options.included_in_allocation;
     sent_packet.info.packet_size_bytes = data.size();
     sent_packet.info.packet_type = PacketType::kData;
-    send_call_->OnSentPacket(sent_packet);
+    TaskQueueBase* network_thread = send_call_->network_thread();
+    if (network_thread && !network_thread->IsCurrent()) {
+      network_thread->PostTask([send_call = send_call_, sent_packet]() {
+        send_call->OnSentPacket(sent_packet);
+      });
+    } else {
+      send_call_->OnSentPacket(sent_packet);
+    }
   }
 
   const RtpHeaderExtensionMap* extensions = nullptr;
