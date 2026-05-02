@@ -54,6 +54,12 @@ std::unique_ptr<TransportDescription> TransportDescriptionFactory::CreateOffer(
     desc->AddOption(ICE_OPTION_GOOG_SPED_V1);
   }
 
+  if (field_trials_.IsEnabled("WebRTC-StunMi256") &&
+      (!current_description ||
+       current_description->HasOption(ICE_OPTION_MI256))) {
+    desc->AddOption(ICE_OPTION_MI256);
+  }
+
   // If we are not trying to establish a secure transport, don't add a
   // fingerprint.
   if (insecure_ && !certificate_) {
@@ -101,6 +107,12 @@ std::unique_ptr<TransportDescription> TransportDescriptionFactory::CreateAnswer(
       (current_description == nullptr ||
        current_description->HasOption(ICE_OPTION_GOOG_SPED_V1))) {
     desc->AddOption(ICE_OPTION_GOOG_SPED_V1);
+  }
+  if (field_trials_.IsEnabled("WebRTC-StunMi256") &&
+      offer->HasOption(ICE_OPTION_MI256) &&
+      (current_description == nullptr ||
+       current_description->HasOption(ICE_OPTION_MI256))) {
+    desc->AddOption(ICE_OPTION_MI256);
   }
 
   // Special affordance for testing: Answer without DTLS params

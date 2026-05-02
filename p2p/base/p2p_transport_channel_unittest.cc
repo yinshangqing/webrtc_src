@@ -170,10 +170,10 @@ const char* kIcePwd[4] = {
     "TESTICEPWD00000000000000", "TESTICEPWD00000000000001",
     "TESTICEPWD00000000000002", "TESTICEPWD00000000000003"};
 const IceParameters kIceParams[4] = {
-    {kIceUfrag[0], kIcePwd[0], /*renomination=*/false},
-    {kIceUfrag[1], kIcePwd[1], /*renomination=*/false},
-    {kIceUfrag[2], kIcePwd[2], /*renomination=*/false},
-    {kIceUfrag[3], kIcePwd[3], /*renomination=*/false}};
+    {kIceUfrag[0], kIcePwd[0], /*renomination=*/false, /*mi256=*/false},
+    {kIceUfrag[1], kIcePwd[1], /*renomination=*/false, /*mi256=*/false},
+    {kIceUfrag[2], kIcePwd[2], /*renomination=*/false, /*mi256=*/false},
+    {kIceUfrag[3], kIcePwd[3], /*renomination=*/false, /*mi256=*/false}};
 
 IceConfig CreateIceConfig(
     TimeDelta receiving_timeout,

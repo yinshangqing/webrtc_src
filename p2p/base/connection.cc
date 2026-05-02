@@ -843,8 +843,11 @@ void Connection::SendStunBindingResponse(const StunMessage* message) {
 
   MaybeAddDtlsPiggybackingAttributes(&response);
 
-  if (message->GetByteString(STUN_ATTR_MESSAGE_INTEGRITY256)) {
+  // Implicit discovery for prflx candidates.
+  bool has_mi256 = message->GetByteString(STUN_ATTR_MESSAGE_INTEGRITY256);
+  if (has_mi256) {
     response.AddMessageIntegrity256(local_candidate().password());
+    port_->set_enable_message_integrity256(has_mi256);
   } else {
     response.AddMessageIntegrity(local_candidate().password());
   }

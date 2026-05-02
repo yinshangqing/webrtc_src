@@ -75,15 +75,20 @@ struct IceParameters {
   std::string ufrag;
   std::string pwd;
   bool renomination = false;
+  bool mi256 = false;
   IceParameters() = default;
   IceParameters(absl::string_view ice_ufrag,
                 absl::string_view ice_pwd,
-                bool ice_renomination)
-      : ufrag(ice_ufrag), pwd(ice_pwd), renomination(ice_renomination) {}
+                bool ice_renomination,
+                bool ice_mi256 = false)
+      : ufrag(ice_ufrag),
+        pwd(ice_pwd),
+        renomination(ice_renomination),
+        mi256(ice_mi256) {}
 
   bool operator==(const IceParameters& other) const {
     return ufrag == other.ufrag && pwd == other.pwd &&
-           renomination == other.renomination;
+           renomination == other.renomination && mi256 == other.mi256;
   }
   bool operator!=(const IceParameters& other) const {
     return !(*this == other);
@@ -97,6 +102,7 @@ struct IceParameters {
 constexpr auto* ICE_OPTION_TRICKLE = "trickle";
 constexpr auto* ICE_OPTION_RENOMINATION = "renomination";
 constexpr auto* ICE_OPTION_GOOG_SPED_V1 = "goog-sped-v1";
+constexpr auto* ICE_OPTION_MI256 = "mi256";
 
 std::optional<ConnectionRole> StringToConnectionRole(
     absl::string_view role_str);
@@ -126,8 +132,8 @@ struct TransportDescription {
   bool secure() const { return identity_fingerprint != nullptr; }
 
   IceParameters GetIceParameters() const {
-    return IceParameters(ice_ufrag, ice_pwd,
-                         HasOption(ICE_OPTION_RENOMINATION));
+    return IceParameters(ice_ufrag, ice_pwd, HasOption(ICE_OPTION_RENOMINATION),
+                         HasOption(ICE_OPTION_MI256));
   }
 
   static SSLFingerprint* CopyFingerprint(const SSLFingerprint* from) {

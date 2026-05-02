@@ -504,12 +504,16 @@ void P2PTransportChannel::SetRemoteIceParameters(
   RTC_DCHECK_RUN_ON(&network_thread_);
   RTC_LOG(LS_INFO) << "Received remote ICE parameters: ufrag="
                    << ice_params.ufrag << ", renomination "
-                   << (ice_params.renomination ? "enabled" : "disabled");
+                   << (ice_params.renomination ? "enabled" : "disabled")
+                   << ", mi256 " << (ice_params.mi256 ? "enabled" : "disabled");
   const IceParameters* current_ice = remote_ice_parameters();
   if (!current_ice || *current_ice != ice_params) {
     // Keep the ICE credentials so that newer connections
     // are prioritized over the older ones.
     remote_ice_parameters_.push_back(ice_params);
+    for (PortInterface* port : ports_) {
+      port->set_enable_message_integrity256(ice_params.mi256);
+    }
   }
 
   // Update the pwd of remote candidate if needed.
@@ -916,6 +920,10 @@ void P2PTransportChannel::OnPortReady(PortAllocatorSession* /* session */,
 
   port->SetIceRole(ice_role_);
   port->SetIceTiebreaker(allocator_->ice_tiebreaker());
+  const IceParameters* remote_ice = remote_ice_parameters();
+  if (remote_ice) {
+    port->set_enable_message_integrity256(remote_ice->mi256);
+  }
   ports_.push_back(port);
   port->SubscribeUnknownAddress(
       this, [this](PortInterface* port, const SocketAddress& address,

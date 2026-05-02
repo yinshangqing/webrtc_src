@@ -301,6 +301,7 @@ class TurnPortTest : public ::testing::Test, public TurnPort::CallbacksForTest {
     turn_port_->SetIceRole(ICEROLE_CONTROLLING);
     turn_port_->SetIceTiebreaker(kTiebreakerDefault);
     turn_port_->SetOption(Socket::OPT_RECV_ECN, 1);
+    turn_port_->set_enable_message_integrity256(false);
     ConnectSignals();
 
     if (server_address.proto == PROTO_TLS) {
@@ -343,6 +344,7 @@ class TurnPortTest : public ::testing::Test, public TurnPort::CallbacksForTest {
     // This TURN port will be the controlling.
     turn_port_->SetIceRole(ICEROLE_CONTROLLING);
     turn_port_->SetIceTiebreaker(kTiebreakerDefault);
+    turn_port_->set_enable_message_integrity256(false);
     ConnectSignals();
   }
 
@@ -374,7 +376,8 @@ class TurnPortTest : public ::testing::Test, public TurnPort::CallbacksForTest {
                                  .socket_factory = socket_factory(),
                                  .network = MakeNetwork(address),
                                  .ice_username_fragment = kIceUfrag2,
-                                 .ice_password = kIcePwd2},
+                                 .ice_password = kIcePwd2,
+                                 .enable_message_integrity256 = false},
                                 0, 0, false, std::nullopt);
     // UDP port will be controlled.
     udp_port_->SetIceRole(ICEROLE_CONTROLLED);

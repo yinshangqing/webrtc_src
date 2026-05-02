@@ -513,5 +513,37 @@ TEST_F(TransportDescriptionFactoryTest, CreateAnswerToDtlsPassiveOffer) {
   EXPECT_EQ(answer->connection_role, webrtc::CONNECTIONROLE_ACTIVE);
 }
 
+TEST_F(TransportDescriptionFactoryTest, AddsMi256OptionWhenEnabled) {
+  FieldTrials field_trials = CreateTestFieldTrials("WebRTC-StunMi256/Enabled/");
+  TransportDescriptionFactory f1(field_trials);
+  TransportDescriptionFactory f2(field_trials);
+  f1.set_certificate(cert1_);
+  f2.set_certificate(cert2_);
+
+  webrtc::TransportOptions options;
+  std::unique_ptr<TransportDescription> offer =
+      f1.CreateOffer(options, nullptr, &ice_credentials_);
+  ASSERT_THAT(offer, NotNull());
+  EXPECT_TRUE(offer->HasOption(ICE_OPTION_MI256));
+
+  std::unique_ptr<TransportDescription> answer =
+      f2.CreateAnswer(offer.get(), options, true, nullptr, &ice_credentials_);
+  ASSERT_THAT(answer, NotNull());
+  EXPECT_TRUE(answer->HasOption(ICE_OPTION_MI256));
+}
+
+TEST_F(TransportDescriptionFactoryTest, DoesNotAddMi256OptionWhenDisabled) {
+  webrtc::TransportOptions options;
+  std::unique_ptr<TransportDescription> offer =
+      f1_.CreateOffer(options, nullptr, &ice_credentials_);
+  ASSERT_THAT(offer, NotNull());
+  EXPECT_FALSE(offer->HasOption(ICE_OPTION_MI256));
+
+  std::unique_ptr<TransportDescription> answer =
+      f2_.CreateAnswer(offer.get(), options, true, nullptr, &ice_credentials_);
+  ASSERT_THAT(answer, NotNull());
+  EXPECT_FALSE(answer->HasOption(ICE_OPTION_MI256));
+}
+
 }  // namespace
 }  // namespace webrtc

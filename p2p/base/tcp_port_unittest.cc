@@ -110,7 +110,8 @@ class TCPPortTest : public ::testing::Test {
                          .socket_factory = &socket_factory_,
                          .network = MakeNetwork(addr),
                          .ice_username_fragment = username_,
-                         .ice_password = password_},
+                         .ice_password = password_,
+                         .enable_message_integrity256 = false},
                         port_number, port_number, allow_listen));
     port->SetIceTiebreaker(kTiebreakerDefault);
     return port;
@@ -123,7 +124,7 @@ class TCPPortTest : public ::testing::Test {
                          .socket_factory = &socket_factory_,
                          .network = network,
                          .ice_username_fragment = username_,
-                         .ice_password = password_},
+                         .enable_message_integrity256 = false},
                         0, 0, true));
     port->SetIceTiebreaker(kTiebreakerDefault);
     return port;
