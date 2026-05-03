@@ -998,6 +998,7 @@ if (rtc_include_tests) {
       "../api:rtc_error",
       "../api:rtp_parameters",
       "../media:codec",
+      "//third_party/abseil-cpp/absl/strings",
       "//third_party/abseil-cpp/absl/strings:string_view",
     ]
   }

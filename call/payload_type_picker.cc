@@ -11,6 +11,7 @@
 #include "call/payload_type_picker.h"
 
 #include <algorithm>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -98,30 +99,46 @@ bool CodecPrefersLowerRange(const Codec& codec) {
 }
 
 RTCErrorOr<PayloadType> FindFreePayloadType(const Codec& codec,
-                                            flat_set<PayloadType> seen_pt) {
+                                            flat_set<PayloadType> seen_pt,
+                                            bool pick_from_top_of_range) {
   // Prefer to use lower range for codecs that can handle it.
   bool prefer_lower_range = CodecPrefersLowerRange(codec);
-  if (prefer_lower_range) {
-    for (auto i = kFirstDynamicPayloadTypeLowerRange;
-         i <= kLastDynamicPayloadTypeLowerRange; i++) {
+  if (pick_from_top_of_range) {
+    for (auto i = kLastDynamicPayloadTypeUpperRange;
+         i >= kFirstDynamicPayloadTypeUpperRange; i--) {
       if (seen_pt.count(PayloadType(i)) == 0) {
         return PayloadType(i);
       }
     }
-  }
-  for (auto i = kFirstDynamicPayloadTypeUpperRange;
-       i <= kLastDynamicPayloadTypeUpperRange; i++) {
-    if (seen_pt.count(PayloadType(i)) == 0) {
-      return PayloadType(i);
-    }
-  }
-  // If the upper range is full, we do lower range also for codecs
-  // that prefer the upper range.
-  if (!prefer_lower_range) {
-    for (auto i = kFirstDynamicPayloadTypeLowerRange;
-         i <= kLastDynamicPayloadTypeLowerRange; i++) {
+    for (auto i = kLastDynamicPayloadTypeLowerRange;
+         i >= kFirstDynamicPayloadTypeLowerRange; i--) {
       if (seen_pt.count(PayloadType(i)) == 0) {
         return PayloadType(i);
+      }
+    }
+  } else {
+    if (prefer_lower_range) {
+      for (auto i = kFirstDynamicPayloadTypeLowerRange;
+           i <= kLastDynamicPayloadTypeLowerRange; i++) {
+        if (seen_pt.count(PayloadType(i)) == 0) {
+          return PayloadType(i);
+        }
+      }
+    }
+    for (auto i = kFirstDynamicPayloadTypeUpperRange;
+         i <= kLastDynamicPayloadTypeUpperRange; i++) {
+      if (seen_pt.count(PayloadType(i)) == 0) {
+        return PayloadType(i);
+      }
+    }
+    // If the upper range is full, we do lower range also for codecs
+    // that prefer the upper range.
+    if (!prefer_lower_range) {
+      for (auto i = kFirstDynamicPayloadTypeLowerRange;
+           i <= kLastDynamicPayloadTypeLowerRange; i++) {
+        if (seen_pt.count(PayloadType(i)) == 0) {
+          return PayloadType(i);
+        }
       }
     }
   }
@@ -201,7 +218,8 @@ PayloadTypePicker::PayloadTypePicker() {
 
 RTCErrorOr<PayloadType> PayloadTypePicker::SuggestMapping(
     Codec codec,
-    const PayloadTypeRecorder* excluder) {
+    const PayloadTypeRecorder* excluder,
+    bool pick_from_top_of_range) {
   // Test compatibility: If the codec contains a PT, and it is free, use it.
   // This saves having to rewrite tests that set the codec ID themselves.
   // Codecs with unassigned IDs should have -1 as their id.
@@ -226,7 +244,7 @@ RTCErrorOr<PayloadType> PayloadTypePicker::SuggestMapping(
   }
   // Assign the first free payload type.
   RTCErrorOr<PayloadType> found_pt =
-      FindFreePayloadType(codec, seen_payload_types_);
+      FindFreePayloadType(codec, seen_payload_types_, pick_from_top_of_range);
   if (found_pt.ok()) {
     AddMapping(found_pt.value(), codec);
   }
@@ -245,6 +263,17 @@ RTCError PayloadTypePicker::AddMapping(PayloadType payload_type, Codec codec) {
   entries_.emplace_back(MapEntry(payload_type, codec));
   seen_payload_types_.emplace(payload_type);
   return RTCError::OK();
+}
+
+std::optional<Codec> PayloadTypePicker::LookupCodec(
+    PayloadType payload_type) const {
+  std::optional<Codec> result;
+  for (const auto& entry : entries_) {
+    if (entry.payload_type() == payload_type) {
+      result = entry.codec();
+    }
+  }
+  return result;
 }
 
 RTCError PayloadTypeRecorder::AddMapping(PayloadType payload_type,

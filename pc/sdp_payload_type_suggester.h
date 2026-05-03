@@ -38,8 +38,10 @@ class SdpPayloadTypeSuggester : public PayloadTypeSuggester {
       PeerConnectionInterface::BundlePolicy bundle_policy)
       : bundle_manager_(bundle_policy) {}
   // Implementation of PayloadTypeSuggester
-  RTCErrorOr<PayloadType> SuggestPayloadType(absl::string_view mid,
-                                             const Codec& codec) override;
+  RTCErrorOr<PayloadType> SuggestPayloadType(
+      absl::string_view mid,
+      const Codec& codec,
+      bool pick_from_top_of_range = false) override;
   RTCError AddLocalMapping(absl::string_view mid,
                            PayloadType payload_type,
                            const Codec& codec) override;

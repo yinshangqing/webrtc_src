@@ -14,6 +14,7 @@
 #include <string>
 #include <utility>
 
+#include "absl/strings/match.h"
 #include "absl/strings/string_view.h"
 #include "api/jsep.h"
 #include "api/payload_type.h"
@@ -33,9 +34,20 @@ namespace webrtc {
 // Implementation of the SdpPayloadTypeSuggester
 RTCErrorOr<PayloadType> SdpPayloadTypeSuggester::SuggestPayloadType(
     absl::string_view mid,
-    const Codec& codec) {
+    const Codec& codec,
+    bool pick_from_top_of_range) {
   RTC_DCHECK_DISALLOW_THREAD_BLOCKING_CALLS();
   PayloadTypeRecorder& local_recorder = LookupRecorder(mid, /* local= */ true);
+
+  if (pick_from_top_of_range && codec.id.IsSet()) {
+    auto existing = local_recorder.LookupCodec(codec.id);
+    if (!existing.ok() ||
+        absl::EqualsIgnoreCase(existing.value().name, codec.name)) {
+      local_recorder.AddMapping(codec.id, codec);
+      return codec.id;
+    }
+  }
+
   {  // Local scope to limit lifetime of local_result.
     RTCErrorOr<PayloadType> local_result =
         local_recorder.LookupPayloadType(codec);
@@ -64,7 +76,8 @@ RTCErrorOr<PayloadType> SdpPayloadTypeSuggester::SuggestPayloadType(
     RTC_LOG(LS_INFO) << "SuggestPayloadType: FAILED to find remote mapping for "
                      << codec;
   }
-  return payload_type_picker_.SuggestMapping(codec, &local_recorder);
+  return payload_type_picker_.SuggestMapping(codec, &local_recorder,
+                                             pick_from_top_of_range);
 }
 
 RTCError SdpPayloadTypeSuggester::AddLocalMapping(absl::string_view mid,

@@ -24,6 +24,7 @@
 #include "media/base/codec.h"
 #include "media/base/codec_list.h"
 #include "media/base/media_engine.h"
+#include "pc/codec_configuration.h"
 #include "pc/media_options.h"
 #include "pc/session_description.h"
 #include "pc/typed_codec_vendor.h"
@@ -66,7 +67,7 @@ class CodecVendor {
       const MediaDescriptionOptions& media_description_options,
       const MediaSessionOptions& session_options,
       const ContentInfo* current_content,
-      PayloadTypeSuggester& pt_suggester);
+      PayloadTypeSuggester& pt_suggester) const;
 
   RTCErrorOr<Codecs> GetNegotiatedCodecsForAnswer(
       const MediaDescriptionOptions& media_description_options,
@@ -74,8 +75,8 @@ class CodecVendor {
       RtpTransceiverDirection offer_rtd,
       RtpTransceiverDirection answer_rtd,
       const ContentInfo* current_content,
-      std::vector<Codec> codecs_from_offer,
-      PayloadTypeSuggester& pt_suggester);
+      const std::vector<Codec>& codecs_from_offer,
+      PayloadTypeSuggester& pt_suggester) const;
 
   // Function exposed for issues.webrtc.org/412904801
   // Modify the video codecs to return on subsequent GetNegotiated* calls.
@@ -85,6 +86,8 @@ class CodecVendor {
   void ModifyVideoCodecs(const std::vector<std::pair<Codec, Codec>>& changes);
 
   // Functions exposed for testing
+  // Note: These functions will return codecs with payload type as NotSet
+  // when the WebRTC-PayloadTypesInTransport field trial is active.
   CodecList audio_sendrecv_codecs() const;
   const CodecList& audio_send_codecs() const;
   const CodecList& audio_recv_codecs() const;
@@ -104,6 +107,20 @@ class CodecVendor {
       const RtpTransceiverDirection& offer,
       const RtpTransceiverDirection& answer) const;
 
+  std::vector<CodecConfiguration> GetAudioConfigurationsForOffer(
+      const RtpTransceiverDirection& direction) const;
+  std::vector<CodecConfiguration> GetAudioConfigurationsForAnswer(
+      const RtpTransceiverDirection& offer,
+      const RtpTransceiverDirection& answer) const;
+  std::vector<CodecConfiguration> GetVideoConfigurationsForOffer(
+      const RtpTransceiverDirection& direction) const;
+  std::vector<CodecConfiguration> GetVideoConfigurationsForAnswer(
+      const RtpTransceiverDirection& offer,
+      const RtpTransceiverDirection& answer) const;
+
+  std::vector<CodecConfiguration> audio_sendrecv_configurations() const;
+  std::vector<CodecConfiguration> video_sendrecv_configurations() const;
+
   // Makes sure that modifications and reading data is done on the same thread
   // and to makessure we consistently make calls to GetNegotiatedCodecsForOffer
   // and GetNegotiatedCodecsForAnswer in the same calling context.
@@ -117,6 +134,8 @@ class CodecVendor {
   // information must be read and modified on the same task queue.
   TypedCodecVendor video_send_codecs_ RTC_GUARDED_BY(sequence_checker_);
   TypedCodecVendor video_recv_codecs_ RTC_GUARDED_BY(sequence_checker_);
+
+  const FieldTrialsView& trials_;
 };
 
 // A class to assist in looking up data for a codec mapping.
