@@ -16,6 +16,24 @@
       "message": "Somehow I seem to have lost my CQ privledges again.",
       "revId": "647b6136c0a8a8f824ea0cd60762238edfa7d02c",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b03fa878_d135ff18",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5574
+      },
+      "writtenOn": "2026-05-05T19:50:58Z",
+      "side": 1,
+      "message": "Ah, seems I only have them when in the office???",
+      "parentUuid": "243071ff_90075c75",
+      "revId": "647b6136c0a8a8f824ea0cd60762238edfa7d02c",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
