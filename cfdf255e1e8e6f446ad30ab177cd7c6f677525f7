@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "88fcd514_359f75f9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 48
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5087
+      },
+      "writtenOn": "2026-05-05T15:44:28Z",
+      "side": 1,
+      "message": "Let\u0027s go! 😎",
+      "revId": "cfdf255e1e8e6f446ad30ab177cd7c6f677525f7",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "289ce897_2c98dc4a",
+        "filename": "rust/webrtc_import/webrtc_import_test.rs",
+        "patchSetId": 48
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 5087
+      },
+      "writtenOn": "2026-05-05T15:44:28Z",
+      "side": 1,
+      "message": "Nit: remove this comment?",
+      "range": {
+        "startLine": 12,
+        "startChar": 8,
+        "endLine": 12,
+        "endChar": 51
+      },
+      "revId": "cfdf255e1e8e6f446ad30ab177cd7c6f677525f7",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
