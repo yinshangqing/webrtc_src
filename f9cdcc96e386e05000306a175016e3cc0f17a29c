@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a0350b78_308b4b10",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5524
+      },
+      "writtenOn": "2026-05-05T09:37:37Z",
+      "side": 1,
+      "message": "Whoa, this totally fell off my radar. Sorry!\nLooks good overall, but I\u0027m not sure I follow why the large change in the build file is necessary. Could you elaborate a bit on that?",
+      "revId": "f9cdcc96e386e05000306a175016e3cc0f17a29c",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
