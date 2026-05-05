@@ -24,6 +24,30 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "84110eca_34f8471d",
+        "filename": "tools_webrtc/mb/mb_config.pyl",
+        "patchSetId": 39
+      },
+      "lineNbr": 197,
+      "author": {
+        "id": 18444
+      },
+      "writtenOn": "2026-05-05T10:48:23Z",
+      "side": 1,
+      "message": "I\u0027ll just remove these configs. We might want a \"no rust\" config in the future though.",
+      "parentUuid": "addacc0d_0ca5c200",
+      "range": {
+        "startLine": 197,
+        "startChar": 8,
+        "endLine": 197,
+        "endChar": 27
+      },
+      "revId": "e4fa5dd350fec0fbc565e74e41637c1dfa7a7d6e",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d542b451_2d7290af",
@@ -47,6 +71,30 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8d2a160f_a7060a50",
+        "filename": "tools_webrtc/mb/mb_config.pyl",
+        "patchSetId": 39
+      },
+      "lineNbr": 623,
+      "author": {
+        "id": 18444
+      },
+      "writtenOn": "2026-05-05T10:48:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d542b451_2d7290af",
+      "range": {
+        "startLine": 621,
+        "startChar": 0,
+        "endLine": 623,
+        "endChar": 6
+      },
+      "revId": "e4fa5dd350fec0fbc565e74e41637c1dfa7a7d6e",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9c6c8606_ed307cfd",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-04-30T14:04:05Z",
       "side": 1,
       "message": "Can we move the `imports` at the top of the file? Maybe wrapped into a `if (rtc_rust)`?\n\nFor GN is not an issue but it is easier to maintain/review.",
+      "range": {
+        "startLine": 1429,
+        "startChar": 0,
+        "endLine": 1430,
+        "endChar": 48
+      },
+      "revId": "e4fa5dd350fec0fbc565e74e41637c1dfa7a7d6e",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ead18c62_ba1f4dc8",
+        "filename": "webrtc.gni",
+        "patchSetId": 39
+      },
+      "lineNbr": 1430,
+      "author": {
+        "id": 18444
+      },
+      "writtenOn": "2026-05-05T10:48:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9c6c8606_ed307cfd",
       "range": {
         "startLine": 1429,
         "startChar": 0,
