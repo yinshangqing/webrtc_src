@@ -32,7 +32,7 @@ void RustAndCppMatch(TimeDelta bucket,
                      size_t bucket_count,
                      Timestamp start_time,
                      const std::vector<RateTrackerUpdate>& updates) {
-  RateTracker cpp_tracker(bucket.ms(), bucket_count);
+  rate_tracker_internal::RateTracker cpp_tracker(bucket.ms(), bucket_count);
   rust::Box<RustRateTracker> rust_tracker =
       create_rate_tracker(bucket, bucket_count);
 
@@ -83,7 +83,7 @@ TEST(RateTrackerComparisonTest, LargeSamples) {
   const TimeDelta kBucket = TimeDelta::Millis(100);
   const size_t kBucketCount = 10;
 
-  RateTracker cpp_tracker(kBucket.ms(), kBucketCount);
+  rate_tracker_internal::RateTracker cpp_tracker(kBucket.ms(), kBucketCount);
   rust::Box<RustRateTracker> rust_tracker =
       create_rate_tracker(kBucket, kBucketCount);
 
@@ -107,7 +107,6 @@ TEST(RateTrackerComparisonTest, LargeSamples) {
   // start_bucket = current_bucket (0)
   // samples_to_count = samples * (100 - 50) + 50 / 100 = samples * 50 / 100 =
   // samples / 2. rate = (samples / 2 * 1000) / 50 = samples * 10.
-
   EXPECT_NEAR(cpp_tracker.Rate(current_time), rust_tracker->rate(current_time),
               1e-6);
 }

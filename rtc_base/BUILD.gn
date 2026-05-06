@@ -414,6 +414,9 @@ rtc_library("rate_tracker") {
     "../api/units:time_delta",
     "../api/units:timestamp",
   ]
+  if (rtc_use_rust_components) {
+    deps += [ ":rate_tracker_ffi" ]
+  }
 }
 
 rtc_library("sample_counter") {

@@ -17,10 +17,15 @@
 #include "api/units/time_delta.h"
 #include "api/units/timestamp.h"
 #include "rtc_base/checks.h"
+#ifdef RTC_USE_RUST
+#include "rtc_base/rate_tracker.rs.h"
+#endif
 
 namespace webrtc {
 
 static const int64_t kTimeUnset = -1;
+
+namespace rate_tracker_internal {
 
 RateTracker::RateTracker(int64_t bucket_milliseconds, size_t bucket_count)
     : bucket_milliseconds_(bucket_milliseconds),
@@ -142,4 +147,49 @@ double RateTracker::Rate(Timestamp current_time) const {
       current_time, TimeDelta::Millis(bucket_milliseconds_) * bucket_count_);
 }
 
+}  // namespace rate_tracker_internal
+
+#ifdef RTC_USE_RUST
+RateTracker::RateTracker(int64_t bucket_milliseconds, size_t bucket_count)
+    : rust_tracker_(create_rate_tracker(TimeDelta::Millis(bucket_milliseconds),
+                                        bucket_count)) {}
+#else
+RateTracker::RateTracker(int64_t bucket_milliseconds, size_t bucket_count)
+    : cpp_tracker_(bucket_milliseconds, bucket_count) {}
+#endif
+
+RateTracker::~RateTracker() = default;
+
+double RateTracker::ComputeRateForInterval(Timestamp current_time,
+                                           TimeDelta interval) const {
+#ifdef RTC_USE_RUST
+  return rust_tracker_->compute_rate_for_interval(current_time, interval);
+#else
+  return cpp_tracker_.ComputeRateForInterval(current_time, interval);
+#endif
+}
+
+double RateTracker::Rate(Timestamp current_time) const {
+#ifdef RTC_USE_RUST
+  return rust_tracker_->rate(current_time);
+#else
+  return cpp_tracker_.Rate(current_time);
+#endif
+}
+
+int64_t RateTracker::TotalSampleCount() const {
+#ifdef RTC_USE_RUST
+  return rust_tracker_->total_sample_count();
+#else
+  return cpp_tracker_.TotalSampleCount();
+#endif
+}
+
+void RateTracker::Update(int64_t sample_count, Timestamp now) {
+#ifdef RTC_USE_RUST
+  rust_tracker_->update(sample_count, now);
+#else
+  cpp_tracker_.Update(sample_count, now);
+#endif
+}
 }  // namespace webrtc

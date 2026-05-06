@@ -17,28 +17,26 @@
 #include "api/units/time_delta.h"
 #include "api/units/timestamp.h"
 
+#ifdef RTC_USE_RUST
+#include "rtc_base/rate_tracker_ffi.rs.h"  // nogncheck
+#endif
+
 namespace webrtc {
 
-// Computes units per second over a given interval by tracking the units over
-// each bucket of a given size and calculating the instantaneous rate assuming
-// that over each bucket the rate was constant.
+namespace rate_tracker_internal {
+
 class RateTracker {
  public:
   RateTracker(int64_t bucket_milliseconds, size_t bucket_count);
   ~RateTracker();
 
-  // Computes the average rate over the most recent interval_milliseconds,
-  // or if the first sample was added within this period, computes the rate
-  // since the first sample was added.
   double ComputeRateForInterval(Timestamp current_time,
                                 TimeDelta interval) const;
 
   double Rate(Timestamp current_time) const;
 
-  // The total number of samples added.
   int64_t TotalSampleCount() const;
 
-  // Increment count for bucket at `current_time`.
   void Update(int64_t sample_count, Timestamp now);
 
  private:
@@ -52,6 +50,33 @@ class RateTracker {
   size_t current_bucket_;
   int64_t bucket_start_time_milliseconds_;
   int64_t initialization_time_milliseconds_;
+};
+
+}  // namespace rate_tracker_internal
+
+// Computes units per second over a given interval by tracking the units over
+// each bucket of a given size and calculating the instantaneous rate assuming
+// that over each bucket the rate was constant.
+class RateTracker {
+ public:
+  RateTracker(int64_t bucket_milliseconds, size_t bucket_count);
+  ~RateTracker();
+
+  double ComputeRateForInterval(Timestamp current_time,
+                                TimeDelta interval) const;
+
+  double Rate(Timestamp current_time) const;
+
+  int64_t TotalSampleCount() const;
+
+  void Update(int64_t sample_count, Timestamp now);
+
+ private:
+#ifdef RTC_USE_RUST
+  rust::Box<RustRateTracker> rust_tracker_;
+#else
+  rate_tracker_internal::RateTracker cpp_tracker_;
+#endif
 };
 
 }  //  namespace webrtc
