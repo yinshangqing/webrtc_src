@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6e84d57b_eac2b513",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 7755
+      },
+      "writtenOn": "2026-05-07T18:21:32Z",
+      "side": 1,
+      "message": "Man spiser ikke en moskus i én jafs — man tar én bit om gangen, etter at den har tatt toget\n\n(oh that was a decade ago ...)",
+      "revId": "cb1d433b1dd9ccc1bf03ab81a6fb5bb3184142c0",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
