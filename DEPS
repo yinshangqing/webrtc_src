@@ -15,7 +15,7 @@ vars = {
   # chromium waterfalls. More info at: crbug.com/570091.
   'checkout_configuration': 'default',
   'checkout_instrumented_libraries': 'checkout_linux and checkout_configuration == "default"',
-  'chromium_revision': '578404204deaa82c09ebdc988f0c7715f301d921',
+  'chromium_revision': '5a7452520ce189c1b749a2a73534712094c44a35',
 
   # Fetch the prebuilt binaries for llvm-cov and llvm-profdata. Needed to
   # process the raw profiles produced by instrumented targets (built with
@@ -86,7 +86,7 @@ deps = {
   'src/testing':
     'https://chromium.googlesource.com/chromium/src/testing@e507204d21e313b30c751de3e60353c39fa51e04',
   'src/third_party':
-    'https://chromium.googlesource.com/chromium/src/third_party@5b86d4af4d0e8d823f6859b8c06c79798fdb4667',
+    'https://chromium.googlesource.com/chromium/src/third_party@80a3374ef62d4c7d91b6476adc63f4e47ee8b9e6',
 
   'src/buildtools/third_party/mold/cipd': {
       'packages': [
@@ -876,7 +876,7 @@ deps = {
     Var('chromium_git') + '/external/github.com/pytorch/cpuinfo.git' + '@' + '3681f0ce1446167d01dfe125d6db96ba2ac31c3c',
 
   'src/third_party/eigen3/src':
-    Var('chromium_git') + '/external/gitlab.com/libeigen/eigen.git' + '@' + '6f9c2abf31a8f7201edea230f09389c4569291e2',
+    Var('chromium_git') + '/external/gitlab.com/libeigen/eigen.git' + '@' + '599d71aba78f14d4c99830dd9b846de69f644712',
 
   'src/third_party/fp16/src':
     Var('chromium_git') + '/external/github.com/Maratyszcza/FP16.git' + '@' + '3d2de1816307bac63c16a297e8c4dc501b4076df',
