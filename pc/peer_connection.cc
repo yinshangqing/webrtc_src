@@ -753,6 +753,9 @@ PeerConnection::MakeCloseOnNetworkThreadTask() {
       // port_allocator_ and transport_controller_ live on the network thread
       // and must be destroyed there.
       TeardownDataChannelTransport_n(RTCError::OK());
+      if (call_ptr_) {
+        call_ptr_->DisconnectFromNetworkThread();
+      }
       port_allocator_->DiscardCandidatePool();
 
       std::move(jsep_close_task)();
@@ -3098,7 +3101,9 @@ PeerConnection::InitializeUnDemuxablePacketHandler() {
     call_ptr_->Receiver()->DeliverRtpPacket(
         MediaType::ANY, parsed_packet,
         /*undemuxable_packet_handler=*/
-        [](const RtpPacketReceived& packet) { return false; });
+        [](const RtpPacketReceived& packet) {
+          return PacketReceiver::UndemuxablePacketResult{.should_retry = false};
+        });
   };
 }
 

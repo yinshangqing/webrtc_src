@@ -94,7 +94,8 @@ TEST_F(SsrcEndToEndTest, UnknownRtpPacketTriggersUndemuxablePacketHandler) {
           [this](const RtpPacketReceived& packet) {
             undemuxable_packet_handler_triggered_.Set();
             // No need to re-attempt deliver the packet.
-            return false;
+            return PacketReceiver::UndemuxablePacketResult{.should_retry =
+                                                               false};
           };
       receiver_->DeliverRtpPacket(media_type, std::move(packet),
                                   std::move(handler));

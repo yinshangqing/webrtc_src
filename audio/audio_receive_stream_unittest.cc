@@ -30,7 +30,9 @@
 #include "audio/mock_voe_channel_proxy.h"
 #include "call/audio_receive_stream.h"
 #include "call/audio_state.h"
+#include "call/rtp_packet_sink_interface.h"
 #include "call/rtp_stream_receiver_controller.h"
+#include "call/rtp_stream_receiver_controller_interface.h"
 #include "modules/audio_coding/include/audio_coding_module_typedefs.h"
 #include "modules/audio_device/include/mock_audio_device.h"
 #include "modules/audio_processing/include/mock_audio_processing.h"
@@ -159,13 +161,18 @@ struct ConfigHelper {
     auto ret = std::make_unique<AudioReceiveStreamImpl>(
         CreateEnvironment(), &packet_router_, stream_config_, audio_state_,
         std::unique_ptr<voe::ChannelReceiveInterface>(channel_receive_));
-    ret->RegisterWithTransport(&rtp_stream_receiver_controller_);
+    for (const SsrcAndSink& sink_info : ret->GetTransportSinks()) {
+      rtp_receivers_.push_back(rtp_stream_receiver_controller_.CreateReceiver(
+          sink_info.ssrc, sink_info.sink));
+    }
     return ret;
   }
 
   AudioReceiveStreamInterface::Config& config() { return stream_config_; }
   scoped_refptr<MockAudioMixer> audio_mixer() { return audio_mixer_; }
   MockChannelReceive* channel_receive() { return channel_receive_; }
+
+  void Unregister() { rtp_receivers_.clear(); }
 
   void SetupMockForGetStats() {
     using ::testing::DoAll;
@@ -199,6 +206,7 @@ struct ConfigHelper {
   AudioReceiveStreamInterface::Config stream_config_;
   ::testing::StrictMock<MockChannelReceive>* channel_receive_ = nullptr;
   RtpStreamReceiverController rtp_stream_receiver_controller_;
+  std::vector<std::unique_ptr<RtpStreamReceiverInterface>> rtp_receivers_;
   MockTransport rtcp_send_transport_;
 };
 
@@ -231,7 +239,7 @@ TEST(AudioReceiveStreamTest, ConstructDestruct) {
   for (bool use_null_audio_processing : {false, true}) {
     ConfigHelper helper(use_null_audio_processing);
     auto recv_stream = helper.CreateAudioReceiveStream();
-    recv_stream->UnregisterFromTransport();
+    helper.Unregister();
   }
 }
 
@@ -245,7 +253,7 @@ TEST(AudioReceiveStreamTest, ReceiveRtcpPacket) {
                 ReceivedRTCPPacket(&rtcp_packet[0], rtcp_packet.size()))
         .WillOnce(Return());
     recv_stream->DeliverRtcp(rtcp_packet);
-    recv_stream->UnregisterFromTransport();
+    helper.Unregister();
   }
 }
 
@@ -333,7 +341,7 @@ TEST(AudioReceiveStreamTest, GetStats) {
     EXPECT_EQ(kChannelStats.capture_start_ntp_time_ms,
               stats.capture_start_ntp_time_ms);
     EXPECT_EQ(kPlayoutNtpTimestampMs, stats.estimated_playout_ntp_timestamp_ms);
-    recv_stream->UnregisterFromTransport();
+    helper.Unregister();
   }
 }
 
@@ -345,7 +353,7 @@ TEST(AudioReceiveStreamTest, SetGain) {
     EXPECT_CALL(*helper.channel_receive(),
                 SetChannelOutputVolumeScaling(FloatEq(0.765f)));
     recv_stream->SetGain(0.765f);
-    recv_stream->UnregisterFromTransport();
+    helper.Unregister();
   }
 }
 
@@ -379,8 +387,8 @@ TEST(AudioReceiveStreamTest, StreamsShouldBeAddedToMixerOnceOnStart) {
     // Stop stream before it is being destructed.
     recv_stream2->Stop();
 
-    recv_stream1->UnregisterFromTransport();
-    recv_stream2->UnregisterFromTransport();
+    helper1.Unregister();
+    helper2.Unregister();
   }
 }
 
@@ -408,7 +416,7 @@ TEST(AudioReceiveStreamTest, ReconfigureWithUpdatedConfig) {
     EXPECT_CALL(channel_receive, SetNACKStatus(true, 15 + 1)).Times(1);
     recv_stream->SetNackHistory(300 + 20);
 
-    recv_stream->UnregisterFromTransport();
+    helper.Unregister();
   }
 }
 
@@ -436,7 +444,7 @@ TEST(AudioReceiveStreamTest, ReconfigureWithFrameDecryptor) {
     new_config_1.frame_decryptor = mock_frame_decryptor_1;
     new_config_1.crypto_options.sframe.require_frame_encryption = true;
     recv_stream->ReconfigureForTesting(new_config_1);
-    recv_stream->UnregisterFromTransport();
+    helper.Unregister();
   }
 }
 

@@ -666,10 +666,11 @@ class RtpReplayer final {
           } else {
             call_->Receiver()->DeliverRtpPacket(
                 MediaType::VIDEO, received_packet,
-                [&result](const RtpPacketReceived& parsed_packet) -> bool {
+                [&result](const RtpPacketReceived& parsed_packet) {
                   result = Result::kUnknownSsrc;
                   // No point in trying to demux again.
-                  return false;
+                  return PacketReceiver::UndemuxablePacketResult{.should_retry =
+                                                                     false};
                 });
           }
         }

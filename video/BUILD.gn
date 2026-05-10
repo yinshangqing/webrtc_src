@@ -1824,6 +1824,7 @@ if (rtc_include_tests) {
       "../test/time_controller",
       "//call",
       "//call:call_interfaces",
+      "//call:rtp_interfaces",
       "//third_party/abseil-cpp/absl/memory",
     ]
   }

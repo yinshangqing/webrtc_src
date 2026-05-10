@@ -51,6 +51,7 @@
 #include "api/video_codecs/video_encoder_factory.h"
 #include "call/call.h"
 #include "call/flexfec_receive_stream.h"
+#include "call/packet_receiver.h"
 #include "call/rtp_config.h"
 #include "call/video_receive_stream.h"
 #include "call/video_send_stream.h"
@@ -590,11 +591,12 @@ class WebRtcVideoReceiveChannel : public MediaChannelUtil,
   WebRtcVideoReceiveStream* FindReceiveStream(uint32_t ssrc)
       RTC_EXCLUSIVE_LOCKS_REQUIRED(thread_checker_);
 
-
   // Expected to be invoked once per packet that belongs to this channel that
   // can not be demuxed.
-  // Returns true if a new default stream has been created.
-  bool MaybeCreateDefaultReceiveStream(const RtpPacketReceived& parsed_packet)
+  // Returns instructions to Call if a modern retry/RTX registration is
+  // required.
+  PacketReceiver::UndemuxablePacketResult MaybeCreateDefaultReceiveStream(
+      const RtpPacketReceived& parsed_packet)
       RTC_EXCLUSIVE_LOCKS_REQUIRED(thread_checker_);
   void ReCreateDefaultReceiveStream(uint32_t ssrc,
                                     std::optional<uint32_t> rtx_ssrc);

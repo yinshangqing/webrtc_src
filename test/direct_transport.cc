@@ -153,8 +153,9 @@ bool DirectTransport::SendRtp(std::span<const uint8_t> data,
   }
   RTC_CHECK(packet.Parse(CopyOnWriteBuffer(data)));
   fake_network_->DeliverRtpPacket(
-      media_type, std::move(packet),
-      [](const RtpPacketReceived& packet) { return false; });
+      media_type, std::move(packet), [](const RtpPacketReceived& packet) {
+        return PacketReceiver::UndemuxablePacketResult{.should_retry = false};
+      });
 
   MutexLock lock(&process_lock_);
   if (!next_process_task_.Running())

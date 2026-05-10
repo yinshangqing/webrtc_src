@@ -37,6 +37,7 @@
 #include "audio/audio_state.h"
 #include "call/audio_receive_stream.h"
 #include "call/audio_state.h"
+#include "call/rtp_packet_sink_interface.h"
 #include "call/syncable.h"
 #include "rtc_base/system/no_unique_address.h"
 #include "rtc_base/thread_annotations.h"
@@ -44,8 +45,6 @@
 
 namespace webrtc {
 class PacketRouter;
-class RtpStreamReceiverControllerInterface;
-class RtpStreamReceiverInterface;
 
 namespace voe {
 class ChannelReceiveInterface;
@@ -79,15 +78,6 @@ class AudioReceiveStreamImpl final : public webrtc::AudioReceiveStreamInterface,
   // TODO(tommi): As a further improvement to this, performing the full
   // destruction on the network thread could be made the default.
   ~AudioReceiveStreamImpl() override;
-
-  // Called on the network thread to register/unregister with the network
-  // transport.
-  void RegisterWithTransport(
-      RtpStreamReceiverControllerInterface* receiver_controller);
-  // If registration has previously been done (via `RegisterWithTransport`) then
-  // `UnregisterFromTransport` must be called prior to destruction, on the
-  // network thread.
-  void UnregisterFromTransport();
 
   // webrtc::AudioReceiveStreamInterface implementation.
   void Start() override;
@@ -132,6 +122,8 @@ class AudioReceiveStreamImpl final : public webrtc::AudioReceiveStreamInterface,
 
   void SetSyncGroup(absl::string_view sync_group);
 
+  std::vector<SsrcAndSink> GetTransportSinks() const;
+
   uint32_t remote_ssrc() const override {
     // The remote_ssrc member variable of config_ will never change and can be
     // considered const.
@@ -165,9 +157,6 @@ class AudioReceiveStreamImpl final : public webrtc::AudioReceiveStreamInterface,
   const std::unique_ptr<voe::ChannelReceiveInterface> channel_receive_;
 
   bool playing_ RTC_GUARDED_BY(worker_thread_checker_) = false;
-
-  std::unique_ptr<RtpStreamReceiverInterface> rtp_stream_receiver_
-      RTC_GUARDED_BY(packet_sequence_checker_);
 };
 }  // namespace webrtc
 

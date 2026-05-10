@@ -40,6 +40,7 @@
 #include "call/audio_state.h"
 #include "call/call_config.h"
 #include "call/flexfec_receive_stream.h"
+#include "call/packet_receiver.h"
 #include "call/video_receive_stream.h"
 #include "call/video_send_stream.h"
 #include "logging/rtc_event_log/events/rtc_event_rtp_packet_incoming.h"
@@ -278,7 +279,8 @@ TEST(CallTest, MultipleFlexfecReceiveStreamsProtectingSingleVideoStream) {
 TEST(CallTest,
      DeliverRtpPacketOfTypeAudioTriggerOnUndemuxablePacketHandlerIfNotDemuxed) {
   CallHelper call(/*use_null_audio_processing=*/false);
-  MockFunction<bool(const RtpPacketReceived& parsed_packet)>
+  MockFunction<PacketReceiver::UndemuxablePacketResult(
+      const RtpPacketReceived& parsed_packet)>
       un_demuxable_packet_handler;
 
   RtpPacketReceived packet;
@@ -291,7 +293,8 @@ TEST(CallTest,
 TEST(CallTest,
      DeliverRtpPacketOfTypeVideoTriggerOnUndemuxablePacketHandlerIfNotDemuxed) {
   CallHelper call(/*use_null_audio_processing=*/false);
-  MockFunction<bool(const RtpPacketReceived& parsed_packet)>
+  MockFunction<PacketReceiver::UndemuxablePacketResult(
+      const RtpPacketReceived& parsed_packet)>
       un_demuxable_packet_handler;
 
   RtpPacketReceived packet;
@@ -304,7 +307,8 @@ TEST(CallTest,
 TEST(CallTest,
      DeliverRtpPacketOfTypeAnyDoesNotTriggerOnUndemuxablePacketHandler) {
   CallHelper call(/*use_null_audio_processing=*/false);
-  MockFunction<bool(const RtpPacketReceived& parsed_packet)>
+  MockFunction<PacketReceiver::UndemuxablePacketResult(
+      const RtpPacketReceived& parsed_packet)>
       un_demuxable_packet_handler;
 
   RtpPacketReceived packet;
@@ -527,7 +531,8 @@ class CallRtcEventLogTest : public ::testing::Test {
   }
 
   CallHelper call_;
-  MockFunction<bool(const RtpPacketReceived& parsed_packet)>
+  MockFunction<PacketReceiver::UndemuxablePacketResult(
+      const RtpPacketReceived& parsed_packet)>
       un_demuxable_packet_handler_;
   RtpPacketReceived base_packet_;
   MockTransport transport_;

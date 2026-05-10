@@ -45,6 +45,7 @@
 #include "api/video/video_sink_interface.h"
 #include "api/video/video_timing.h"
 #include "api/video_codecs/sdp_video_format.h"
+#include "call/rtp_packet_sink_interface.h"
 #include "call/rtp_stream_receiver_controller.h"
 #include "call/video_receive_stream.h"
 #include "common_video/include/corruption_score_calculator.h"
@@ -226,7 +227,7 @@ class VideoReceiveStream2Test : public ::testing::TestWithParam<bool> {
   ~VideoReceiveStream2Test() override {
     if (video_receive_stream_) {
       video_receive_stream_->Stop();
-      video_receive_stream_->UnregisterFromTransport();
+      rtp_receivers_.clear();
     }
     time_controller_.AdvanceTime(TimeDelta::Zero());
   }
@@ -255,7 +256,7 @@ class VideoReceiveStream2Test : public ::testing::TestWithParam<bool> {
       std::optional<VideoReceiveStreamInterface::RecordingState> state =
           std::nullopt) {
     if (video_receive_stream_) {
-      video_receive_stream_->UnregisterFromTransport();
+      rtp_receivers_.clear();
       video_receive_stream_ = nullptr;
     }
     timing_ = new VCMTiming(&env_.clock(), env_.field_trials());
@@ -263,8 +264,11 @@ class VideoReceiveStream2Test : public ::testing::TestWithParam<bool> {
         env_, &fake_call_, kDefaultNumCpuCores, &packet_router_, config_.Copy(),
         &call_stats_, absl::WrapUnique(timing_), &nack_periodic_processor_,
         UseMetronome() ? &decode_sync_ : nullptr);
-    video_receive_stream_->RegisterWithTransport(
-        &rtp_stream_receiver_controller_);
+    for (const SsrcAndSink& sink_info :
+         video_receive_stream_->GetTransportSinks()) {
+      rtp_receivers_.push_back(rtp_stream_receiver_controller_.CreateReceiver(
+          sink_info.ssrc, sink_info.sink));
+    }
     if (state)
       video_receive_stream_->SetAndGetRecordingState(std::move(*state), false);
   }
@@ -283,6 +287,7 @@ class VideoReceiveStream2Test : public ::testing::TestWithParam<bool> {
   test::RtcpPacketParser rtcp_packet_parser_;
   PacketRouter packet_router_;
   RtpStreamReceiverController rtp_stream_receiver_controller_;
+  std::vector<std::unique_ptr<RtpStreamReceiverInterface>> rtp_receivers_;
   std::unique_ptr<internal::VideoReceiveStream2> video_receive_stream_;
   VCMTiming* timing_;
   test::FakeMetronome fake_metronome_;

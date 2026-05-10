@@ -348,7 +348,8 @@ void FakeNetworkPipe::DeliverNetworkPacket(NetworkPacket* packet) {
                 << "Unexpected failed demuxing packet in FakeNetworkPipe, "
                    "Ssrc: "
                 << packet.Ssrc() << " seq : " << packet.SequenceNumber();
-            return false;
+            return PacketReceiver::UndemuxablePacketResult{.should_retry =
+                                                               false};
           });
     }
   }

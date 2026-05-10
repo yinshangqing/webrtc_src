@@ -386,7 +386,6 @@ class WebRtcVideoEngineTest : public ::testing::Test {
         env_(CreateEnvironment(field_trials_.CreateCopy(),
                                time_controller_.CreateTaskQueueFactory(),
                                time_controller_.GetClock())),
-        call_(Call::Create(CallConfig(env_))),
         encoder_factory_(new FakeWebRtcVideoEncoderFactory),
         decoder_factory_(new FakeWebRtcVideoDecoderFactory),
         video_bitrate_allocator_factory_(
@@ -394,7 +393,8 @@ class WebRtcVideoEngineTest : public ::testing::Test {
         engine_(std::make_unique<WebRtcVideoEngine>(
             std::unique_ptr<FakeWebRtcVideoEncoderFactory>(encoder_factory_),
             std::unique_ptr<FakeWebRtcVideoDecoderFactory>(decoder_factory_),
-            env_.field_trials())) {}
+            env_.field_trials())),
+        call_(Call::Create(CallConfig(env_))) {}
 
  protected:
   void ChangeFieldTrials(absl::string_view key, absl::string_view value) {
@@ -439,14 +439,16 @@ class WebRtcVideoEngineTest : public ::testing::Test {
   FieldTrials field_trials_;
   GlobalSimulatedTimeController time_controller_;
   Environment env_;
-  // Used in WebRtcVideoEngineVoiceTest, but defined here so it's properly
-  // initialized when the constructor is called.
-  std::unique_ptr<Call> call_;
   FakeWebRtcVideoEncoderFactory* encoder_factory_;
   FakeWebRtcVideoDecoderFactory* decoder_factory_;
   std::unique_ptr<VideoBitrateAllocatorFactory>
       video_bitrate_allocator_factory_;
   std::unique_ptr<WebRtcVideoEngine> engine_;
+  // `call_` must be declared after `engine_` so that it is destroyed first.
+  // During destruction, `call_` destroys receive streams and decoders, which
+  // notify `decoder_factory_` (owned by `engine_`). Declaring `engine_` first
+  // ensures `decoder_factory_` outlives the decoders to prevent use-after-free.
+  std::unique_ptr<Call> call_;
   std::optional<Codec> default_codec_;
   std::map<int, int> default_apt_rtx_types_;
 };

@@ -3291,14 +3291,15 @@ void WebRtcVideoReceiveChannel::OnPacketReceived(RtpPacketReceived packet) {
           &WebRtcVideoReceiveChannel::MaybeCreateDefaultReceiveStream, this));
 }
 
-bool WebRtcVideoReceiveChannel::MaybeCreateDefaultReceiveStream(
+PacketReceiver::UndemuxablePacketResult
+WebRtcVideoReceiveChannel::MaybeCreateDefaultReceiveStream(
     const RtpPacketReceived& packet) {
   if (discard_unknown_ssrc_packets_) {
-    return false;
+    return {.should_retry = false};
   }
 
   if (packet.PayloadType() == recv_flexfec_payload_type_) {
-    return false;
+    return {.should_retry = false};
   }
 
   // Ignore unknown ssrcs if there is a demuxer criteria update pending.
@@ -3306,7 +3307,7 @@ bool WebRtcVideoReceiveChannel::MaybeCreateDefaultReceiveStream(
   // removed or we may receve ssrcs that were recently configured for a
   // different video channel.
   if (demuxer_criteria_id_ != demuxer_criteria_completed_id_) {
-    return false;
+    return {.should_retry = false};
   }
 
   // See if this payload_type is registered as one that usually gets its
@@ -3318,7 +3319,7 @@ bool WebRtcVideoReceiveChannel::MaybeCreateDefaultReceiveStream(
   for (auto& codec : recv_codecs_) {
     if (packet.PayloadType() == codec.ulpfec.red_rtx_payload_type ||
         packet.PayloadType() == codec.ulpfec.ulpfec_payload_type) {
-      return false;
+      return {.should_retry = false};
     }
 
     if (packet.PayloadType() == codec.rtx_payload_type) {
@@ -3332,12 +3333,13 @@ bool WebRtcVideoReceiveChannel::MaybeCreateDefaultReceiveStream(
     // stream, which will be associated with unsignaled media stream.
     std::optional<uint32_t> current_default_ssrc = GetUnsignaledSsrc();
     if (current_default_ssrc) {
-      FindReceiveStream(*current_default_ssrc)->UpdateRtxSsrc(packet.Ssrc());
-      return true;
+      return {.should_retry = true,
+              .ssrc = *current_default_ssrc,
+              .rtx_ssrc = packet.Ssrc()};
     }
     // Default media SSRC not known yet. Drop the packet.
     // BWE has already been notified of this received packet.
-    return false;
+    return {.should_retry = false};
   }
   // Ignore unknown ssrcs if we recently created an unsignalled receive
   // stream since this shouldn't happen frequently. Getting into a state
@@ -3352,14 +3354,14 @@ bool WebRtcVideoReceiveChannel::MaybeCreateDefaultReceiveStream(
       RTC_LOG(LS_WARNING)
           << "Another unsignalled ssrc packet arrived shortly after the "
           << "creation of an unsignalled ssrc stream. Dropping packet.";
-      return false;
+      return {.should_retry = false};
     }
   }
 
   // RTX SSRC not yet known.
   ReCreateDefaultReceiveStream(packet.Ssrc(), std::nullopt);
   last_unsignalled_ssrc_creation_time_ms_ = env_.clock().TimeInMilliseconds();
-  return true;
+  return {.should_retry = true};
 }
 
 void WebRtcVideoReceiveChannel::ReCreateDefaultReceiveStream(
