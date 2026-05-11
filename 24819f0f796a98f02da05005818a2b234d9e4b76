@@ -1,0 +1,201 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ab186735_72ac856a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-11T18:20:58Z",
+      "side": 1,
+      "message": "Just nittery, really.",
+      "revId": "24819f0f796a98f02da05005818a2b234d9e4b76",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4e652300_268524ba",
+        "filename": "modules/rtp_rtcp/source/rtp_util.h",
+        "patchSetId": 2
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-11T18:20:58Z",
+      "side": 1,
+      "message": "Might as well make a note that this is used for RTP header extensions (RFC xxx) and that the only interesting values are 0xBEDE and 0x100x.",
+      "fixSuggestions": [
+        {
+          "fixId": "9225e34a_5b6b73fe",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "modules/rtp_rtcp/source/rtp_util.h",
+              "range": {
+                "startLine": 29,
+                "startChar": 0,
+                "endLine": 30,
+                "endChar": 0
+              },
+              "replacement": "// Parses the RTP header extension \"defined by profile\" field, used to indicate\n// the format of RTP header extensions (see RFC 5285 and RFC 8285).\n"
+            },
+            {
+              "path": "modules/rtp_rtcp/source/rtp_util.h",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "// The only interesting values are 0xBEDE (RFC 5285) and 0x100 (RFC 8285).\n"
+            }
+          ]
+        }
+      ],
+      "revId": "24819f0f796a98f02da05005818a2b234d9e4b76",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38a81944_3576a943",
+        "filename": "pc/srtp_session.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 296,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-11T18:20:58Z",
+      "side": 1,
+      "message": "Can we make constants out of these hex numbers?\nThe lower bits of 0x1000 are not assured (even though nobody\u0027s dared to touch them yet).",
+      "fixSuggestions": [
+        {
+          "fixId": "afd538a4_5e6d345b",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/srtp_session.cc",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "\nconstexpr uint16_t kRtpOneByteHeaderExtensionProfile \u003d 0xBEDE;\nconstexpr uint16_t kRtpTwoByteHeaderExtensionProfile \u003d 0x1000;\n\n"
+            },
+            {
+              "path": "pc/srtp_session.cc",
+              "range": {
+                "startLine": 295,
+                "startChar": 0,
+                "endLine": 297,
+                "endChar": 0
+              },
+              "replacement": "  if (err \u003d\u003d srtp_err_status_ok \u0026\u0026 require_cryptex_ \u0026\u0026 extension_profile \u0026\u0026\n      (*extension_profile \u003d\u003d kRtpOneByteHeaderExtensionProfile ||\n       *extension_profile \u003d\u003d kRtpTwoByteHeaderExtensionProfile)) {\n"
+            }
+          ]
+        }
+      ],
+      "revId": "24819f0f796a98f02da05005818a2b234d9e4b76",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "902b9358_f386fd1b",
+        "filename": "pc/srtp_session.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 297,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-11T18:20:58Z",
+      "side": 1,
+      "message": "Grammar weak?",
+      "fixSuggestions": [
+        {
+          "fixId": "8c92a4fc_622e35f3",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/srtp_session.cc",
+              "range": {
+                "startLine": 297,
+                "startChar": 0,
+                "endLine": 298,
+                "endChar": 0
+              },
+              "replacement": "    // An additional check whether cryptex was not used is required.\n"
+            }
+          ]
+        }
+      ],
+      "revId": "24819f0f796a98f02da05005818a2b234d9e4b76",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "71a774ca_631d5ea7",
+        "filename": "pc/srtp_session_unittest.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 408,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-11T18:20:58Z",
+      "side": 1,
+      "message": "if you want to be \"modern\", make these static inline constexpr std::span\u003cuint8_t\u003e kTestKey1_ \u003d {kTestKey1}; C-style arrays are so last quarter...",
+      "fixSuggestions": [
+        {
+          "fixId": "aee31404_37001a1c",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/srtp_session_unittest.cc",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "#include \u003carray\u003e\n"
+            },
+            {
+              "path": "pc/srtp_session_unittest.cc",
+              "range": {
+                "startLine": 408,
+                "startChar": 0,
+                "endLine": 409,
+                "endChar": 0
+              },
+              "replacement": "static inline constexpr std::array\u003cuint8_t, 30\u003e kCryptexKeyRaw \u003d {\n"
+            },
+            {
+              "path": "pc/srtp_session_unittest.cc",
+              "range": {
+                "startLine": 412,
+                "startChar": 0,
+                "endLine": 413,
+                "endChar": 0
+              },
+              "replacement": "static const ZeroOnFreeBuffer\u003cuint8_t\u003e kCryptexKey{kCryptexKeyRaw.data(),\n                                                   kCryptexKeyRaw.size()};\n"
+            }
+          ]
+        }
+      ],
+      "revId": "24819f0f796a98f02da05005818a2b234d9e4b76",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}

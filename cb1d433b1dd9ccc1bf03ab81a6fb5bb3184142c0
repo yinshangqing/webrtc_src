@@ -33,6 +33,24 @@
       "message": "maybe `sending_session` should go into the constructor?\nSlight backward compat risk but it allows DCHECK-ing that the send session is not used for unprotect etc",
       "revId": "cb1d433b1dd9ccc1bf03ab81a6fb5bb3184142c0",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b79fbcd1_9decfd8a",
+        "filename": "pc/srtp_session.h",
+        "patchSetId": 1
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-11T18:20:58Z",
+      "side": 1,
+      "message": "Are there sending and receiving SRTP sessions, or is there just one for both directions? I assume those are transport-linked.",
+      "parentUuid": "eda61761_461235ac",
+      "revId": "cb1d433b1dd9ccc1bf03ab81a6fb5bb3184142c0",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
