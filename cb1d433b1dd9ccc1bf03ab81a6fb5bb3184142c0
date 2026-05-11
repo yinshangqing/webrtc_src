@@ -51,6 +51,24 @@
       "parentUuid": "eda61761_461235ac",
       "revId": "cb1d433b1dd9ccc1bf03ab81a6fb5bb3184142c0",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7a3c4ef4_ff84eff1",
+        "filename": "pc/srtp_session.h",
+        "patchSetId": 1
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 7755
+      },
+      "writtenOn": "2026-05-11T19:05:08Z",
+      "side": 1,
+      "message": "srtp_session is unidirectional, srtp_transport has a send and recv session.\nLand as-is, refactor later?",
+      "parentUuid": "b79fbcd1_9decfd8a",
+      "revId": "cb1d433b1dd9ccc1bf03ab81a6fb5bb3184142c0",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
