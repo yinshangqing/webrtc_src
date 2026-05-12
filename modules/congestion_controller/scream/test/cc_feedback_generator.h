@@ -13,6 +13,7 @@
 
 #include <cstdint>
 #include <deque>
+#include <map>
 #include <memory>
 #include <optional>
 
@@ -77,8 +78,13 @@ class CcFeedbackGenerator {
   const bool send_as_ect1_;
   SimulatedNetwork network_;
 
+  struct TrackedPacket {
+    PacketInFlightInfo info;
+    bool previously_reported_lost = false;
+  };
+
   int64_t next_packet_id_ = 0;
-  std::deque<PacketInFlightInfo> packets_in_flight_;
+  std::map<int64_t, TrackedPacket> history_;
   // `packets_received_` are packed that have been received by the remote, but
   // feedback has not yet been received by the sender. Feedback is delivered one
   // way delay later than when the packets were received.
