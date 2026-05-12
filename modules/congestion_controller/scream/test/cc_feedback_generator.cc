@@ -10,6 +10,8 @@
 
 #include "modules/congestion_controller/scream/test/cc_feedback_generator.h"
 
+#include <algorithm>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -23,7 +25,6 @@
 #include "api/units/data_size.h"
 #include "api/units/time_delta.h"
 #include "api/units/timestamp.h"
-#include "rtc_base/checks.h"
 #include "rtc_base/logging.h"
 #include "system_wrappers/include/clock.h"
 #include "test/gtest.h"
@@ -50,10 +51,7 @@ CcFeedbackGenerator::CcFeedbackGenerator(Config config)
       send_as_ect1_(config.send_as_ect1),
       network_(config.network_config,
                /*random_seed=*/1,
-               std::move(config.queue)) {
-  RTC_CHECK(!config.network_config.allow_reordering)
-      << "Reordering is not supported";
-}
+               std::move(config.queue)) {}
 
 TransportPacketsFeedback CcFeedbackGenerator::ProcessUntilNextFeedback(
     DataRate send_rate,
@@ -100,7 +98,7 @@ std::optional<SentPacket> CcFeedbackGenerator::MaybeSendPackets(
         packet_size_, time,
         /*packet_id=*/next_packet_id_++,
         send_as_ect1_ ? EcnMarking::kEct1 : EcnMarking::kNotEct);
-    packets_in_flight_.push_back(packet_info);
+    history_.emplace(packet_info.packet_id, TrackedPacket{.info = packet_info});
     bool packet_sent = network_.EnqueuePacket(packet_info);
     if (!packet_sent) {
       RTC_LOG(LS_VERBOSE) << "Packet " << (next_packet_id_ - 1)
@@ -108,8 +106,8 @@ std::optional<SentPacket> CcFeedbackGenerator::MaybeSendPackets(
     }
 
     DataSize bytes_in_flight = DataSize::Zero();
-    for (const PacketInFlightInfo& in_flight : packets_in_flight_) {
-      bytes_in_flight += in_flight.packet_size();
+    for (const auto& [id, tracked] : history_) {
+      bytes_in_flight += tracked.info.packet_size();
     }
     SentPacket sent_packet;
     sent_packet.send_time = packet_info.send_time();
@@ -121,8 +119,11 @@ std::optional<SentPacket> CcFeedbackGenerator::MaybeSendPackets(
 void CcFeedbackGenerator::ProcessNetwork(Timestamp time) {
   std::vector<PacketDeliveryInfo> received_packets =
       network_.DequeueDeliverablePackets(time.us());
-  packets_received_.insert(packets_received_.end(), received_packets.begin(),
-                           received_packets.end());
+  for (const PacketDeliveryInfo& packet : received_packets) {
+    if (packet.receive_time_us != PacketDeliveryInfo::kNotReceived) {
+      packets_received_.push_back(packet);
+    }
+  }
 }
 
 std::optional<TransportPacketsFeedback>
@@ -140,6 +141,7 @@ CcFeedbackGenerator::MaybeSendFeedback(Timestamp time) {
   }
   // Time to deliver feedback if there are packets to deliver.
   TransportPacketsFeedback feedback;
+  std::optional<uint64_t> max_packet_id_in_bundle;
   // Deliver feedback one way delay later than when the packets were
   // received.
   while (!packets_received_.empty() &&
@@ -148,37 +150,60 @@ CcFeedbackGenerator::MaybeSendFeedback(Timestamp time) {
     PacketDeliveryInfo delivery_info = packets_received_.front();
     packets_received_.pop_front();
 
-    while (packets_in_flight_.front().packet_id != delivery_info.packet_id) {
-      // Reordering of packets is not supported, so the packet is lost.
-      PacketResult packet_result;
-      packet_result.sent_packet.send_time =
-          packets_in_flight_.front().send_time();
-      packet_result.reported_lost_for_the_first_time = true;
-      packet_result.sent_packet.size = packets_in_flight_.front().packet_size();
-      packets_in_flight_.pop_front();
-      feedback.packet_feedbacks.push_back(packet_result);
+    if (delivery_info.packet_id > max_packet_id_in_bundle) {
+      max_packet_id_in_bundle = delivery_info.packet_id;
     }
-    RTC_CHECK_EQ(packets_in_flight_.front().packet_id, delivery_info.packet_id);
-    PacketResult packet_result;
-    packet_result.sent_packet.send_time =
-        packets_in_flight_.front().send_time();
-    packet_result.sent_packet.sequence_number =
-        packets_in_flight_.front().packet_id;
-    packet_result.sent_packet.size = packets_in_flight_.front().packet_size();
 
-    packet_result.receive_time =
-        Timestamp::Micros(delivery_info.receive_time_us);
-    packet_result.arrival_time_offset =
-        time - packet_result.receive_time - one_way_delay_;
-    packet_result.ecn = delivery_info.ecn;
-    packets_in_flight_.pop_front();
-    feedback.packet_feedbacks.push_back(packet_result);
+    auto it = history_.find(delivery_info.packet_id);
+    if (it != history_.end()) {
+      PacketResult packet_result;
+      packet_result.sent_packet.send_time = it->second.info.send_time();
+      packet_result.sent_packet.sequence_number = it->second.info.packet_id;
+      packet_result.sent_packet.size = it->second.info.packet_size();
+      packet_result.sent_with_ect1 = it->second.info.ecn != EcnMarking::kNotEct;
+
+      packet_result.receive_time =
+          Timestamp::Micros(delivery_info.receive_time_us);
+      packet_result.arrival_time_offset =
+          time - packet_result.receive_time - one_way_delay_;
+      packet_result.ecn = delivery_info.ecn;
+      if (it->second.previously_reported_lost) {
+        packet_result.reported_recovered_for_the_first_time = true;
+      }
+      feedback.packet_feedbacks.push_back(packet_result);
+      history_.erase(it);
+    }
   }
+
+  if (max_packet_id_in_bundle.has_value()) {
+    for (auto it = history_.begin();
+         it != history_.end() && it->first < max_packet_id_in_bundle; ++it) {
+      if (!it->second.previously_reported_lost) {
+        it->second.previously_reported_lost = true;
+        PacketResult packet_result;
+        packet_result.sent_packet.send_time = it->second.info.send_time();
+        packet_result.sent_packet.sequence_number = it->second.info.packet_id;
+        packet_result.sent_packet.size = it->second.info.packet_size();
+        packet_result.sent_with_ect1 =
+            it->second.info.ecn != EcnMarking::kNotEct;
+        packet_result.reported_lost_for_the_first_time = true;
+        feedback.packet_feedbacks.push_back(packet_result);
+      }
+    }
+  }
+
   if (feedback.packet_feedbacks.empty()) {
     return std::nullopt;
   }
-  for (const PacketInFlightInfo& in_flight : packets_in_flight_) {
-    feedback.data_in_flight += in_flight.packet_size();
+
+  std::sort(feedback.packet_feedbacks.begin(), feedback.packet_feedbacks.end(),
+            [](const PacketResult& lhs, const PacketResult& rhs) {
+              return lhs.sent_packet.sequence_number <
+                     rhs.sent_packet.sequence_number;
+            });
+
+  for (const auto& [id, tracked] : history_) {
+    feedback.data_in_flight += tracked.info.packet_size();
   }
   feedback.feedback_time = time;
   last_feedback_time_ = time;
