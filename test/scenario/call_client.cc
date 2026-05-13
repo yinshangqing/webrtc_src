@@ -38,7 +38,6 @@
 #include "call/audio_state.h"
 #include "call/call.h"
 #include "call/call_config.h"
-#include "call/packet_receiver.h"
 #include "modules/audio_device/include/test_audio_device.h"
 #include "modules/audio_mixer/audio_mixer_impl.h"
 #include "modules/rtp_rtcp/include/rtp_header_extension_map.h"
@@ -338,9 +337,7 @@ void CallClient::OnPacketReceived(EmulatedIpPacket packet) {
                                           /*undemuxable_packet_handler=*/
                                           [](const RtpPacketReceived& packet) {
                                             RTC_CHECK_NOTREACHED();
-                                            return PacketReceiver::
-                                                UndemuxablePacketResult{
-                                                    .should_retry = false};
+                                            return false;
                                           });
     });
   } else {

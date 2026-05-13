@@ -1793,6 +1793,7 @@ if (rtc_include_tests) {
       "../api/environment",
       "../api/environment:environment_factory",
       "../api/metronome/test:fake_metronome",
+      "../api/task_queue:pending_task_safety_flag",
       "../api/transport/rtp:rtp_source",
       "../api/units:frequency",
       "../api/units:time_delta",
@@ -1824,7 +1825,6 @@ if (rtc_include_tests) {
       "../test/time_controller",
       "//call",
       "//call:call_interfaces",
-      "//call:rtp_interfaces",
       "//third_party/abseil-cpp/absl/memory",
     ]
   }

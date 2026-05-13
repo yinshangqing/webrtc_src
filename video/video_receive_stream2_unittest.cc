@@ -27,6 +27,7 @@
 #include "api/rtp_packet_info.h"
 #include "api/rtp_packet_infos.h"
 #include "api/scoped_refptr.h"
+#include "api/task_queue/pending_task_safety_flag.h"
 #include "api/test/mock_video_decoder.h"
 #include "api/test/mock_video_decoder_factory.h"
 #include "api/test/time_controller.h"
@@ -45,7 +46,6 @@
 #include "api/video/video_sink_interface.h"
 #include "api/video/video_timing.h"
 #include "api/video_codecs/sdp_video_format.h"
-#include "call/rtp_packet_sink_interface.h"
 #include "call/rtp_stream_receiver_controller.h"
 #include "call/video_receive_stream.h"
 #include "common_video/include/corruption_score_calculator.h"
@@ -181,6 +181,13 @@ Timestamp ReceiveTimeForFrame(int id) {
 
 }  // namespace
 
+class DummySinkValidator : public RtpSinkValidator {
+ public:
+  void OnSinkAdded(RtpPacketSinkInterface* sink) override {}
+  void OnSinkRemoved(RtpPacketSinkInterface* sink) override {}
+  bool IsValidSink(RtpPacketSinkInterface* sink) const override { return true; }
+};
+
 class VideoReceiveStream2Test : public ::testing::TestWithParam<bool> {
  public:
   auto DefaultDecodeAction() {
@@ -197,6 +204,11 @@ class VideoReceiveStream2Test : public ::testing::TestWithParam<bool> {
         call_stats_(&env_.clock(), time_controller_.GetMainThread()),
         fake_renderer_(&time_controller_),
         fake_call_(env_),
+        rtp_stream_receiver_controller_(time_controller_.GetMainThread(),
+                                        safety_,
+                                        time_controller_.GetMainThread(),
+                                        safety_,
+                                        &dummy_validator_),
         fake_metronome_(TimeDelta::Millis(16)),
         decode_sync_(&env_.clock(),
                      &fake_metronome_,
@@ -227,7 +239,7 @@ class VideoReceiveStream2Test : public ::testing::TestWithParam<bool> {
   ~VideoReceiveStream2Test() override {
     if (video_receive_stream_) {
       video_receive_stream_->Stop();
-      rtp_receivers_.clear();
+      video_receive_stream_->UnregisterFromTransport();
     }
     time_controller_.AdvanceTime(TimeDelta::Zero());
   }
@@ -256,7 +268,7 @@ class VideoReceiveStream2Test : public ::testing::TestWithParam<bool> {
       std::optional<VideoReceiveStreamInterface::RecordingState> state =
           std::nullopt) {
     if (video_receive_stream_) {
-      rtp_receivers_.clear();
+      video_receive_stream_->UnregisterFromTransport();
       video_receive_stream_ = nullptr;
     }
     timing_ = new VCMTiming(&env_.clock(), env_.field_trials());
@@ -264,11 +276,8 @@ class VideoReceiveStream2Test : public ::testing::TestWithParam<bool> {
         env_, &fake_call_, kDefaultNumCpuCores, &packet_router_, config_.Copy(),
         &call_stats_, absl::WrapUnique(timing_), &nack_periodic_processor_,
         UseMetronome() ? &decode_sync_ : nullptr);
-    for (const SsrcAndSink& sink_info :
-         video_receive_stream_->GetTransportSinks()) {
-      rtp_receivers_.push_back(rtp_stream_receiver_controller_.CreateReceiver(
-          sink_info.ssrc, sink_info.sink));
-    }
+    video_receive_stream_->RegisterWithTransport(
+        &rtp_stream_receiver_controller_);
     if (state)
       video_receive_stream_->SetAndGetRecordingState(std::move(*state), false);
   }
@@ -286,8 +295,10 @@ class VideoReceiveStream2Test : public ::testing::TestWithParam<bool> {
   MockTransport mock_transport_;
   test::RtcpPacketParser rtcp_packet_parser_;
   PacketRouter packet_router_;
+  scoped_refptr<PendingTaskSafetyFlag> safety_ =
+      PendingTaskSafetyFlag::CreateDetached();
+  DummySinkValidator dummy_validator_;
   RtpStreamReceiverController rtp_stream_receiver_controller_;
-  std::vector<std::unique_ptr<RtpStreamReceiverInterface>> rtp_receivers_;
   std::unique_ptr<internal::VideoReceiveStream2> video_receive_stream_;
   VCMTiming* timing_;
   test::FakeMetronome fake_metronome_;

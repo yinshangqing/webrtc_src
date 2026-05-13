@@ -676,16 +676,7 @@ void FakeCall::DeliverRtpPacket(
     OnUndemuxablePacketHandler undemuxable_packet_handler) {
   if (!DeliverPacketInternal(media_type, packet.Ssrc(), packet.Buffer(),
                              packet.arrival_time())) {
-    UndemuxablePacketResult result = undemuxable_packet_handler(packet);
-    if (result.should_retry) {
-      if (result.rtx_ssrc.has_value() && result.ssrc.has_value()) {
-        for (auto receiver : video_receive_streams_) {
-          if (receiver->GetConfig().rtp.remote_ssrc == *result.ssrc) {
-            receiver->UpdateRtxSsrc(*result.rtx_ssrc);
-            break;
-          }
-        }
-      }
+    if (undemuxable_packet_handler(packet)) {
       DeliverPacketInternal(media_type, packet.Ssrc(), packet.Buffer(),
                             packet.arrival_time());
     }

@@ -22,6 +22,8 @@
 #include "api/environment/environment.h"
 #include "api/environment/environment_factory.h"
 #include "api/rtp_headers.h"
+#include "api/scoped_refptr.h"
+#include "api/task_queue/pending_task_safety_flag.h"
 #include "api/units/time_delta.h"
 #include "api/units/timestamp.h"
 #include "api/video/video_codec_type.h"
@@ -67,6 +69,13 @@ class VerifyingMediaStream : public RtpPacketSinkInterface {
   std::list<uint16_t> sequence_numbers_;
 };
 
+class DummySinkValidator : public RtpSinkValidator {
+ public:
+  void OnSinkAdded(RtpPacketSinkInterface* sink) override {}
+  void OnSinkRemoved(RtpPacketSinkInterface* sink) override {}
+  bool IsValidSink(RtpPacketSinkInterface* sink) const override { return true; }
+};
+
 class RtxLoopBackTransport : public Transport {
  public:
   explicit RtxLoopBackTransport(uint32_t rtx_ssrc)
@@ -76,7 +85,12 @@ class RtxLoopBackTransport : public Transport {
         consecutive_drop_end_(0),
         rtx_ssrc_(rtx_ssrc),
         count_rtx_ssrc_(0),
-        module_(nullptr) {}
+        module_(nullptr),
+        stream_receiver_controller_(loop_.task_queue(),
+                                    safety_,
+                                    loop_.task_queue(),
+                                    safety_,
+                                    &dummy_validator_) {}
 
   void SetSendModule(RtpRtcpInterface* rtpRtcpModule) {
     module_ = rtpRtcpModule;
@@ -127,6 +141,10 @@ class RtxLoopBackTransport : public Transport {
   uint32_t rtx_ssrc_;
   int count_rtx_ssrc_;
   RtpRtcpInterface* module_;
+  test::RunLoop loop_;
+  scoped_refptr<PendingTaskSafetyFlag> safety_ =
+      PendingTaskSafetyFlag::CreateDetached();
+  DummySinkValidator dummy_validator_;
   RtpStreamReceiverController stream_receiver_controller_;
   std::set<uint16_t> expected_sequence_numbers_;
 };

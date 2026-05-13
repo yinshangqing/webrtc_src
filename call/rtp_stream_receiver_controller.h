@@ -13,7 +13,10 @@
 #include <cstdint>
 #include <memory>
 
+#include "api/scoped_refptr.h"
 #include "api/sequence_checker.h"
+#include "api/task_queue/pending_task_safety_flag.h"
+#include "api/task_queue/task_queue_base.h"
 #include "call/rtp_demuxer.h"
 #include "call/rtp_stream_receiver_controller_interface.h"
 #include "modules/rtp_rtcp/include/recovered_packet_receiver.h"
@@ -23,6 +26,14 @@ namespace webrtc {
 
 class RtpPacketReceived;
 
+class RtpSinkValidator {
+ public:
+  virtual ~RtpSinkValidator() = default;
+  virtual void OnSinkAdded(RtpPacketSinkInterface* sink) = 0;
+  virtual void OnSinkRemoved(RtpPacketSinkInterface* sink) = 0;
+  virtual bool IsValidSink(RtpPacketSinkInterface* sink) const = 0;
+};
+
 // This class represents the RTP receive parsing and demuxing, for a
 // single RTP session.
 // TODO(bugs.webrtc.org/7135): Add RTCP processing, we should aim to terminate
@@ -30,7 +41,12 @@ class RtpPacketReceived;
 class RtpStreamReceiverController : public RtpStreamReceiverControllerInterface,
                                     public RecoveredPacketReceiver {
  public:
-  RtpStreamReceiverController();
+  RtpStreamReceiverController(
+      TaskQueueBase* network_thread,
+      scoped_refptr<PendingTaskSafetyFlag> network_safety,
+      TaskQueueBase* worker_thread,
+      scoped_refptr<PendingTaskSafetyFlag> worker_safety,
+      RtpSinkValidator* sink_validator);
   ~RtpStreamReceiverController() override;
 
   // Implements RtpStreamReceiverControllerInterface.
@@ -46,6 +62,8 @@ class RtpStreamReceiverController : public RtpStreamReceiverControllerInterface,
   // Implements RecoveredPacketReceiver.
   // Responsible for demuxing recovered FLEXFEC packets.
   void OnRecoveredPacket(const RtpPacketReceived& packet) override;
+
+  void DisconnectFromNetworkThread();
 
   bool IsEmpty() const;
 
@@ -63,21 +81,15 @@ class RtpStreamReceiverController : public RtpStreamReceiverControllerInterface,
     RtpPacketSinkInterface* const sink_;
   };
 
-  // Thread-safe wrappers for the corresponding RtpDemuxer methods.
   bool AddSink(uint32_t ssrc, RtpPacketSinkInterface* sink);
   bool RemoveSink(const RtpPacketSinkInterface* sink);
 
-  // TODO(bugs.webrtc.org/11993): We expect construction and all methods to be
-  // called on the same thread/tq. Currently this is the worker thread
-  // (including OnRtpPacket) but a more natural fit would be the network thread.
-  // Using a sequence checker to ensure that usage is correct but at the same
-  // time not require a specific thread/tq, an instance of this class + the
-  // associated functionality should be easily moved from one execution context
-  // to another (i.e. when network packets don't hop to the worker thread inside
-  // of Call).
+  TaskQueueBase* const network_thread_;
+  scoped_refptr<PendingTaskSafetyFlag> const network_safety_;
+  TaskQueueBase* const worker_thread_;
+  scoped_refptr<PendingTaskSafetyFlag> const worker_safety_;
+  RtpSinkValidator* const sink_validator_;
   SequenceChecker demuxer_sequence_;
-  // At this level the demuxer is only configured to demux by SSRC, so don't
-  // worry about MIDs (MIDs are handled by upper layers).
   RtpDemuxer demuxer_ RTC_GUARDED_BY(&demuxer_sequence_){false /*use_mid*/};
 };
 

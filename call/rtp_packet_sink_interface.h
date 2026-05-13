@@ -10,8 +10,6 @@
 #ifndef CALL_RTP_PACKET_SINK_INTERFACE_H_
 #define CALL_RTP_PACKET_SINK_INTERFACE_H_
 
-#include <cstdint>
-
 namespace webrtc {
 
 class RtpPacketReceived;
@@ -21,11 +19,6 @@ class RtpPacketSinkInterface {
  public:
   virtual ~RtpPacketSinkInterface() = default;
   virtual void OnRtpPacket(const RtpPacketReceived& packet) = 0;
-};
-
-struct SsrcAndSink {
-  uint32_t ssrc;
-  RtpPacketSinkInterface* sink;
 };
 
 }  // namespace webrtc

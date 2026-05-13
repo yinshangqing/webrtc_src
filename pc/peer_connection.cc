@@ -3101,9 +3101,7 @@ PeerConnection::InitializeUnDemuxablePacketHandler() {
     call_ptr_->Receiver()->DeliverRtpPacket(
         MediaType::ANY, parsed_packet,
         /*undemuxable_packet_handler=*/
-        [](const RtpPacketReceived& packet) {
-          return PacketReceiver::UndemuxablePacketResult{.should_retry = false};
-        });
+        [](const RtpPacketReceived& packet) { return false; });
   };
 }
 

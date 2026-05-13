@@ -200,7 +200,7 @@ void RtpReplayer::ReplayPackets(
         MediaType::VIDEO, std::move(received_packet),
         [&](const RtpPacketReceived& parsed_packet) {
           RTC_LOG(LS_ERROR) << "Unknown SSRC: " << parsed_packet.Ssrc();
-          return PacketReceiver::UndemuxablePacketResult{.should_retry = false};
+          return false;
         });
   }
 }

@@ -74,11 +74,8 @@ class FakeNetworkPipeTest : public ::testing::Test {
       packet.SetSequenceNumber(i);
       packet.set_arrival_time(fake_clock_.CurrentTime());
       RTC_DCHECK_EQ(packet.Buffer().size(), packet_size);
-      pipe->DeliverRtpPacket(
-          MediaType::ANY, std::move(packet), [](const RtpPacketReceived&) {
-            return PacketReceiver::UndemuxablePacketResult{.should_retry =
-                                                               false};
-          });
+      pipe->DeliverRtpPacket(MediaType::ANY, std::move(packet),
+                             [](const RtpPacketReceived&) { return false; });
     }
   }
 
@@ -452,10 +449,8 @@ TEST_F(FakeNetworkPipeTest, DeliverRtpPacketSetsCorrectArrivalTime) {
   Timestamp send_time = fake_clock_.CurrentTime();
   RtpPacketReceived packet(nullptr, send_time);
   packet.SetExtension<TransportSequenceNumber>(123);
-  pipe->DeliverRtpPacket(
-      MediaType::VIDEO, std::move(packet), [](const RtpPacketReceived&) {
-        return PacketReceiver::UndemuxablePacketResult{.should_retry = false};
-      });
+  pipe->DeliverRtpPacket(MediaType::VIDEO, std::move(packet),
+                         [](const RtpPacketReceived&) { return false; });
 
   // Advance the network delay to get the first packet.
   fake_clock_.AdvanceTimeMilliseconds(config.queue_delay_ms);
@@ -479,10 +474,8 @@ TEST_F(FakeNetworkPipeTest, DeliverRtpPacketPropagatesExtensions) {
 
   RtpPacketReceived packet(&extension_map, fake_clock_.CurrentTime());
   packet.SetExtension<TransportSequenceNumber>(123);
-  pipe->DeliverRtpPacket(
-      MediaType::VIDEO, std::move(packet), [](const RtpPacketReceived&) {
-        return PacketReceiver::UndemuxablePacketResult{.should_retry = false};
-      });
+  pipe->DeliverRtpPacket(MediaType::VIDEO, std::move(packet),
+                         [](const RtpPacketReceived&) { return false; });
 
   // Advance the network delay to get the first packet.
   fake_clock_.AdvanceTimeMilliseconds(config.queue_delay_ms);

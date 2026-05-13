@@ -197,6 +197,7 @@ if (rtc_include_tests) {
       "../api/environment",
       "../api/environment:environment_factory",
       "../api/task_queue",
+      "../api/task_queue:pending_task_safety_flag",
       "../api/task_queue/test:mock_task_queue_base",
       "../api/transport:bitrate_settings",
       "../api/transport:network_control",

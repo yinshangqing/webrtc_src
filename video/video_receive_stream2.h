@@ -128,7 +128,14 @@ class VideoReceiveStream2
   // destruction on the network thread could be made the default.
   ~VideoReceiveStream2() override;
 
-  std::vector<SsrcAndSink> GetTransportSinks();
+  // Called on `packet_sequence_checker_` to register/unregister with the
+  // network transport.
+  void RegisterWithTransport(
+      RtpStreamReceiverControllerInterface* receiver_controller);
+  // If registration has previously been done (via `RegisterWithTransport`) then
+  // `UnregisterFromTransport` must be called prior to destruction, on the
+  // network thread.
+  void UnregisterFromTransport();
 
   // Accessor for the a/v sync group. This value may change and the caller
   // must be on the packet delivery thread.
@@ -139,7 +146,7 @@ class VideoReceiveStream2
   uint32_t remote_ssrc() const { return config_.rtp.remote_ssrc; }
   // RTX ssrc can be updated.
   uint32_t rtx_ssrc() const {
-    RTC_DCHECK_RUN_ON(&worker_sequence_checker_);
+    RTC_DCHECK_RUN_ON(&packet_sequence_checker_);
     return updated_rtx_ssrc_.value_or(config_.rtp.rtx_ssrc);
   }
 
@@ -299,9 +306,19 @@ class VideoReceiveStream2
 
   const std::unique_ptr<VideoStreamBufferController> buffer_;
 
-  std::unique_ptr<RtxReceiveStream> rtx_receive_stream_;
+  // `receiver_controller_` is valid from when RegisterWithTransport is invoked
+  //  until UnregisterFromTransport.
+  RtpStreamReceiverControllerInterface* receiver_controller_
+      RTC_GUARDED_BY(packet_sequence_checker_) = nullptr;
+
+  std::unique_ptr<RtpStreamReceiverInterface> media_receiver_
+      RTC_GUARDED_BY(packet_sequence_checker_);
+  std::unique_ptr<RtxReceiveStream> rtx_receive_stream_
+      RTC_GUARDED_BY(packet_sequence_checker_);
   std::optional<uint32_t> updated_rtx_ssrc_
-      RTC_GUARDED_BY(worker_sequence_checker_);
+      RTC_GUARDED_BY(packet_sequence_checker_);
+  std::unique_ptr<RtpStreamReceiverInterface> rtx_receiver_
+      RTC_GUARDED_BY(packet_sequence_checker_);
 
   // Whenever we are in an undecodable state (stream has just started or due to
   // a decoding error) we require a keyframe to restart the stream.

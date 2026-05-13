@@ -41,7 +41,7 @@
 #include "audio/conversion.h"
 #include "call/audio_state.h"
 #include "call/rtp_config.h"
-#include "call/rtp_packet_sink_interface.h"
+#include "call/rtp_stream_receiver_controller_interface.h"
 #include "call/syncable.h"
 #include "rtc_base/checks.h"
 #include "rtc_base/logging.h"
@@ -147,8 +147,17 @@ AudioReceiveStreamImpl::~AudioReceiveStreamImpl() {
   channel_receive_->ResetReceiverCongestionControlObjects();
 }
 
-std::vector<SsrcAndSink> AudioReceiveStreamImpl::GetTransportSinks() {
-  return {{remote_ssrc(), channel_receive_.get()}};
+void AudioReceiveStreamImpl::RegisterWithTransport(
+    RtpStreamReceiverControllerInterface* receiver_controller) {
+  RTC_DCHECK_RUN_ON(&packet_sequence_checker_);
+  RTC_DCHECK(!rtp_stream_receiver_);
+  rtp_stream_receiver_ = receiver_controller->CreateReceiver(
+      remote_ssrc(), channel_receive_.get());
+}
+
+void AudioReceiveStreamImpl::UnregisterFromTransport() {
+  RTC_DCHECK_RUN_ON(&packet_sequence_checker_);
+  rtp_stream_receiver_.reset();
 }
 
 void AudioReceiveStreamImpl::ReconfigureForTesting(
