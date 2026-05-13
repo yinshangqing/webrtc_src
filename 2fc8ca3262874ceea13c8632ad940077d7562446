@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "6be32443_9a0fa36f",
+        "filename": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+        "patchSetId": 6
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-05-13T07:55:26Z",
+      "side": 1,
+      "message": "good catch - yes, especially data_in_flight thus is wrong.",
+      "parentUuid": "efe8e777_659cc81e",
+      "range": {
+        "startLine": 174,
+        "startChar": 0,
+        "endLine": 174,
+        "endChar": 25
+      },
+      "revId": "2fc8ca3262874ceea13c8632ad940077d7562446",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2fe3cb47_e8e1f1c7",
         "filename": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
         "patchSetId": 6
@@ -54,6 +78,30 @@
       "writtenOn": "2026-05-12T12:24:44Z",
       "side": 1,
       "message": "This is the unwrapped sequence number, right?",
+      "range": {
+        "startLine": 201,
+        "startChar": 0,
+        "endLine": 201,
+        "endChar": 54
+      },
+      "revId": "2fc8ca3262874ceea13c8632ad940077d7562446",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f36515fa_d6e8d291",
+        "filename": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+        "patchSetId": 6
+      },
+      "lineNbr": 201,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-05-13T07:55:26Z",
+      "side": 1,
+      "message": "here it is next_packet_id_ a 64bit int starting from 0.",
+      "parentUuid": "2fe3cb47_e8e1f1c7",
       "range": {
         "startLine": 201,
         "startChar": 0,
