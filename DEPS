@@ -15,7 +15,7 @@ vars = {
   # chromium waterfalls. More info at: crbug.com/570091.
   'checkout_configuration': 'default',
   'checkout_instrumented_libraries': 'checkout_linux and checkout_configuration == "default"',
-  'chromium_revision': '15ef0750482972d738ff7b8d278950ff3d02ee29',
+  'chromium_revision': '8a10b26088659327c1f59a1a5918db83a8ab5f54',
 
   # Fetch the prebuilt binaries for llvm-cov and llvm-profdata. Needed to
   # process the raw profiles produced by instrumented targets (built with
@@ -71,22 +71,22 @@ vars = {
 
 deps = {
   'src/build':
-    'https://chromium.googlesource.com/chromium/src/build@f2d803213d76333b61c935bb7d589d342834520f',
+    'https://chromium.googlesource.com/chromium/src/build@1c523b677f89c4e93f3b724cc4123b65b1861f98',
   'src/buildtools':
-    'https://chromium.googlesource.com/chromium/src/buildtools@c389d23aa69eb752f185e40215649bcf9d2e6527',
+    'https://chromium.googlesource.com/chromium/src/buildtools@e02cdb14865af8d4faa9f4c7782e05a28f139c17',
   # Gradle 6.6.1. Used for testing Android Studio project generation for WebRTC.
   'src/examples/androidtests/third_party/gradle': {
     'url': 'https://chromium.googlesource.com/external/github.com/gradle/gradle.git@f2d1fb54a951d8b11d25748e4711bec8d128d7e3',
     'condition': 'checkout_android',
   },
   'src/ios': {
-    'url': 'https://chromium.googlesource.com/chromium/src/ios@622842bf858013dc4aabe8be126dd1056062408d',
+    'url': 'https://chromium.googlesource.com/chromium/src/ios@b7696213e4daecf11de589b5fad0d19d3de3e4e6',
     'condition': 'checkout_ios',
   },
   'src/testing':
     'https://chromium.googlesource.com/chromium/src/testing@4f9c197cb09282b7101463eba685d38957fb3ca2',
   'src/third_party':
-    'https://chromium.googlesource.com/chromium/src/third_party@a030eb2fbb9cacc59399eb89532a197be6be80ed',
+    'https://chromium.googlesource.com/chromium/src/third_party@cf0fc73c3a30c6d8c99271592aed753779139a32',
 
   'src/buildtools/third_party/mold/cipd': {
       'packages': [
@@ -680,7 +680,7 @@ deps = {
     'condition': 'checkout_android',
   },
   'src/tools':
-    'https://chromium.googlesource.com/chromium/src/tools@fe8f07d8190e39def788af905116ced756e87b01',
+    'https://chromium.googlesource.com/chromium/src/tools@e758104155d19af1f085288ce24a0d5fa64743f9',
 
   'src/third_party/espresso': {
       'packages': [
