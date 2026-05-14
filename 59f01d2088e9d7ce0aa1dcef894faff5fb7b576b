@@ -33,6 +33,128 @@
       "message": "Tommi, I saw you want to be on this bug too? ;-)",
       "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8b0fd7a8_ffefad58",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-14T07:22:08Z",
+      "side": 1,
+      "message": "nice! - lgtm % suggestions",
+      "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d909565a_5bbdfe66",
+        "filename": "pc/srtp_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-14T07:22:08Z",
+      "side": 1,
+      "message": "can we define kSrtpErrorCodeBoundary like this?\n```\nconstexpr int kSrtpErrorCodeBoundary \u003d srtp_err_status_cryptex_err + 1;\n```\n\nIf 29 is absolutely required, we could also have an additional static_assert to catch when things are out of sync.",
+      "fixSuggestions": [
+        {
+          "fixId": "e065f286_a28fd02f",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/srtp_session.cc",
+              "range": {
+                "startLine": 147,
+                "startChar": 0,
+                "endLine": 150,
+                "endChar": 0
+              },
+              "replacement": "// RTC_HISTOGRAM_ENUMERATION.\nconstexpr int kSrtpErrorCodeBoundary \u003d srtp_err_status_cryptex_err + 1;\n"
+            }
+          ]
+        }
+      ],
+      "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f49013b_8ef759d8",
+        "filename": "pc/srtp_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 168,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-14T07:22:08Z",
+      "side": 1,
+      "message": "As is, use_cryptex_ and require_cryptex_ will be set to the param values regardless of what `srtp_set_stream_use_cryptex` returns which could result in an inconsistent state and it\u0027s also not clear what the caller could do about it. \n\nGiven that the member variables are allowed to be set when `session_` hasn\u0027t been initialized, I wonder if instead of returning false, there should be a `RTC_CHECK_EQ(err, srtp_err_status_ok)` where srtp_set_stream_use_cryptex is called? (in UseCryptex and DoSetKey)",
+      "fixSuggestions": [
+        {
+          "fixId": "291d3261_6111baf7",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/srtp_session.cc",
+              "range": {
+                "startLine": 174,
+                "startChar": 0,
+                "endLine": 177,
+                "endChar": 0
+              },
+              "replacement": "    // If session_ is active, srtp_set_stream_use_cryptex must succeed\n    // to keep the libsrtp state consistent with use_cryptex_.\n    RTC_CHECK_EQ(err, srtp_err_status_ok)\n        \u003c\u003c \"Failed to set SRTP stream use cryptex, err\u003d\" \u003c\u003c err;\n"
+            }
+          ]
+        }
+      ],
+      "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "447e84b9_0e5a67bf",
+        "filename": "pc/srtp_session.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-14T07:22:08Z",
+      "side": 1,
+      "message": "can we guard these with `thread_checker_`? Since we\u0027re introducing them it would be nice to start out with setting an example for the other member variables.",
+      "fixSuggestions": [
+        {
+          "fixId": "b99a35db_173f9b2b",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/srtp_session.h",
+              "range": {
+                "startLine": 125,
+                "startChar": 0,
+                "endLine": 127,
+                "endChar": 0
+              },
+              "replacement": "  bool use_cryptex_ RTC_GUARDED_BY(thread_checker_) \u003d false;\n  bool require_cryptex_ RTC_GUARDED_BY(thread_checker_) \u003d false;\n"
+            }
+          ]
+        }
+      ],
+      "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
