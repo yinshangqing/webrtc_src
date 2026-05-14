@@ -89,6 +89,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "816e927e_54c38edf",
+        "filename": "pc/srtp_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 7755
+      },
+      "writtenOn": "2026-05-14T10:37:22Z",
+      "side": 1,
+      "message": "but that will require a three step upgrade for libSRTP, first deactivating, then rolling, then reactivating? libsrtp upgrade are rare and since the DEP comes via chromium one can not easily chain three CLs.",
+      "parentUuid": "d909565a_5bbdfe66",
+      "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3f49013b_8ef759d8",
         "filename": "pc/srtp_session.cc",
         "patchSetId": 3
@@ -124,6 +142,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "db2fbb35_aee75b89",
+        "filename": "pc/srtp_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 168,
+      "author": {
+        "id": 7755
+      },
+      "writtenOn": "2026-05-14T10:37:22Z",
+      "side": 1,
+      "message": "Can\u0027t happen, as my minion read for me:\nsrtp_set_stream_use_cryptex returns srtp_err_status_bad_param in these cases (from srtp/srtp.c:5136):\n\n  1. session \u003d\u003d NULL or ssrc \u003d\u003d NULL (srtp.c:5142)\n  2. ssrc-\u003etype \u003d\u003d ssrc_specific and no stream is found for the given SSRC (srtp.c:5149) — i.e. the SSRC isn\u0027t registered in the session\n  3. ssrc-\u003etype \u003d\u003d ssrc_any_inbound or ssrc_any_outbound but the session has no stream template (session-\u003estream_template \u003d\u003d NULL) (srtp.c:5158) — i.e. the session was created without a wildcard/template policy\n  4. ssrc-\u003etype is anything other than ssrc_specific, ssrc_any_inbound, or ssrc_any_outbound (e.g. ssrc_undefined) (srtp.c:5167)\n\n\nAnd my take:\nThe first is what we guard against, 2/3/4 is not how we use libsrtp. DCHECK, moving the variables later avoids the desync and returning false will bubble up the chain.",
+      "parentUuid": "3f49013b_8ef759d8",
+      "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "447e84b9_0e5a67bf",
         "filename": "pc/srtp_session.h",
         "patchSetId": 3
@@ -153,6 +189,24 @@
           ]
         }
       ],
+      "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7927a84b_5e378ef0",
+        "filename": "pc/srtp_session.h",
+        "patchSetId": 3
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 7755
+      },
+      "writtenOn": "2026-05-14T10:37:22Z",
+      "side": 1,
+      "message": "Rebased on https://webrtc-review.googlesource.com/c/src/+/472380. I asked for a merge resolution, claude added these guards and then the thread checker all by itself.",
+      "parentUuid": "447e84b9_0e5a67bf",
       "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
