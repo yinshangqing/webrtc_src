@@ -105,6 +105,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "caad9717_3c782680",
+        "filename": "pc/srtp_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-14T10:58:10Z",
+      "side": 1,
+      "message": "in that case, as is sgtm 😊",
+      "parentUuid": "816e927e_54c38edf",
+      "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3f49013b_8ef759d8",
@@ -154,6 +172,24 @@
       "side": 1,
       "message": "Can\u0027t happen, as my minion read for me:\nsrtp_set_stream_use_cryptex returns srtp_err_status_bad_param in these cases (from srtp/srtp.c:5136):\n\n  1. session \u003d\u003d NULL or ssrc \u003d\u003d NULL (srtp.c:5142)\n  2. ssrc-\u003etype \u003d\u003d ssrc_specific and no stream is found for the given SSRC (srtp.c:5149) — i.e. the SSRC isn\u0027t registered in the session\n  3. ssrc-\u003etype \u003d\u003d ssrc_any_inbound or ssrc_any_outbound but the session has no stream template (session-\u003estream_template \u003d\u003d NULL) (srtp.c:5158) — i.e. the session was created without a wildcard/template policy\n  4. ssrc-\u003etype is anything other than ssrc_specific, ssrc_any_inbound, or ssrc_any_outbound (e.g. ssrc_undefined) (srtp.c:5167)\n\n\nAnd my take:\nThe first is what we guard against, 2/3/4 is not how we use libsrtp. DCHECK, moving the variables later avoids the desync and returning false will bubble up the chain.",
       "parentUuid": "3f49013b_8ef759d8",
+      "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b36d3e9_b13c43eb",
+        "filename": "pc/srtp_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 168,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-14T10:58:10Z",
+      "side": 1,
+      "message": "sounds good - changes lgtm",
+      "parentUuid": "db2fbb35_aee75b89",
       "revId": "59f01d2088e9d7ce0aa1dcef894faff5fb7b576b",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
