@@ -107,6 +107,31 @@ RtpFrameObject::RtpFrameObject(
                                   : -1;
   timing_.flags = timing.flags;
   is_last_spatial_layer = markerBit;
+
+  if (rtp_video_header_.generic.has_value()) {
+    const auto& generic = *rtp_video_header_.generic;
+    if (!generic.chain_diffs.empty() &&
+        !generic.decode_target_indications.empty()) {
+      bool all_switch_or_absent = true;
+      for (DecodeTargetIndication dti : generic.decode_target_indications) {
+        if (dti == DecodeTargetIndication::kRequired ||
+            dti == DecodeTargetIndication::kDiscardable) {
+          all_switch_or_absent = false;
+          break;
+        }
+      }
+      if (all_switch_or_absent) {
+        bool all_chains_zero = true;
+        for (int diff : generic.chain_diffs) {
+          if (diff != 0) {
+            all_chains_zero = false;
+            break;
+          }
+        }
+        is_dd_recovery_point = all_chains_zero;
+      }
+    }
+  }
 }
 
 RtpFrameObject::~RtpFrameObject() {}

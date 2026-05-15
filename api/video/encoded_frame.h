@@ -97,6 +97,9 @@ class EncodedFrame : public EncodedImage {
   // Is this subframe the last one in the superframe (In RTP stream that would
   // mean that the last packet has a marker bit set).
   bool is_last_spatial_layer = true;
+  // True if the DD signals all decode targets kSwitch/kNotPresent and all
+  // chain_diffs == 0, indicating an independently decodable GDR recovery point.
+  bool is_dd_recovery_point = false;
 
  protected:
   // TODO(https://bugs.webrtc.org/9378): Move RTP specifics down into a

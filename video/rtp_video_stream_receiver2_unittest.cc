@@ -1362,6 +1362,22 @@ class RtpVideoStreamReceiver2DependencyDescriptorTest
     return stream_structure;
   }
 
+  // Stream structure with one chain, suitable for testing GDR recovery points.
+  // Templates: [0] keyframe, [1] delta, [2] P-frame recovery, [3] Required DTI.
+  static FrameDependencyStructure CreateGdrStreamStructure() {
+    FrameDependencyStructure s;
+    s.num_decode_targets = 1;
+    s.num_chains = 1;
+    s.decode_target_protected_by_chain = {0};
+    s.templates = {
+        FrameDependencyTemplate().Dtis("S").ChainDiffs({0}),
+        FrameDependencyTemplate().Dtis("S").FrameDiffs({1}).ChainDiffs({1}),
+        FrameDependencyTemplate().Dtis("S").FrameDiffs({1}).ChainDiffs({0}),
+        FrameDependencyTemplate().Dtis("R").FrameDiffs({1}).ChainDiffs({0}),
+    };
+    return s;
+  }
+
   void InjectPacketWith(const FrameDependencyStructure& stream_structure,
                         const DependencyDescriptor& dependency_descriptor) {
     const std::vector<uint8_t> data = {0, 1, 2, 3, 4};
@@ -1614,6 +1630,98 @@ TEST_F(RtpVideoStreamReceiver2DependencyDescriptorTest,
   InjectPacketWith(stream_structure3, deltaframe3_descriptor);
   InjectPacketWith(stream_structure2, keyframe2_descriptor);
   InjectPacketWith(stream_structure3, keyframe3_descriptor);
+}
+
+// Tests for is_dd_recovery_point propagation through
+// ParseGenericDependenciesExtension.
+
+TEST_F(RtpVideoStreamReceiver2DependencyDescriptorTest,
+       GdrPFrameWithZeroChainDiffSetsIsDdRecoveryPoint) {
+  FrameDependencyStructure stream_structure = CreateGdrStreamStructure();
+
+  DependencyDescriptor keyframe_descriptor;
+  keyframe_descriptor.attached_structure =
+      std::make_unique<FrameDependencyStructure>(stream_structure);
+  keyframe_descriptor.frame_dependencies = stream_structure.templates[0];
+  keyframe_descriptor.frame_number = 1;
+  EXPECT_CALL(mock_on_complete_frame_callback_, DoOnCompleteFrame);
+  InjectPacketWith(stream_structure, keyframe_descriptor);
+
+  // P-frame with chain_diff=0 and DTI=kSwitch: GDR recovery point.
+  DependencyDescriptor recovery_descriptor;
+  recovery_descriptor.frame_dependencies = stream_structure.templates[2];
+  recovery_descriptor.frame_number = 2;
+  EXPECT_CALL(mock_on_complete_frame_callback_, DoOnCompleteFrame)
+      .WillOnce([](EncodedFrame* frame) {
+        EXPECT_TRUE(frame->is_dd_recovery_point);
+      });
+  InjectPacketWith(stream_structure, recovery_descriptor);
+}
+
+TEST_F(RtpVideoStreamReceiver2DependencyDescriptorTest,
+       DeltaFrameWithNonZeroChainDiffNotIsDdRecoveryPoint) {
+  FrameDependencyStructure stream_structure = CreateGdrStreamStructure();
+
+  DependencyDescriptor keyframe_descriptor;
+  keyframe_descriptor.attached_structure =
+      std::make_unique<FrameDependencyStructure>(stream_structure);
+  keyframe_descriptor.frame_dependencies = stream_structure.templates[0];
+  keyframe_descriptor.frame_number = 1;
+  EXPECT_CALL(mock_on_complete_frame_callback_, DoOnCompleteFrame);
+  InjectPacketWith(stream_structure, keyframe_descriptor);
+
+  DependencyDescriptor delta_descriptor;
+  delta_descriptor.frame_dependencies = stream_structure.templates[1];
+  delta_descriptor.frame_number = 2;
+  EXPECT_CALL(mock_on_complete_frame_callback_, DoOnCompleteFrame)
+      .WillOnce([](EncodedFrame* frame) {
+        EXPECT_FALSE(frame->is_dd_recovery_point);
+      });
+  InjectPacketWith(stream_structure, delta_descriptor);
+}
+
+TEST_F(RtpVideoStreamReceiver2DependencyDescriptorTest,
+       FrameWithRequiredDtiNotIsDdRecoveryPoint) {
+  FrameDependencyStructure stream_structure = CreateGdrStreamStructure();
+
+  DependencyDescriptor keyframe_descriptor;
+  keyframe_descriptor.attached_structure =
+      std::make_unique<FrameDependencyStructure>(stream_structure);
+  keyframe_descriptor.frame_dependencies = stream_structure.templates[0];
+  keyframe_descriptor.frame_number = 1;
+  EXPECT_CALL(mock_on_complete_frame_callback_, DoOnCompleteFrame);
+  InjectPacketWith(stream_structure, keyframe_descriptor);
+
+  // chain_diff=0 but DTI=kRequired: not a recovery point.
+  DependencyDescriptor required_dti_descriptor;
+  required_dti_descriptor.frame_dependencies = stream_structure.templates[3];
+  required_dti_descriptor.frame_number = 2;
+  EXPECT_CALL(mock_on_complete_frame_callback_, DoOnCompleteFrame)
+      .WillOnce([](EncodedFrame* frame) {
+        EXPECT_FALSE(frame->is_dd_recovery_point);
+      });
+  InjectPacketWith(stream_structure, required_dti_descriptor);
+}
+
+TEST_F(RtpVideoStreamReceiver2Test,
+       FrameWithoutDdExtensionNotIsDdRecoveryPoint) {
+  rtp_video_stream_receiver_->StartReceive();
+  const std::vector<uint8_t> data = {0, 1, 2, 3, 4};
+  CopyOnWriteBuffer payload(data.data(), data.size());
+  RtpPacketReceived rtp_packet;
+  rtp_packet.SetPayloadType(kPayloadType);
+  rtp_packet.SetSequenceNumber(1);
+  rtp_packet.SetMarker(true);
+  RTPVideoHeader video_header =
+      GetGenericVideoHeader(VideoFrameType::kVideoFrameKey);
+  mock_on_complete_frame_callback_.AppendExpectedBitstream(data.data(),
+                                                           data.size());
+  EXPECT_CALL(mock_on_complete_frame_callback_, DoOnCompleteFrame)
+      .WillOnce([](EncodedFrame* frame) {
+        EXPECT_FALSE(frame->is_dd_recovery_point);
+      });
+  rtp_video_stream_receiver_->OnReceivedPayloadData(payload, rtp_packet,
+                                                    video_header, 0);
 }
 
 TEST_F(RtpVideoStreamReceiver2Test, TransformFrame) {

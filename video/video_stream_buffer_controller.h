@@ -123,6 +123,10 @@ class VideoStreamBufferController {
   InterFrameDelayVariationCalculator ifdv_calculator_
       RTC_GUARDED_BY(&worker_sequence_checker_);
   bool keyframe_required_ RTC_GUARDED_BY(&worker_sequence_checker_) = false;
+  // False until the first true keyframe is decoded. DD recovery points are only
+  // accepted as keyframe substitutes once this is false (i.e. not cold start).
+  bool waiting_for_first_keyframe_ RTC_GUARDED_BY(&worker_sequence_checker_) =
+      true;
   std::unique_ptr<FrameBuffer> buffer_
       RTC_GUARDED_BY(&worker_sequence_checker_);
   FrameDecodeTiming decode_timing_ RTC_GUARDED_BY(&worker_sequence_checker_);

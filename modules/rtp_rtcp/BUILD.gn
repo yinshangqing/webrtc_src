@@ -538,6 +538,7 @@ if (rtc_include_tests) {
       "source/flexfec_header_reader_writer_unittest.cc",
       "source/flexfec_receiver_unittest.cc",
       "source/flexfec_sender_unittest.cc",
+      "source/frame_object_unittest.cc",
       "source/leb128_unittest.cc",
       "source/nack_rtx_unittest.cc",
       "source/ntp_time_util_unittest.cc",

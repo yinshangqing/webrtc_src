@@ -802,6 +802,121 @@ TEST_P(VideoStreamBufferControllerTest,
   EXPECT_THAT(WaitForFrameOrTimeout(kFps30Delay), Frame(test::WithId(10)));
 }
 
+TEST_P(VideoStreamBufferControllerTest,
+       DdRecoveryPointBlockedDuringColdStartReleasedAfterPacketLoss) {
+  StartNextDecodeForceKeyframe();
+  time_controller_.AdvanceTime(TimeDelta::Millis(50));
+
+  // During cold start a recovery point must not substitute for a true keyframe.
+  auto recovery_frame =
+      test::FakeFrameBuilder().Id(1).Time(kFps30Rtp).AsLast().Refs({0}).Build();
+  recovery_frame->is_dd_recovery_point = true;
+  buffer_->InsertFrame(std::move(recovery_frame));
+  EXPECT_THAT(WaitForFrameOrTimeout(TimeDelta::Zero()), Eq(std::nullopt));
+
+  // True keyframe arrives: released first (lower RTP timestamp), frame 0 enters
+  // decoded history, waiting_for_first_keyframe_ transitions to false.
+  buffer_->InsertFrame(test::FakeFrameBuilder().Id(0).Time(0).AsLast().Build());
+  EXPECT_THAT(WaitForFrameOrTimeout(TimeDelta::Zero()), Frame(test::WithId(0)));
+
+  // Old recovery frame (frame 1) consumed via normal decode; clears the buffer.
+  StartNextDecode();
+  EXPECT_THAT(WaitForFrameOrTimeout(kFps30Delay), Frame(test::WithId(1)));
+
+  // Simulate packet loss, then a fresh recovery frame must be released
+  // immediately.
+  StartNextDecode();
+  StartNextDecodeForceKeyframe();
+  time_controller_.AdvanceTime(kFps30Delay);
+  auto new_recovery = test::FakeFrameBuilder()
+                          .Id(2)
+                          .Time(2 * kFps30Rtp)
+                          .AsLast()
+                          .Refs({1})
+                          .Build();
+  new_recovery->is_dd_recovery_point = true;
+  buffer_->InsertFrame(std::move(new_recovery));
+  EXPECT_THAT(WaitForFrameOrTimeout(TimeDelta::Zero()), Frame(test::WithId(2)));
+}
+
+TEST_P(VideoStreamBufferControllerTest,
+       DdRecoveryPointReleasedAfterPacketLoss) {
+  // Receive initial keyframe to move out of cold-start state.
+  StartNextDecodeForceKeyframe();
+  time_controller_.AdvanceTime(TimeDelta::Millis(50));
+  buffer_->InsertFrame(test::FakeFrameBuilder().Id(0).Time(0).AsLast().Build());
+  EXPECT_THAT(WaitForFrameOrTimeout(TimeDelta::Zero()), Frame(test::WithId(0)));
+
+  // Simulate packet loss: decoder requests keyframe again.
+  StartNextDecode();
+  StartNextDecodeForceKeyframe();
+  time_controller_.AdvanceTime(kFps30Delay);
+
+  // DD recovery point P-frame (references the decoded keyframe).
+  auto recovery_frame =
+      test::FakeFrameBuilder().Id(1).Time(kFps30Rtp).AsLast().Refs({0}).Build();
+  recovery_frame->is_dd_recovery_point = true;
+  buffer_->InsertFrame(std::move(recovery_frame));
+
+  // Must be released immediately to break the PLI storm.
+  EXPECT_THAT(WaitForFrameOrTimeout(TimeDelta::Zero()), Frame(test::WithId(1)));
+}
+
+TEST_P(VideoStreamBufferControllerTest,
+       PlainDeltaFrameNotReleasedAfterPacketLoss) {
+  // Receive initial keyframe.
+  StartNextDecodeForceKeyframe();
+  time_controller_.AdvanceTime(TimeDelta::Millis(50));
+  buffer_->InsertFrame(test::FakeFrameBuilder().Id(0).Time(0).AsLast().Build());
+  EXPECT_THAT(WaitForFrameOrTimeout(TimeDelta::Zero()), Frame(test::WithId(0)));
+
+  // Simulate packet loss.
+  StartNextDecode();
+  StartNextDecodeForceKeyframe();
+  time_controller_.AdvanceTime(kFps30Delay);
+
+  // Plain P-frame without DD recovery point.
+  buffer_->InsertFrame(test::FakeFrameBuilder()
+                           .Id(1)
+                           .Time(kFps30Rtp)
+                           .AsLast()
+                           .Refs({0})
+                           .Build());
+
+  // Must not be released; keyframe-required state should persist.
+  EXPECT_THAT(WaitForFrameOrTimeout(TimeDelta::Zero()), Eq(std::nullopt));
+}
+
+TEST_P(VideoStreamBufferControllerTest,
+       DdRecoveryPointResumesNormalDeltaDecoding) {
+  // Receive initial keyframe.
+  StartNextDecodeForceKeyframe();
+  time_controller_.AdvanceTime(TimeDelta::Millis(50));
+  buffer_->InsertFrame(test::FakeFrameBuilder().Id(0).Time(0).AsLast().Build());
+  EXPECT_THAT(WaitForFrameOrTimeout(TimeDelta::Zero()), Frame(test::WithId(0)));
+
+  // Simulate packet loss and recover via DD recovery point.
+  StartNextDecode();
+  StartNextDecodeForceKeyframe();
+  time_controller_.AdvanceTime(kFps30Delay);
+  auto recovery_frame =
+      test::FakeFrameBuilder().Id(1).Time(kFps30Rtp).AsLast().Refs({0}).Build();
+  recovery_frame->is_dd_recovery_point = true;
+  buffer_->InsertFrame(std::move(recovery_frame));
+  EXPECT_THAT(WaitForFrameOrTimeout(TimeDelta::Zero()), Frame(test::WithId(1)));
+
+  // Normal delta frames should now be scheduled without further PLIs.
+  StartNextDecode();
+  time_controller_.AdvanceTime(kFps30Delay);
+  buffer_->InsertFrame(test::FakeFrameBuilder()
+                           .Id(2)
+                           .Time(2 * kFps30Rtp)
+                           .AsLast()
+                           .Refs({1})
+                           .Build());
+  EXPECT_THAT(WaitForFrameOrTimeout(kFps30Delay), Frame(test::WithId(2)));
+}
+
 INSTANTIATE_TEST_SUITE_P(VideoStreamBufferController,
                          VideoStreamBufferControllerTest,
                          ::testing::Combine(::testing::Bool(),

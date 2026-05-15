@@ -484,6 +484,8 @@ RtpVideoStreamReceiver2::ParseGenericDependenciesExtension(
     }
     generic_descriptor_info.decode_target_indications =
         dependency_descriptor.frame_dependencies.decode_target_indications;
+    generic_descriptor_info.chain_diffs =
+        dependency_descriptor.frame_dependencies.chain_diffs;
     if (dependency_descriptor.resolution) {
       video_header->width = dependency_descriptor.resolution->Width();
       video_header->height = dependency_descriptor.resolution->Height();

@@ -150,6 +150,7 @@ void VideoStreamBufferController::Clear() {
   buffer_ = std::make_unique<FrameBuffer>(kMaxFramesBuffered, kMaxFramesHistory,
                                           field_trials_);
   frame_decode_scheduler_->CancelOutstanding();
+  waiting_for_first_keyframe_ = true;
 }
 
 std::optional<int64_t> VideoStreamBufferController::InsertFrame(
@@ -220,8 +221,10 @@ void VideoStreamBufferController::OnFrameReady(
   Timestamp min_receive_time = MinReceiveTime(first_frame);
   Timestamp max_receive_time = ReceiveTime(first_frame);
 
-  if (first_frame.is_keyframe())
+  if (first_frame.is_keyframe()) {
     keyframe_required_ = false;
+    waiting_for_first_keyframe_ = false;
+  }
 
   // Gracefully handle bad RTP timestamps and render time issues.
   if (FrameHasBadRenderTiming(render_time, now) ||
@@ -368,8 +371,11 @@ void VideoStreamBufferController::ForceKeyFrameReleaseImmediately()
           << "Frame buffer should always return at least 1 frame.";
       continue;
     }
-    // Found keyframe - decode right away.
-    if (next_frame.front()->is_keyframe()) {
+    // Release a true keyframe immediately, or a DD recovery point if the
+    // decoder has already been initialised (not cold start).
+    if (next_frame.front()->is_keyframe() ||
+        (!waiting_for_first_keyframe_ &&
+         next_frame.front()->is_dd_recovery_point)) {
       auto render_time = timing_->RenderTime(next_frame.front()->RtpTimestamp(),
                                              clock_->CurrentTime());
       OnFrameReady(std::move(next_frame), render_time);
