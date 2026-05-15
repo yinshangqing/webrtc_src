@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c285de22_9a6457cb",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-15T18:44:10Z",
+      "side": 1,
+      "message": "Nice to have the CL so that we can test run it. But in order to merge to stable, we need to file a Chromium bug with a merge request. Unfortunately you hit a long weekend in Sweden and Norway - we\u0027ll return to the matter on Monday.",
+      "revId": "f167632bca616083dbe18d0ea3b2ef78e7037384",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
