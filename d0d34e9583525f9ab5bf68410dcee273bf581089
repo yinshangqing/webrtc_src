@@ -16,6 +16,24 @@
       "message": "Since I am now the uploader (I changed the description), I need another approver. Or maybe two.",
       "revId": "d0d34e9583525f9ab5bf68410dcee273bf581089",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "49aee555_9bf6b57f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3270879
+      },
+      "writtenOn": "2026-05-18T20:36:00Z",
+      "side": 1,
+      "message": "Thanks @hta@webrtc.org.\nAdding @stefan@webrtc.org and @sprang@webrtc.org to reviewers.",
+      "parentUuid": "cc612d7e_4c2f41fb",
+      "revId": "d0d34e9583525f9ab5bf68410dcee273bf581089",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
