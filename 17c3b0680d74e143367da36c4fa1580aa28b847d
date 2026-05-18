@@ -16,6 +16,52 @@
       "message": "ptal",
       "revId": "17c3b0680d74e143367da36c4fa1580aa28b847d",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "902b458c_fd6c1b90",
+        "filename": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+        "patchSetId": 7
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 5150
+      },
+      "writtenOn": "2026-05-18T16:45:43Z",
+      "side": 1,
+      "message": "An alternative implementation could be to keep the deque packets_in_flight_, add a map previously_reported_lost_ and do something like\n```\nwhile (!packets_in_flight.empty() \u0026\u0026 packets_in_flight_.front().packet_id !\u003d delivery_info.packet_id) {\n  previously_reported_lost_.insert(packets_in_flight_.front().packet_id, packets_in_flight_.front());\n   feedback.packet_feedbacks.push_back(FeedBackFromUnreceivedPacket(packets_in_flight_.front()));\n  packets_in_flight_.pop_front();\n}\nif (!packets_in_flight.empty() \u0026\u0026 packets_in_flight_.front().packet_id !\u003d delivery_info.packet_id) {\n  feedback.packet_feedbacks.push_back(FeedBackFromReceivedPacket(packets_in_flight_.front()));\n  packets_in_flight_.pop_front();\n} else if (it \u003d previously_reported_lost_.find(delivery_info.packet_id)) !\u003d previously_reported_lost_.end()) {\n  // Previously lost packet recovered for the first time.\n  previously_reported_lost_.erase(it);\n}\n\nfor (auto it \u003d previously_reported_lost_.begin(); it !\u003d previously_reported_lost_.end();) {\n  if (time - it-\u003esecond.info.send_time() \u003e TimeDelta::Seconds(2)) {\n    it \u003d previously_reported_lost_.erase(it);\n  } else {\n    ++it;\n  }\n}\n\n```\n\nMight give simpler code, but I\u0027m not sure. Wdyt?",
+      "range": {
+        "startLine": 161,
+        "startChar": 0,
+        "endLine": 161,
+        "endChar": 53
+      },
+      "revId": "17c3b0680d74e143367da36c4fa1580aa28b847d",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d8ad8311_254138d8",
+        "filename": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+        "patchSetId": 7
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 5150
+      },
+      "writtenOn": "2026-05-18T16:45:43Z",
+      "side": 1,
+      "message": "Consider helpers to construct the PacketResults",
+      "range": {
+        "startLine": 163,
+        "startChar": 6,
+        "endLine": 163,
+        "endChar": 18
+      },
+      "revId": "17c3b0680d74e143367da36c4fa1580aa28b847d",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
