@@ -16,6 +16,24 @@
       "message": "Nice to have the CL so that we can test run it. But in order to merge to stable, we need to file a Chromium bug with a merge request. Unfortunately you hit a long weekend in Sweden and Norway - we\u0027ll return to the matter on Monday.",
       "revId": "f167632bca616083dbe18d0ea3b2ef78e7037384",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aed404e6_b8d39ed4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3270879
+      },
+      "writtenOn": "2026-05-18T10:21:25Z",
+      "side": 1,
+      "message": "Thanks @hta@chromium.org. The Dry Run has passed. We will follow the merge process further in the Merge Request issue.",
+      "parentUuid": "c285de22_9a6457cb",
+      "revId": "f167632bca616083dbe18d0ea3b2ef78e7037384",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
