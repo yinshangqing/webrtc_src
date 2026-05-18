@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3f7371b5_0b3e34ef",
+        "filename": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+        "patchSetId": 7
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-05-18T20:34:56Z",
+      "side": 1,
+      "message": "How about storing PacketResult in history_ (or sent_packets_) ?",
+      "parentUuid": "902b458c_fd6c1b90",
+      "range": {
+        "startLine": 161,
+        "startChar": 0,
+        "endLine": 161,
+        "endChar": 53
+      },
+      "revId": "17c3b0680d74e143367da36c4fa1580aa28b847d",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d8ad8311_254138d8",
         "filename": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
         "patchSetId": 7
@@ -54,6 +78,30 @@
       "writtenOn": "2026-05-18T16:45:43Z",
       "side": 1,
       "message": "Consider helpers to construct the PacketResults",
+      "range": {
+        "startLine": 163,
+        "startChar": 6,
+        "endLine": 163,
+        "endChar": 18
+      },
+      "revId": "17c3b0680d74e143367da36c4fa1580aa28b847d",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c020cc3c_a72675b1",
+        "filename": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+        "patchSetId": 7
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-05-18T20:34:56Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "d8ad8311_254138d8",
       "range": {
         "startLine": 163,
         "startChar": 6,
