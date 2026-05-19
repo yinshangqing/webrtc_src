@@ -125,6 +125,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0e0ddc19_ea4d448a",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-19T11:06:31Z",
+      "side": 1,
+      "message": "Also added more clarification to the RtpSinkValidator documentation.",
+      "parentUuid": "ab2b9402_340a606b",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b8446f1b_c3939211",
         "filename": "call/rtp_stream_receiver_controller.cc",
         "patchSetId": 18
