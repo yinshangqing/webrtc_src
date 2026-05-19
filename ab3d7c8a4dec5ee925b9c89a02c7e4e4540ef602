@@ -1,0 +1,177 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "64ba9970_f5402179",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 18
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T05:42:28Z",
+      "side": 1,
+      "message": "Some aspects of this change leave me doubtful (noted below).\nThe goal of the CL is laudable.",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8fc80efe_23054619",
+        "filename": "call/call.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 208,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T05:42:28Z",
+      "side": 1,
+      "message": "Would it be possible to make this a has-a relationship rather than an is-a relationship? Is-a encourages complex relationships between the component and the rest of the class.",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "620b616c_7890207e",
+        "filename": "call/call.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 1471,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T05:42:28Z",
+      "side": 1,
+      "message": "Is the _w suffix valid, given that there is code in here that handles situations where it\u0027s called on the network thread?",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "56ac2d93_c747cab5",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T05:42:28Z",
+      "side": 1,
+      "message": "It seems odd to call OnSinkAdded before adding the sink. Should OnSinkAdded have a different name - PrepareSinkAddition?",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b8446f1b_c3939211",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T05:42:28Z",
+      "side": 1,
+      "message": "Should there be an RTC_DCHECK_RUN_ON(network_thread) here, to document expectations?",
+      "fixSuggestions": [
+        {
+          "fixId": "2d62c2d0_f23da230",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "call/rtp_stream_receiver_controller.cc",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "        RTC_DCHECK_RUN_ON(controller-\u003enetwork_thread_);\n"
+            }
+          ]
+        }
+      ],
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f2085f50_00099505",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T05:42:28Z",
+      "side": 1,
+      "message": "If this happens (which is not covered by tests), how does the sink validator know that this sink is invalid?",
+      "fixSuggestions": [
+        {
+          "fixId": "cbbcc879_ff965145",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "call/rtp_stream_receiver_controller.cc",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "          // If this happens (which is not covered by tests),\n"
+            }
+          ]
+        }
+      ],
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c593690a_0938b712",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T05:42:28Z",
+      "side": 1,
+      "message": "Same comment about sequence of removal and OnRemoved. Rename to PrepareSinkRemoval?",
+      "fixSuggestions": [
+        {
+          "fixId": "e46b53b8_df841586",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "call/rtp_stream_receiver_controller.cc",
+              "range": {
+                "startLine": 52,
+                "startChar": 0,
+                "endLine": 53,
+                "endChar": 0
+              },
+              "replacement": "  controller_-\u003esink_validator_-\u003ePrepareSinkRemoval(sink_);\n"
+            }
+          ]
+        }
+      ],
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
