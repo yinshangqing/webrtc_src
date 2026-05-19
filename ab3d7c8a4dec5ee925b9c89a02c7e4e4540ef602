@@ -141,6 +141,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1ea5684a_b1935e53",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T13:29:14Z",
+      "side": 1,
+      "message": "When we see this from the perspective of the validator, it makes more sense - I checked; the ownership of sinks is all the way up in *ReceiveStreamImpl, so it has been added long before we get here.",
+      "parentUuid": "0e0ddc19_ea4d448a",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b8446f1b_c3939211",
@@ -283,6 +301,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "706c21b1_f978eaab",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T13:29:14Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "acccc6c6_ce22c4fd",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c593690a_0938b712",
@@ -332,6 +368,24 @@
       "side": 1,
       "message": "Same as above `PrepareSinkRemoval` is less definitive than `OnSinkRemoved` and I think it might raise more questions than answer where the method is implemented. \n(e.g. why is it safe to store a sink when removal/addition is only being prepared but hasn\u0027t completed?)",
       "parentUuid": "c593690a_0938b712",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e22c84ee_2d79b707",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T13:29:14Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "bfd2ab91_f20fa8a3",
       "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }

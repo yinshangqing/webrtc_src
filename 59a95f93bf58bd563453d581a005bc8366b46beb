@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "27651edd_5f1ca48e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 20
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-19T13:29:14Z",
+      "side": 1,
+      "message": "Thanks for clarifying!\n\nIt seems that the sink pointer is used on the network thread as a token for identifying the sink when it\u0027s tossed back to the worker thread, not as a real pointer - it should never be dereferenced on the network thread. Seems good.",
+      "revId": "59a95f93bf58bd563453d581a005bc8366b46beb",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
