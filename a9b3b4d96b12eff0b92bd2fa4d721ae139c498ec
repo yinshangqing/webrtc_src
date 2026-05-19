@@ -1,0 +1,95 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "357b8953_d468f386",
+        "filename": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+        "patchSetId": 11
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 5522
+      },
+      "writtenOn": "2026-05-19T10:43:04Z",
+      "side": 1,
+      "message": "It looks like the indentation is off here",
+      "range": {
+        "startLine": 96,
+        "startChar": 0,
+        "endLine": 96,
+        "endChar": 33
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "920ad0c3_73a920ae",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+              "range": {
+                "startLine": 96,
+                "startChar": 0,
+                "endLine": 105,
+                "endChar": 0
+              },
+              "replacement": "  send_budget_ -\u003d packet_size_;\n  int64_t packet_id \u003d next_packet_id_++;\n  EcnMarking ecn \u003d send_as_ect1_ ? EcnMarking::kEct1 : EcnMarking::kNotEct;\n  DataSize bytes_in_flight \u003d DataSize::Zero();\n  for (const auto\u0026 [id, tracked] : sent_packets_) {\n    if (!last_acked_sequence_number_.has_value() ||\n        id \u003e *last_acked_sequence_number_) {\n      bytes_in_flight +\u003d tracked.sent_packet.size;\n"
+            },
+            {
+              "path": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+              "range": {
+                "startLine": 106,
+                "startChar": 0,
+                "endLine": 107,
+                "endChar": 0
+              },
+              "replacement": "  }\n  bytes_in_flight +\u003d packet_size_;\n"
+            },
+            {
+              "path": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+              "range": {
+                "startLine": 108,
+                "startChar": 0,
+                "endLine": 113,
+                "endChar": 0
+              },
+              "replacement": "  SentPacket sent_packet;\n  sent_packet.send_time \u003d time;\n  sent_packet.size \u003d packet_size_;\n  sent_packet.sequence_number \u003d packet_id;\n  sent_packet.data_in_flight \u003d bytes_in_flight;\n"
+            },
+            {
+              "path": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+              "range": {
+                "startLine": 114,
+                "startChar": 0,
+                "endLine": 117,
+                "endChar": 0
+              },
+              "replacement": "  PacketResult packet_result;\n  packet_result.sent_packet \u003d sent_packet;\n  packet_result.sent_with_ect1 \u003d send_as_ect1_;\n"
+            },
+            {
+              "path": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+              "range": {
+                "startLine": 118,
+                "startChar": 0,
+                "endLine": 125,
+                "endChar": 0
+              },
+              "replacement": "  sent_packets_.emplace(packet_id, packet_result);\n  bool packet_sent \u003d network_.EnqueuePacket(\n      PacketInFlightInfo(packet_size_, time, packet_id, ecn));\n  if (!packet_sent) {\n    RTC_LOG(LS_VERBOSE) \u003c\u003c \"Packet \" \u003c\u003c (next_packet_id_ - 1)\n                        \u003c\u003c \" dropped by queueu \";\n  }\n"
+            },
+            {
+              "path": "modules/congestion_controller/scream/test/cc_feedback_generator.cc",
+              "range": {
+                "startLine": 126,
+                "startChar": 0,
+                "endLine": 127,
+                "endChar": 0
+              },
+              "replacement": "  return sent_packet;\n"
+            }
+          ]
+        }
+      ],
+      "revId": "a9b3b4d96b12eff0b92bd2fa4d721ae139c498ec",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
