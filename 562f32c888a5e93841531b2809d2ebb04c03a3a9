@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f01aae03_c5b9b645",
+        "filename": "pc/jsep_transport_controller.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 1012,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-19T17:46:51Z",
+      "side": 1,
+      "message": "fyi - RTCError also supports `\u003c\u003c` now and has static factory methods.\n\nThis could for instance be:\n```\nreturn RTCError::InvalidParameter(\"A BUNDLE group contains a MID\u003d\u0027\")\n    \u003c\u003c content_name \u003c\u003c \"\u0027 matching no m\u003d section.\";\n```",
+      "revId": "562f32c888a5e93841531b2809d2ebb04c03a3a9",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
