@@ -35,6 +35,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "675ceea2_6921feae",
+        "filename": "call/call.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 208,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-19T10:50:47Z",
+      "side": 1,
+      "message": "Done. Now, implemented using composition.",
+      "parentUuid": "8fc80efe_23054619",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "620b616c_7890207e",
@@ -52,6 +70,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "89fa7c04_15a68523",
+        "filename": "call/call.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 1471,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-19T10:50:47Z",
+      "side": 1,
+      "message": "Yes, it\u0027s called on the worker thread.\n\nThe reason for handling network thread is because there are implementations that configure the worker thread and network thread to be the same thread (so, it\u0027s still the worker thread, but then _also_ the network thread). Further on that, some of the tests don\u0027t anticipate asynchronous events, so when the threads are the same, the async step is skipped.",
+      "parentUuid": "620b616c_7890207e",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "56ac2d93_c747cab5",
@@ -65,6 +101,24 @@
       "writtenOn": "2026-05-19T05:42:28Z",
       "side": 1,
       "message": "It seems odd to call OnSinkAdded before adding the sink. Should OnSinkAdded have a different name - PrepareSinkAddition?",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ab2b9402_340a606b",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-19T10:50:47Z",
+      "side": 1,
+      "message": "From the perspective of the interface and the state+semantics it represents on the worker thread, OnSinkAdded and OnSinkRemoved are more definitive \"Prepare\" since there\u0027s no follow-up \"Complete\" event.\n\n\"Prepare\" is also arguably more about the current specific _caller_ implementation details which involve two threads and not the single threaded _callee_ implementation of the callback interface.",
+      "parentUuid": "56ac2d93_c747cab5",
       "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
@@ -100,6 +154,24 @@
           ]
         }
       ],
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ac95f22b_d64d6b62",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-19T10:50:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b8446f1b_c3939211",
       "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
@@ -141,6 +213,42 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5b5961e7_a87aeb3b",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-19T10:50:47Z",
+      "side": 1,
+      "message": "Resolve sink never returns that sink and there\u0027s no association with the sink in the demuxer. This behavior is the same as before except that in the case that this fails, the log statement now runs on the network thread.",
+      "parentUuid": "f2085f50_00099505",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "00721361_558c759b",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-19T10:50:47Z",
+      "side": 1,
+      "message": "`ResolveSink` won\u0027t resolve the sink and there isn\u0027t an association on the network thread with the sink. There\u0027s no change in the CL as far as that goes. This part of the code is moved, here\u0027s the current handling:\n\nhttps://source.chromium.org/chromium/chromium/src/+/main:third_party/webrtc/call/rtp_stream_receiver_controller.cc;l\u003d23;drc\u003dc165bab1ca702bf8e7f9539808505a2269deea4b;bpv\u003d1;bpt\u003d1",
+      "parentUuid": "f2085f50_00099505",
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c593690a_0938b712",
         "filename": "call/rtp_stream_receiver_controller.cc",
         "patchSetId": 18
@@ -170,6 +278,24 @@
           ]
         }
       ],
+      "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bfd2ab91_f20fa8a3",
+        "filename": "call/rtp_stream_receiver_controller.cc",
+        "patchSetId": 18
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-19T10:50:47Z",
+      "side": 1,
+      "message": "Same as above `PrepareSinkRemoval` is less definitive than `OnSinkRemoved` and I think it might raise more questions than answer where the method is implemented. \n(e.g. why is it safe to store a sink when removal/addition is only being prepared but hasn\u0027t completed?)",
+      "parentUuid": "c593690a_0938b712",
       "revId": "ab3d7c8a4dec5ee925b9c89a02c7e4e4540ef602",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
