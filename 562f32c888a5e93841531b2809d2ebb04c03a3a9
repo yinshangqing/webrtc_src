@@ -34,6 +34,24 @@
       "parentUuid": "f01aae03_c5b9b645",
       "revId": "562f32c888a5e93841531b2809d2ebb04c03a3a9",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "96ed0e35_60eedce1",
+        "filename": "pc/jsep_transport_controller.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 1012,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-19T17:51:37Z",
+      "side": 1,
+      "message": "Yes, not necessary - just FYI for this CL.",
+      "parentUuid": "59f7cb90_0e5a736e",
+      "revId": "562f32c888a5e93841531b2809d2ebb04c03a3a9",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
