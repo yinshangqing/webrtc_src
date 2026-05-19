@@ -16,6 +16,24 @@
       "message": "fyi - RTCError also supports `\u003c\u003c` now and has static factory methods.\n\nThis could for instance be:\n```\nreturn RTCError::InvalidParameter(\"A BUNDLE group contains a MID\u003d\u0027\")\n    \u003c\u003c content_name \u003c\u003c \"\u0027 matching no m\u003d section.\";\n```",
       "revId": "562f32c888a5e93841531b2809d2ebb04c03a3a9",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "59f7cb90_0e5a736e",
+        "filename": "pc/jsep_transport_controller.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 1012,
+      "author": {
+        "id": 19700
+      },
+      "writtenOn": "2026-05-19T17:49:00Z",
+      "side": 1,
+      "message": "Agree it\u0027s nicer, I can change if that\u0027s the preference. Having said that, notice it\u0027s not used in lines 1016-1017 (and potentially in other places in this file), so perhaps a codemod is more suitable in the future",
+      "parentUuid": "f01aae03_c5b9b645",
+      "revId": "562f32c888a5e93841531b2809d2ebb04c03a3a9",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
