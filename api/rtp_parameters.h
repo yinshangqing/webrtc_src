@@ -29,9 +29,46 @@
 #include "api/video/resolution.h"
 #include "api/video_codecs/scalability_mode.h"
 #include "rtc_base/strings/str_join.h"
+#include "rtc_base/strong_alias.h"
 #include "rtc_base/system/rtc_export.h"
 
 namespace webrtc {
+
+class RtpHeaderExtensionId
+    : public StrongAlias<class RtpHeaderExtensionIdTag, int> {
+ public:
+  // The default constructor makes a NotSet.
+  RtpHeaderExtensionId() : StrongAlias(0) {}
+  explicit constexpr RtpHeaderExtensionId(int id) : StrongAlias(id) {}
+
+  // No implicit conversion to int. Use .value() if you need the raw integer.
+
+  // Factory function to create a value if you need to check for
+  // values in the valid range.
+  static std::optional<RtpHeaderExtensionId> Create(int id) {
+    if (id < 1 || id > 255) {
+      return std::nullopt;
+    }
+    return RtpHeaderExtensionId(id);
+  }
+  // Factory function for the NotSet value. This should be the only way
+  // to create a value outside the valid range.
+  static constexpr RtpHeaderExtensionId NotSet() {
+    return RtpHeaderExtensionId(Internal{}, 0);
+  }
+  bool Valid() const { return value() >= 1 && value() <= 255; }
+  bool IsSet() const { return value() != 0; }
+
+ private:
+  class Internal {};
+  explicit constexpr RtpHeaderExtensionId(Internal tag, int id)
+      : StrongAlias(id) {}
+  template <typename Sink>
+  friend void AbslStringify(Sink& sink, const RtpHeaderExtensionId id) {
+    absl::Format(&sink, "%d", id.value());
+  }
+};
+
 class StringBuilder;
 
 using CodecParameterMap = std::map<std::string, std::string>;
@@ -312,7 +349,7 @@ struct RTC_EXPORT RtpHeaderExtensionCapability {
   std::string uri;
 
   // Preferred value of ID that goes in the packet.
-  std::optional<int> preferred_id;
+  std::optional<RtpHeaderExtensionId> preferred_id;
 
   // If true, it's preferred that the value in the header is encrypted.
   bool preferred_encrypt = false;
@@ -325,6 +362,17 @@ struct RTC_EXPORT RtpHeaderExtensionCapability {
   // Constructors for convenience.
   RtpHeaderExtensionCapability();
   explicit RtpHeaderExtensionCapability(absl::string_view uri);
+  RtpHeaderExtensionCapability(absl::string_view uri,
+                               RtpHeaderExtensionId preferred_id);
+  RtpHeaderExtensionCapability(absl::string_view uri,
+                               RtpHeaderExtensionId preferred_id,
+                               RtpTransceiverDirection direction);
+  RtpHeaderExtensionCapability(absl::string_view uri,
+                               RtpHeaderExtensionId preferred_id,
+                               bool preferred_encrypt,
+                               RtpTransceiverDirection direction);
+  // Backwards compatibility overloads.
+  // TODO(bugs.webrtc.org/41480892): Remove these when all callers are upgraded.
   RtpHeaderExtensionCapability(absl::string_view uri, int preferred_id);
   RtpHeaderExtensionCapability(absl::string_view uri,
                                int preferred_id,
@@ -370,6 +418,10 @@ struct RTC_EXPORT RtpExtension {
   };
 
   RtpExtension();
+  RtpExtension(absl::string_view uri, RtpHeaderExtensionId id);
+  RtpExtension(absl::string_view uri, RtpHeaderExtensionId id, bool encrypt);
+  // Backwards compatibility overloads.
+  // TODO(bugs.webrtc.org/41480892): Remove these when all callers are upgraded.
   RtpExtension(absl::string_view uri, int id);
   RtpExtension(absl::string_view uri, int id, bool encrypt);
   ~RtpExtension();
@@ -500,22 +552,23 @@ struct RTC_EXPORT RtpExtension {
 
   // Inclusive min and max IDs for two-byte header extensions and one-byte
   // header extensions, per RFC8285 Section 4.2-4.3.
-  static constexpr int kMinId = 1;
-  static constexpr int kMaxId = 255;
+  static constexpr RtpHeaderExtensionId kMinId = RtpHeaderExtensionId(1);
+  static constexpr RtpHeaderExtensionId kMaxId = RtpHeaderExtensionId(255);
   static constexpr int kMaxValueSize = 255;
-  static constexpr int kOneByteHeaderExtensionMaxId = 14;
+  static constexpr RtpHeaderExtensionId kOneByteHeaderExtensionMaxId =
+      RtpHeaderExtensionId(14);
   static constexpr int kOneByteHeaderExtensionMaxValueSize = 16;
 
   std::string uri;
-  int id = 0;
+  RtpHeaderExtensionId id = RtpHeaderExtensionId(0);
   bool encrypt = false;
 
   template <typename Sink>
   friend void AbslStringify(Sink& sink, const RtpExtension& extension) {
     if (extension.encrypt) {
-      absl::Format(&sink, "[%d %s (encrypted)]", extension.id, extension.uri);
+      absl::Format(&sink, "[%v %s (encrypted)]", extension.id, extension.uri);
     } else {
-      absl::Format(&sink, "[%d %s]", extension.id, extension.uri);
+      absl::Format(&sink, "[%v %s]", extension.id, extension.uri);
     }
   }
 };

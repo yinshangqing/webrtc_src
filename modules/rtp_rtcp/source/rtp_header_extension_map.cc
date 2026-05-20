@@ -75,7 +75,7 @@ RtpHeaderExtensionMap::RtpHeaderExtensionMap() : RtpHeaderExtensionMap(false) {}
 RtpHeaderExtensionMap::RtpHeaderExtensionMap(bool extmap_allow_mixed)
     : extmap_allow_mixed_(extmap_allow_mixed) {
   for (auto& id : ids_)
-    id = kInvalidId;
+    id = kInvalidId.value();
 }
 
 RtpHeaderExtensionMap::RtpHeaderExtensionMap(
@@ -87,12 +87,13 @@ RtpHeaderExtensionMap::RtpHeaderExtensionMap(
 
 void RtpHeaderExtensionMap::Reset(std::span<const RtpExtension> extensions) {
   for (auto& id : ids_)
-    id = kInvalidId;
+    id = kInvalidId.value();
   for (const RtpExtension& extension : extensions)
     RegisterByUri(extension.id, extension.uri);
 }
 
-bool RtpHeaderExtensionMap::RegisterByType(int id, RTPExtensionType type) {
+bool RtpHeaderExtensionMap::RegisterByType(RtpHeaderExtensionId id,
+                                           RTPExtensionType type) {
   for (const ExtensionInfo& extension : kExtensions)
     if (type == extension.type)
       return Register(id, extension.type, extension.uri);
@@ -100,7 +101,8 @@ bool RtpHeaderExtensionMap::RegisterByType(int id, RTPExtensionType type) {
   return false;
 }
 
-bool RtpHeaderExtensionMap::RegisterByUri(int id, absl::string_view uri) {
+bool RtpHeaderExtensionMap::RegisterByUri(RtpHeaderExtensionId id,
+                                          absl::string_view uri) {
   for (const ExtensionInfo& extension : kExtensions)
     if (uri == extension.uri)
       return Register(id, extension.type, extension.uri);
@@ -109,12 +111,11 @@ bool RtpHeaderExtensionMap::RegisterByUri(int id, absl::string_view uri) {
   return false;
 }
 
-RTPExtensionType RtpHeaderExtensionMap::GetType(int id) const {
-  RTC_DCHECK_GE(id, RtpExtension::kMinId);
-  RTC_DCHECK_LE(id, RtpExtension::kMaxId);
+RTPExtensionType RtpHeaderExtensionMap::GetType(RtpHeaderExtensionId id) const {
+  RTC_DCHECK(id.Valid());
   for (int type = kRtpExtensionNone + 1; type < kRtpExtensionNumberOfExtensions;
        ++type) {
-    if (ids_[type] == id) {
+    if (ids_[type] == id.value()) {
       return static_cast<RTPExtensionType>(type);
     }
   }
@@ -124,19 +125,19 @@ RTPExtensionType RtpHeaderExtensionMap::GetType(int id) const {
 void RtpHeaderExtensionMap::Deregister(absl::string_view uri) {
   for (const ExtensionInfo& extension : kExtensions) {
     if (extension.uri == uri) {
-      ids_[extension.type] = kInvalidId;
+      ids_[extension.type] = kInvalidId.value();
       break;
     }
   }
 }
 
-bool RtpHeaderExtensionMap::Register(int id,
+bool RtpHeaderExtensionMap::Register(RtpHeaderExtensionId id,
                                      RTPExtensionType type,
                                      absl::string_view uri) {
   RTC_DCHECK_GT(type, kRtpExtensionNone);
   RTC_DCHECK_LT(type, kRtpExtensionNumberOfExtensions);
 
-  if (id < RtpExtension::kMinId || id > RtpExtension::kMaxId) {
+  if (!id.Valid()) {
     RTC_LOG(LS_WARNING) << "Failed to register extension uri:'" << uri
                         << "' with invalid id:" << id << ".";
     return false;
@@ -165,7 +166,7 @@ bool RtpHeaderExtensionMap::Register(int id,
   }
 
   // There is a run-time check above id fits into uint8_t.
-  ids_[type] = static_cast<uint8_t>(id);
+  ids_[type] = static_cast<uint8_t>(id.value());
   return true;
 }
 

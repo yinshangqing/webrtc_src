@@ -1199,7 +1199,7 @@ TEST_F(SdpMungingTest, HeaderExtensionModified) {
   ASSERT_THAT(media_description, Not(IsNull()));
   auto extensions = media_description->rtp_header_extensions();
   ASSERT_GT(extensions.size(), 0u);
-  extensions[0].id = 42;  // id=42 should be unused.
+  extensions[0].id = RtpHeaderExtensionId(42);  // id=42 should be unused.
   media_description->set_rtp_header_extensions(extensions);
 
   RTCError error;

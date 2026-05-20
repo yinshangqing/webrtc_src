@@ -25,7 +25,7 @@ namespace webrtc {
 class RtpHeaderExtensionMap {
  public:
   static constexpr RTPExtensionType kInvalidType = kRtpExtensionNone;
-  static constexpr int kInvalidId = 0;
+  static constexpr RtpHeaderExtensionId kInvalidId = RtpHeaderExtensionId(0);
 
   RtpHeaderExtensionMap();
   explicit RtpHeaderExtensionMap(bool extmap_allow_mixed);
@@ -34,22 +34,37 @@ class RtpHeaderExtensionMap {
   void Reset(std::span<const RtpExtension> extensions);
 
   template <typename Extension>
-  bool Register(int id) {
+  bool Register(RtpHeaderExtensionId id) {
     return Register(id, Extension::kId, Extension::Uri());
   }
-  bool RegisterByType(int id, RTPExtensionType type);
-  bool RegisterByUri(int id, absl::string_view uri);
+  // Backwards compatibility overloads.
+  // TODO(bugs.webrtc.org/41480892): Remove these when all callers are upgraded.
+  template <typename Extension>
+  bool Register(int id) {
+    return Register<Extension>(RtpHeaderExtensionId(id));
+  }
+  bool RegisterByType(RtpHeaderExtensionId id, RTPExtensionType type);
+  bool RegisterByType(int id, RTPExtensionType type) {
+    return RegisterByType(RtpHeaderExtensionId(id), type);
+  }
+  bool RegisterByUri(RtpHeaderExtensionId id, absl::string_view uri);
+  bool RegisterByUri(int id, absl::string_view uri) {
+    return RegisterByUri(RtpHeaderExtensionId(id), uri);
+  }
 
   bool IsRegistered(RTPExtensionType type) const {
     return GetId(type) != kInvalidId;
   }
   // Return kInvalidType if not found.
-  RTPExtensionType GetType(int id) const;
+  RTPExtensionType GetType(RtpHeaderExtensionId id) const;
+  RTPExtensionType GetType(int id) const {
+    return GetType(RtpHeaderExtensionId(id));
+  }
   // Return kInvalidId if not found.
-  uint8_t GetId(RTPExtensionType type) const {
+  RtpHeaderExtensionId GetId(RTPExtensionType type) const {
     RTC_DCHECK_GT(type, kRtpExtensionNone);
     RTC_DCHECK_LT(type, kRtpExtensionNumberOfExtensions);
-    return ids_[type];
+    return RtpHeaderExtensionId(ids_[type]);
   }
 
   void Deregister(absl::string_view uri);
@@ -63,7 +78,9 @@ class RtpHeaderExtensionMap {
   }
 
  private:
-  bool Register(int id, RTPExtensionType type, absl::string_view uri);
+  bool Register(RtpHeaderExtensionId id,
+                RTPExtensionType type,
+                absl::string_view uri);
 
   std::array<uint8_t, kRtpExtensionNumberOfExtensions> ids_;
   bool extmap_allow_mixed_;

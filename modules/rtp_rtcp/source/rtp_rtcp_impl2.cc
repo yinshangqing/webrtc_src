@@ -22,6 +22,7 @@
 #include "absl/strings/string_view.h"
 #include "api/environment/environment.h"
 #include "api/rtp_headers.h"
+#include "api/rtp_parameters.h"
 #include "api/sequence_checker.h"
 #include "api/task_queue/pending_task_safety_flag.h"
 #include "api/task_queue/task_queue_base.h"
@@ -583,10 +584,10 @@ void ModuleRtpRtcpImpl2::SetExtmapAllowMixed(bool extmap_allow_mixed) {
 }
 
 void ModuleRtpRtcpImpl2::RegisterRtpHeaderExtension(absl::string_view uri,
-                                                    int id) {
-  bool registered =
-      rtp_sender_->packet_generator.RegisterRtpHeaderExtension(uri, id);
-  RTC_CHECK(registered);
+                                                    RtpHeaderExtensionId id) {
+  if (rtp_sender_) {
+    rtp_sender_->packet_generator.RegisterRtpHeaderExtension(uri, id);
+  }
 }
 
 void ModuleRtpRtcpImpl2::DeregisterSendRtpHeaderExtension(

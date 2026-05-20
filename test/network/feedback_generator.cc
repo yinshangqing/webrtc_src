@@ -73,7 +73,7 @@ FeedbackGeneratorWithoutNetworkImpl::FeedbackGeneratorWithoutNetworkImpl(
   RtpExtension transport_sequence_number_extension;
   transport_sequence_number_extension.uri =
       RtpExtension::kTransportSequenceNumberUri;
-  transport_sequence_number_extension.id = 1;
+  transport_sequence_number_extension.id = RtpHeaderExtensionId(1);
   transport_sequence_number_extension.encrypt = false;
   rtp_extensions_.RegisterByUri(transport_sequence_number_extension.id,
                                 transport_sequence_number_extension.uri);

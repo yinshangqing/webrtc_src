@@ -5034,7 +5034,7 @@ TEST_F(WebRtcSdpTest, ParseSessionLevelExtmapAttributes) {
   EXPECT_EQ(extensions[0].uri,
             "http://www.ietf.org/id/"
             "draft-holmer-rmcat-transport-wide-cc-extensions-01");
-  EXPECT_EQ(extensions[0].id, 3);
+  EXPECT_EQ(extensions[0].id.value(), 3);
 }
 
 TEST_F(WebRtcSdpTest, RejectSessionLevelMediaLevelExtmapMixedUsage) {

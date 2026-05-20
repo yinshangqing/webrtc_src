@@ -663,11 +663,13 @@ class ChannelTest : public ::testing::Test {
     ASSERT_TRUE(channel1_->SetRemoteContent(&remote, SdpType::kAnswer).ok());
 
     EXPECT_THAT(media_receive_channel1_impl()->recv_extensions(),
-                ElementsAre(AllOf(Field("id", &RtpExtension::id, 2),
+                ElementsAre(AllOf(Field("id", &RtpExtension::id,
+                                        webrtc::RtpHeaderExtensionId(2)),
                                   Field("uri", &RtpExtension::uri,
                                         RtpExtension::kVideoRotationUri))));
     EXPECT_THAT(media_send_channel1_impl()->send_extensions(),
-                ElementsAre(AllOf(Field("id", &RtpExtension::id, 2),
+                ElementsAre(AllOf(Field("id", &RtpExtension::id,
+                                        webrtc::RtpHeaderExtensionId(2)),
                                   Field("uri", &RtpExtension::uri,
                                         RtpExtension::kVideoRotationUri))));
   }
@@ -689,11 +691,13 @@ class ChannelTest : public ::testing::Test {
     ASSERT_TRUE(channel1_->SetLocalContent(&local, SdpType::kAnswer).ok());
 
     EXPECT_THAT(media_receive_channel1_impl()->recv_extensions(),
-                ElementsAre(AllOf(Field("id", &RtpExtension::id, 1),
+                ElementsAre(AllOf(Field("id", &RtpExtension::id,
+                                        webrtc::RtpHeaderExtensionId(1)),
                                   Field("uri", &RtpExtension::uri,
                                         RtpExtension::kVideoRotationUri))));
     EXPECT_THAT(media_send_channel1_impl()->send_extensions(),
-                ElementsAre(AllOf(Field("id", &RtpExtension::id, 1),
+                ElementsAre(AllOf(Field("id", &RtpExtension::id,
+                                        webrtc::RtpHeaderExtensionId(1)),
                                   Field("uri", &RtpExtension::uri,
                                         RtpExtension::kVideoRotationUri))));
   }
@@ -1703,14 +1707,20 @@ class VoiceChannelSingleThreadTest : public ChannelTest<VoiceTraits> {
  public:
   using Base = ChannelTest<VoiceTraits>;
   VoiceChannelSingleThreadTest()
-      : Base(true, kPcmuFrame, kRtcpReport, NetworkIsWorker::Yes) {}
+      : Base(true,
+             webrtc::kPcmuFrame,
+             webrtc::kFakeRtcpReport,
+             NetworkIsWorker::Yes) {}
 };
 
 class VoiceChannelDoubleThreadTest : public ChannelTest<VoiceTraits> {
  public:
   using Base = ChannelTest<VoiceTraits>;
   VoiceChannelDoubleThreadTest()
-      : Base(true, kPcmuFrame, kRtcpReport, NetworkIsWorker::No) {}
+      : Base(true,
+             webrtc::kPcmuFrame,
+             webrtc::kFakeRtcpReport,
+             NetworkIsWorker::No) {}
 };
 
 class VoiceChannelWithEncryptedRtpHeaderExtensionsSingleThreadTest
@@ -1719,8 +1729,8 @@ class VoiceChannelWithEncryptedRtpHeaderExtensionsSingleThreadTest
   using Base = ChannelTest<VoiceTraits>;
   VoiceChannelWithEncryptedRtpHeaderExtensionsSingleThreadTest()
       : Base(true,
-             kPcmuFrameWithExtensions,
-             kRtcpReport,
+             webrtc::kPcmuFrameWithExtensions,
+             webrtc::kFakeRtcpReport,
              NetworkIsWorker::Yes) {}
 };
 
@@ -1729,8 +1739,10 @@ class VoiceChannelWithEncryptedRtpHeaderExtensionsDoubleThreadTest
  public:
   using Base = ChannelTest<VoiceTraits>;
   VoiceChannelWithEncryptedRtpHeaderExtensionsDoubleThreadTest()
-      : Base(true, kPcmuFrameWithExtensions, kRtcpReport, NetworkIsWorker::No) {
-  }
+      : Base(true,
+             webrtc::kPcmuFrameWithExtensions,
+             webrtc::kFakeRtcpReport,
+             NetworkIsWorker::No) {}
 };
 
 // override to add NULL parameter
@@ -1783,14 +1795,20 @@ class VideoChannelSingleThreadTest : public ChannelTest<VideoTraits> {
  public:
   using Base = ChannelTest<VideoTraits>;
   VideoChannelSingleThreadTest()
-      : Base(false, kH264Packet, kRtcpReport, NetworkIsWorker::Yes) {}
+      : Base(false,
+             webrtc::kH264Packet,
+             webrtc::kFakeRtcpReport,
+             NetworkIsWorker::Yes) {}
 };
 
 class VideoChannelDoubleThreadTest : public ChannelTest<VideoTraits> {
  public:
   using Base = ChannelTest<VideoTraits>;
   VideoChannelDoubleThreadTest()
-      : Base(false, kH264Packet, kRtcpReport, NetworkIsWorker::No) {}
+      : Base(false,
+             webrtc::kH264Packet,
+             webrtc::kFakeRtcpReport,
+             NetworkIsWorker::No) {}
 };
 
 TEST_F(VoiceChannelSingleThreadTest, TestInit) {

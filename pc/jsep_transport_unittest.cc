@@ -26,6 +26,7 @@
 #include "api/ice_transport_interface.h"
 #include "api/jsep.h"
 #include "api/make_ref_counted.h"
+#include "api/rtp_parameters.h"
 #include "api/scoped_refptr.h"
 #include "media/base/fake_rtp.h"
 #include "p2p/base/ice_transport_internal.h"
@@ -1260,8 +1261,8 @@ class JsepTransport2HeaderExtensionTest
   int received_packet_count_ = 0;
   std::unique_ptr<JsepTransport> jsep_transport1_;
   std::unique_ptr<JsepTransport> jsep_transport2_;
-  std::vector<int> recv_encrypted_headers1_;
-  std::vector<int> recv_encrypted_headers2_;
+  std::vector<RtpHeaderExtensionId> recv_encrypted_headers1_;
+  std::vector<RtpHeaderExtensionId> recv_encrypted_headers2_;
 };
 
 // Test that the encrypted header extension works and can be changed in
@@ -1270,8 +1271,10 @@ TEST_P(JsepTransport2HeaderExtensionTest, EncryptedHeaderExtensionNegotiation) {
   Scenario scenario = std::get<0>(GetParam());
   bool use_gcm = std::get<1>(GetParam());
   CreateJsepTransportPair();
-  recv_encrypted_headers1_.push_back(kHeaderExtensionIDs[0]);
-  recv_encrypted_headers2_.push_back(kHeaderExtensionIDs[1]);
+  recv_encrypted_headers1_.push_back(
+      RtpHeaderExtensionId(kHeaderExtensionIDs[0]));
+  recv_encrypted_headers2_.push_back(
+      RtpHeaderExtensionId(kHeaderExtensionIDs[1]));
 
   if (use_gcm) {
     auto fake_dtls1 =
@@ -1328,8 +1331,10 @@ TEST_P(JsepTransport2HeaderExtensionTest, EncryptedHeaderExtensionNegotiation) {
   // Change the encrypted header extension in a new offer/answer exchange.
   recv_encrypted_headers1_.clear();
   recv_encrypted_headers2_.clear();
-  recv_encrypted_headers1_.push_back(kHeaderExtensionIDs[1]);
-  recv_encrypted_headers2_.push_back(kHeaderExtensionIDs[0]);
+  recv_encrypted_headers1_.push_back(
+      RtpHeaderExtensionId(kHeaderExtensionIDs[1]));
+  recv_encrypted_headers2_.push_back(
+      RtpHeaderExtensionId(kHeaderExtensionIDs[0]));
   offer_desc.encrypted_header_extension_ids = recv_encrypted_headers1_;
   answer_desc.encrypted_header_extension_ids = recv_encrypted_headers2_;
   ASSERT_TRUE(

@@ -1140,7 +1140,7 @@ void PeerConnectionIntegrationWrapper::OnDataChannel(
 
 bool PeerConnectionIntegrationWrapper::IdExists(
     const RtpHeaderExtensions& extensions,
-    int id) {
+    RtpHeaderExtensionId id) {
   for (const auto& extension : extensions) {
     if (extension.id == id) {
       return true;
