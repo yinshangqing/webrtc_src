@@ -34,6 +34,23 @@
       "parentUuid": "41417cc5_6c8b81e2",
       "revId": "eb243f2b589a65c028feafe69bebb33d64378c50",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e0bd6d47_54db9373",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5524
+      },
+      "writtenOn": "2026-05-20T07:49:42Z",
+      "side": 1,
+      "message": "+peterhanspers@ can you stamp for sdk/objc ?",
+      "revId": "eb243f2b589a65c028feafe69bebb33d64378c50",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
