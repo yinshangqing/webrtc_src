@@ -120,8 +120,11 @@ class RtpHeaderExtensionRecorder final {
   explicit RtpHeaderExtensionRecorder(const Environment& env) : env_(env) {}
   ~RtpHeaderExtensionRecorder() {}
 
-  RTCError AddMapping(int id, absl::string_view uri, bool encrypt);
-  RTCErrorOr<int> LookupId(absl::string_view uri, bool encrypt) const;
+  RTCError AddMapping(RtpHeaderExtensionId id,
+                      absl::string_view uri,
+                      bool encrypt);
+  RTCErrorOr<RtpHeaderExtensionId> LookupId(absl::string_view uri,
+                                            bool encrypt) const;
 
   void Commit();
   void Rollback();
@@ -129,8 +132,9 @@ class RtpHeaderExtensionRecorder final {
  private:
   const Environment env_;
   // (uri, encrypt) -> id
-  flat_map<std::pair<std::string, bool>, int> uri_to_id_;
-  flat_map<std::pair<std::string, bool>, int> checkpoint_uri_to_id_;
+  flat_map<std::pair<std::string, bool>, RtpHeaderExtensionId> uri_to_id_;
+  flat_map<std::pair<std::string, bool>, RtpHeaderExtensionId>
+      checkpoint_uri_to_id_;
 };
 
 class RtpHeaderExtensionPicker final {
@@ -138,21 +142,24 @@ class RtpHeaderExtensionPicker final {
   RtpHeaderExtensionPicker() {}
   ~RtpHeaderExtensionPicker() {}
 
-  RTCErrorOr<int> SuggestMapping(absl::string_view uri,
-                                 bool encrypt,
-                                 int preferred_id,
-                                 RtpTransceiverIdDomain id_domain,
-                                 const RtpHeaderExtensionRecorder* excluder);
-  RTCError AddMapping(int id, absl::string_view uri, bool encrypt);
+  RTCErrorOr<RtpHeaderExtensionId> SuggestMapping(
+      absl::string_view uri,
+      bool encrypt,
+      RtpHeaderExtensionId preferred_id,
+      RtpTransceiverIdDomain id_domain,
+      const RtpHeaderExtensionRecorder* excluder);
+  RTCError AddMapping(RtpHeaderExtensionId id,
+                      absl::string_view uri,
+                      bool encrypt);
 
  private:
   struct MapEntry {
     std::string uri;
     bool encrypt;
-    int id;
+    RtpHeaderExtensionId id;
   };
   std::vector<MapEntry> entries_;
-  flat_set<int> seen_ids_;
+  flat_set<RtpHeaderExtensionId> seen_ids_;
 };
 
 }  // namespace webrtc

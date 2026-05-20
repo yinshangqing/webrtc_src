@@ -27,6 +27,7 @@
 #include "api/environment/environment.h"
 #include "api/frame_transformer_interface.h"
 #include "api/function_view.h"
+#include "api/rtp_parameters.h"
 #include "api/scoped_refptr.h"
 #include "api/units/data_rate.h"
 #include "api/units/time_delta.h"
@@ -79,7 +80,8 @@ class ChannelSendInterface {
 
   // Use 0 to indicate that the extension should not be registered.
   virtual void SetRTCP_CNAME(absl::string_view c_name) = 0;
-  virtual void SetSendAudioLevelIndicationStatus(bool enable, int id) = 0;
+  virtual void SetSendAudioLevelIndicationStatus(bool enable,
+                                                 RtpHeaderExtensionId id) = 0;
   virtual void RegisterSenderCongestionControlObjects(
       RtpTransportControllerSendInterface* transport) = 0;
   virtual void ResetSenderCongestionControlObjects() = 0;

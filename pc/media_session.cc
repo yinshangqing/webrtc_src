@@ -58,7 +58,8 @@ namespace {
 
 RtpExtension RtpExtensionFromCapability(
     const RtpHeaderExtensionCapability& capability) {
-  return RtpExtension(capability.uri, capability.preferred_id.value_or(1),
+  return RtpExtension(capability.uri,
+                      capability.preferred_id.value_or(RtpHeaderExtensionId(1)),
                       capability.preferred_encrypt);
 }
 

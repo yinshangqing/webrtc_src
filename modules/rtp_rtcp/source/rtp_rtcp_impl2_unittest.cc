@@ -238,7 +238,7 @@ class RtpRtcpModule : public RtcpPacketTypeCounterObserver,
   }
   const RtpPacketReceived& last_packet() { return transport_.last_packet_; }
   void RegisterHeaderExtension(absl::string_view uri, int id) {
-    impl_->RegisterRtpHeaderExtension(uri, id);
+    impl_->RegisterRtpHeaderExtension(uri, RtpHeaderExtensionId(id));
     transport_.header_extensions_.RegisterByUri(id, uri);
     transport_.last_packet_.IdentifyExtensions(transport_.header_extensions_);
   }

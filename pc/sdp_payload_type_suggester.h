@@ -53,7 +53,7 @@ class SdpPayloadTypeSuggester : public PayloadTypeSuggester {
                            PayloadType payload_type,
                            const Codec& codec) override;
   // Suggest an ID for a given RTP header extension on a given media section.
-  RTCErrorOr<int> SuggestRtpHeaderExtensionId(
+  RTCErrorOr<RtpHeaderExtensionId> SuggestRtpHeaderExtensionId(
       absl::string_view mid,
       const RtpExtension& extension,
       RtpTransceiverIdDomain id_domain) override;

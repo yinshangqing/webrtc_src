@@ -29,31 +29,67 @@
 #include "api/video/resolution.h"
 #include "api/video_codecs/scalability_mode.h"
 #include "rtc_base/strings/str_join.h"
+#include "rtc_base/strong_alias.h"
 #include "rtc_base/system/rtc_export.h"
 
 namespace webrtc {
+
+class RtpHeaderExtensionId
+    : public StrongAlias<class RtpHeaderExtensionIdTag, int> {
+ public:
+  static const RtpHeaderExtensionId kMinId;
+  static const RtpHeaderExtensionId kMaxId;
+  static const RtpHeaderExtensionId kOneByteHeaderExtensionMaxId;
+
+  // The default constructor makes a NotSet.
+  RtpHeaderExtensionId() : StrongAlias(0) {}
+  // Implicit conversion from and to int, required for downstream
+  // during conversion.
+  // TODO: bugs.webrtc.org/514817938 - make explicit when downstream fixed.
+  constexpr RtpHeaderExtensionId(int id)  // NOLINT: explicit
+      : StrongAlias(id) {}
+  constexpr operator int() const& { return value(); }  // NOLINT: explicit
+
+  // Factory function to create a value if you need to check for
+  // values in the valid range.
+  static std::optional<RtpHeaderExtensionId> Create(int id) {
+    if (id < kMinId.value() || id > kMaxId.value()) {
+      return std::nullopt;
+    }
+    return RtpHeaderExtensionId(id);
+  }
+  // Factory function for the NotSet value. This should be the only way
+  // to create a value outside the valid range.
+  static constexpr RtpHeaderExtensionId NotSet() {
+    return RtpHeaderExtensionId(Internal{}, 0);
+  }
+  bool Valid() const { return *this >= kMinId && *this <= kMaxId; }
+  bool IsSet() const { return value() != 0; }
+
+ private:
+  class Internal {};
+  explicit constexpr RtpHeaderExtensionId(Internal tag, int id)
+      : StrongAlias(id) {}
+  template <typename Sink>
+  friend void AbslStringify(Sink& sink, const RtpHeaderExtensionId id) {
+    absl::Format(&sink, "%d", id.value());
+  }
+};
+
+inline constexpr RtpHeaderExtensionId RtpHeaderExtensionId::kMinId =
+    RtpHeaderExtensionId(1);
+inline constexpr RtpHeaderExtensionId RtpHeaderExtensionId::kMaxId =
+    RtpHeaderExtensionId(255);
+inline constexpr RtpHeaderExtensionId
+    RtpHeaderExtensionId::kOneByteHeaderExtensionMaxId =
+        RtpHeaderExtensionId(14);
+
 class StringBuilder;
 
 using CodecParameterMap = std::map<std::string, std::string>;
 
-// These structures are intended to mirror those defined by:
-// http://draft.ortc.org/#rtcrtpdictionaries*
-// Contains everything specified as of 2017 Jan 24.
-//
-// They are used when retrieving or modifying the parameters of an
+// These structures are used when retrieving or modifying the parameters of an
 // RtpSender/RtpReceiver, or retrieving capabilities.
-//
-// Note on conventions: Where ORTC may use "octet", "short" and "unsigned"
-// types, we typically use "int", in keeping with our style guidelines. The
-// parameter's actual valid range will be enforced when the parameters are set,
-// rather than when the parameters struct is built. An exception is made for
-// SSRCs, since they use the full unsigned 32-bit range, and aren't expected to
-// be used for any numeric comparisons/operations.
-//
-// Additionally, where ORTC uses strings, we may use enums for things that have
-// a fixed number of supported values. However, for things that can be extended
-// (such as codecs, by providing an external encoder factory), a string
-// identifier is used.
 
 enum class FecMechanism {
   RED,
@@ -112,7 +148,7 @@ void AbslStringify(Sink& sink, std::optional<RtcpFeedbackType> type) {
 
 // Used in RtcpFeedback struct when type is NACK or CCM.
 enum class RtcpFeedbackMessageType {
-  // Equivalent to {type: "nack", parameter: undefined} in ORTC.
+  // Equivalent to {type: "nack", parameter: undefined}.
   GENERIC_NACK,
   PLI,  // Usable with NACK.
   FIR,  // Usable with CCM.
@@ -165,7 +201,6 @@ RTCError ParseFmtpParameterSet(absl::string_view line_params,
 struct RTC_EXPORT RtcpFeedback {
   RtcpFeedbackType type = RtcpFeedbackType::CCM;
 
-  // Equivalent to ORTC "parameter" field with slight differences:
   // 1. It's an enum instead of a string.
   // 2. Generic NACK feedback is represented by a GENERIC_NACK message type,
   //    rather than an unset "parameter" value.
@@ -216,7 +251,6 @@ struct RTC_EXPORT RtpCodec {
   //
   // Corresponds to "a=fmtp" parameters in SDP.
   //
-  // Contrary to ORTC, these parameters are named using all lowercase strings.
   // This helps make the mapping to SDP simpler, if an application is using SDP.
   // Boolean values are represented by the string "1".
   std::map<std::string, std::string> parameters;
@@ -298,21 +332,12 @@ enum class RtpTransceiverIdDomain {
 // Used in RtpCapabilities and RtpTransceiverInterface's header extensions query
 // and setup methods; represents the capabilities/preferences of an
 // implementation for a header extension.
-//
-// Just called "RtpHeaderExtension" in ORTC, but the "Capability" suffix was
-// added here for consistency and to avoid confusion with
-// RtpHeaderExtensionParameters.
-//
-// Note that ORTC includes a "kind" field, but we omit this because it's
-// redundant; if you call
-// "RtpReceiver::GetCapabilities(MediaType::AUDIO)", you know you're
-// getting audio capabilities.
 struct RTC_EXPORT RtpHeaderExtensionCapability {
   // URI of this extension, as defined in RFC8285.
   std::string uri;
 
   // Preferred value of ID that goes in the packet.
-  std::optional<int> preferred_id;
+  std::optional<RtpHeaderExtensionId> preferred_id;
 
   // If true, it's preferred that the value in the header is encrypted.
   bool preferred_encrypt = false;
@@ -325,6 +350,17 @@ struct RTC_EXPORT RtpHeaderExtensionCapability {
   // Constructors for convenience.
   RtpHeaderExtensionCapability();
   explicit RtpHeaderExtensionCapability(absl::string_view uri);
+  RtpHeaderExtensionCapability(absl::string_view uri,
+                               RtpHeaderExtensionId preferred_id);
+  RtpHeaderExtensionCapability(absl::string_view uri,
+                               RtpHeaderExtensionId preferred_id,
+                               RtpTransceiverDirection direction);
+  RtpHeaderExtensionCapability(absl::string_view uri,
+                               RtpHeaderExtensionId preferred_id,
+                               bool preferred_encrypt,
+                               RtpTransceiverDirection direction);
+  // Backwards compatibility overloads.
+  // TODO: bugs.webrtc.org/514817938 - Remove when downstream is updated.
   RtpHeaderExtensionCapability(absl::string_view uri, int preferred_id);
   RtpHeaderExtensionCapability(absl::string_view uri,
                                int preferred_id,
@@ -370,6 +406,10 @@ struct RTC_EXPORT RtpExtension {
   };
 
   RtpExtension();
+  RtpExtension(absl::string_view uri, RtpHeaderExtensionId id);
+  RtpExtension(absl::string_view uri, RtpHeaderExtensionId id, bool encrypt);
+  // Backwards compatibility overloads.
+  // TODO: bugs.webrtc.org/514817938 - Remove when downstream is updated.
   RtpExtension(absl::string_view uri, int id);
   RtpExtension(absl::string_view uri, int id, bool encrypt);
   ~RtpExtension();
@@ -500,22 +540,26 @@ struct RTC_EXPORT RtpExtension {
 
   // Inclusive min and max IDs for two-byte header extensions and one-byte
   // header extensions, per RFC8285 Section 4.2-4.3.
-  static constexpr int kMinId = 1;
-  static constexpr int kMaxId = 255;
+  [[deprecated("Use RtpHeaderExtensionId::kMinId")]]
+  static constexpr RtpHeaderExtensionId kMinId = RtpHeaderExtensionId::kMinId;
+  [[deprecated("Use RtpHeaderExtensionId::kMaxId")]]
+  static constexpr RtpHeaderExtensionId kMaxId = RtpHeaderExtensionId::kMaxId;
   static constexpr int kMaxValueSize = 255;
-  static constexpr int kOneByteHeaderExtensionMaxId = 14;
+  [[deprecated("Use RtpHeaderExtensionId::kOneByteHeaderExtensionMaxId")]]
+  static constexpr RtpHeaderExtensionId kOneByteHeaderExtensionMaxId =
+      RtpHeaderExtensionId::kOneByteHeaderExtensionMaxId;
   static constexpr int kOneByteHeaderExtensionMaxValueSize = 16;
 
   std::string uri;
-  int id = 0;
+  RtpHeaderExtensionId id = RtpHeaderExtensionId::NotSet();
   bool encrypt = false;
 
   template <typename Sink>
   friend void AbslStringify(Sink& sink, const RtpExtension& extension) {
     if (extension.encrypt) {
-      absl::Format(&sink, "[%d %s (encrypted)]", extension.id, extension.uri);
+      absl::Format(&sink, "[%v %s (encrypted)]", extension.id, extension.uri);
     } else {
-      absl::Format(&sink, "[%d %s]", extension.id, extension.uri);
+      absl::Format(&sink, "[%v %s]", extension.id, extension.uri);
     }
   }
 };
@@ -603,9 +647,7 @@ struct RTC_EXPORT RtpEncodingParameters {
   // bitrate. Currently this is implemented for the entire rtp sender by using
   // the value of the first encoding parameter.
   //
-  // Just called "maxBitrate" in ORTC spec.
-  //
-  // TODO(deadbeef): With ORTC RtpSenders, this currently sets the total
+  // TODO(deadbeef): This currently sets the total
   // bandwidth for the entire bandwidth estimator (audio and video). This is
   // just always how "b=AS" was handled, but it's not correct and should be
   // fixed.
@@ -648,7 +690,6 @@ struct RTC_EXPORT RtpEncodingParameters {
   bool active = true;
 
   // Value to use for RID RTP header extension.
-  // Called "encodingId" in ORTC.
   std::string rid;
   bool request_key_frame = false;
 
@@ -818,7 +859,6 @@ struct RTC_EXPORT RtpParameters {
   std::string transaction_id;
 
   // Value to use for MID RTP header extension.
-  // Called "muxId" in ORTC.
   // TODO(deadbeef): Not implemented.
   std::string mid;
 
@@ -829,8 +869,6 @@ struct RTC_EXPORT RtpParameters {
   std::vector<RtpEncodingParameters> encodings;
 
   // Only available with a Peerconnection RtpSender.
-  // In ORTC, our API includes an additional "RtpTransport"
-  // abstraction on which RTCP parameters are set.
   RtcpParameters rtcp;
 
   // When bandwidth is constrained and the RtpSender needs to choose between

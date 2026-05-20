@@ -32,6 +32,7 @@
 #include "api/frame_transformer_interface.h"
 #include "api/function_view.h"
 #include "api/rtp_headers.h"
+#include "api/rtp_parameters.h"
 #include "api/scoped_refptr.h"
 #include "api/transport/rtp/rtp_source.h"
 #include "api/units/data_rate.h"
@@ -153,7 +154,7 @@ class MockChannelSend : public voe::ChannelSendInterface {
   MOCK_METHOD(void, SetRTCP_CNAME, (absl::string_view c_name), (override));
   MOCK_METHOD(void,
               SetSendAudioLevelIndicationStatus,
-              (bool enable, int id),
+              (bool enable, RtpHeaderExtensionId id),
               (override));
   MOCK_METHOD(void,
               RegisterSenderCongestionControlObjects,

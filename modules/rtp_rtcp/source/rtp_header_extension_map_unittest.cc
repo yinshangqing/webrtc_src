@@ -24,7 +24,7 @@ TEST(RtpHeaderExtensionTest, RegisterByType) {
   EXPECT_TRUE(map.RegisterByType(3, TransmissionOffset::kId));
 
   EXPECT_TRUE(map.IsRegistered(TransmissionOffset::kId));
-  EXPECT_EQ(3, map.GetId(TransmissionOffset::kId));
+  EXPECT_EQ(3, map.GetId(TransmissionOffset::kId).value());
   EXPECT_EQ(TransmissionOffset::kId, map.GetType(3));
 }
 
@@ -34,7 +34,7 @@ TEST(RtpHeaderExtensionTest, RegisterByUri) {
   EXPECT_TRUE(map.RegisterByUri(3, TransmissionOffset::Uri()));
 
   EXPECT_TRUE(map.IsRegistered(TransmissionOffset::kId));
-  EXPECT_EQ(3, map.GetId(TransmissionOffset::kId));
+  EXPECT_EQ(3, map.GetId(TransmissionOffset::kId).value());
   EXPECT_EQ(TransmissionOffset::kId, map.GetType(3));
 }
 
@@ -44,7 +44,7 @@ TEST(RtpHeaderExtensionTest, RegisterWithTrait) {
   EXPECT_TRUE(map.Register<TransmissionOffset>(3));
 
   EXPECT_TRUE(map.IsRegistered(TransmissionOffset::kId));
-  EXPECT_EQ(3, map.GetId(TransmissionOffset::kId));
+  EXPECT_EQ(3, map.GetId(TransmissionOffset::kId).value());
   EXPECT_EQ(TransmissionOffset::kId, map.GetType(3));
 }
 
@@ -53,8 +53,8 @@ TEST(RtpHeaderExtensionTest, RegisterDuringContruction) {
                                             {AbsoluteSendTime::Uri(), 3}};
   const RtpHeaderExtensionMap map(config);
 
-  EXPECT_EQ(1, map.GetId(TransmissionOffset::kId));
-  EXPECT_EQ(3, map.GetId(AbsoluteSendTime::kId));
+  EXPECT_EQ(1, map.GetId(TransmissionOffset::kId).value());
+  EXPECT_EQ(3, map.GetId(AbsoluteSendTime::kId).value());
 }
 
 TEST(RtpHeaderExtensionTest, RegisterTwoByteHeaderExtensions) {
@@ -103,7 +103,7 @@ TEST(RtpHeaderExtensionTest, GetId) {
             map.GetId(TransmissionOffset::kId));
   EXPECT_TRUE(map.Register<TransmissionOffset>(3));
 
-  EXPECT_EQ(3, map.GetId(TransmissionOffset::kId));
+  EXPECT_EQ(3, map.GetId(TransmissionOffset::kId).value());
 }
 
 TEST(RtpHeaderExtensionTest, RemapFails) {

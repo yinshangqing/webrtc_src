@@ -692,6 +692,7 @@ if (rtc_include_tests) {
         "../api:field_trials",
         "../api:payload_type",
         "../api:rtc_error",
+        "../api:rtp_parameters",
         "../api/environment",
         "../api/video_codecs:video_codecs_api",
         "../media:codec",

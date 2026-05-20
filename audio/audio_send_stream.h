@@ -197,17 +197,18 @@ class AudioSendStream final : public webrtc::AudioSendStream,
   // reserved for padding and MUST NOT be used as a local identifier.
   // So it should be safe to use 0 here to indicate "not configured".
   struct ExtensionIds {
-    int audio_level = 0;
-    int abs_send_time = 0;
-    int abs_capture_time = 0;
-    int transport_sequence_number = 0;
-    int mid = 0;
-    int rid = 0;
-    int repaired_rid = 0;
+    RtpHeaderExtensionId audio_level = RtpHeaderExtensionId::NotSet();
+    RtpHeaderExtensionId abs_send_time = RtpHeaderExtensionId::NotSet();
+    RtpHeaderExtensionId abs_capture_time = RtpHeaderExtensionId::NotSet();
+    RtpHeaderExtensionId transport_sequence_number =
+        RtpHeaderExtensionId::NotSet();
+    RtpHeaderExtensionId mid = RtpHeaderExtensionId::NotSet();
+    RtpHeaderExtensionId rid = RtpHeaderExtensionId::NotSet();
+    RtpHeaderExtensionId repaired_rid = RtpHeaderExtensionId::NotSet();
   };
   static ExtensionIds FindExtensionIds(
       const std::vector<RtpExtension>& extensions);
-  static int TransportSeqNumId(const Config& config);
+  static RtpHeaderExtensionId TransportSeqNumId(const Config& config);
 
   // Current transport overhead (ICE, TURN, etc.)
   size_t transport_overhead_per_packet_bytes_

@@ -26,12 +26,12 @@ int RtpHeaderExtensionSize(std::span<const RtpExtensionSize> extensions,
   int num_extensions = 0;
   int each_extension_header_size = 1;
   for (const RtpExtensionSize& extension : extensions) {
-    int id = registered_extensions.GetId(extension.type);
+    RtpHeaderExtensionId id = registered_extensions.GetId(extension.type);
     if (id == RtpHeaderExtensionMap::kInvalidId)
       continue;
     // All extensions should use same size header. Check if the `extension`
     // forces to switch to two byte header that allows larger id and value size.
-    if (id > RtpExtension::kOneByteHeaderExtensionMaxId ||
+    if (id > RtpHeaderExtensionId::kOneByteHeaderExtensionMaxId ||
         extension.value_size >
             RtpExtension::kOneByteHeaderExtensionMaxValueSize) {
       each_extension_header_size = 2;

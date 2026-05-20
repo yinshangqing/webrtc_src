@@ -2947,7 +2947,7 @@ class WebRtcVideoChannelTest : public WebRtcVideoEngineTest {
 
     // Verify the send extension id.
     ASSERT_EQ(1u, send_stream->GetConfig().rtp.extensions.size());
-    EXPECT_EQ(id, send_stream->GetConfig().rtp.extensions[0].id);
+    EXPECT_EQ(id, send_stream->GetConfig().rtp.extensions[0].id.value());
     EXPECT_EQ(ext_uri, send_stream->GetConfig().rtp.extensions[0].uri);
     // Verify call with same set of extensions returns true.
     EXPECT_TRUE(send_channel_->SetSenderParameters(parameters));
@@ -2963,7 +2963,7 @@ class WebRtcVideoChannelTest : public WebRtcVideoEngineTest {
     EXPECT_TRUE(send_channel_->SetSenderParameters(parameters));
     send_stream = fake_call_->GetVideoSendStreams()[0];
     ASSERT_EQ(1u, send_stream->GetConfig().rtp.extensions.size());
-    EXPECT_EQ(id, send_stream->GetConfig().rtp.extensions[0].id);
+    EXPECT_EQ(id, send_stream->GetConfig().rtp.extensions[0].id.value());
     EXPECT_EQ(ext_uri, send_stream->GetConfig().rtp.extensions[0].uri);
   }
 
@@ -3038,7 +3038,8 @@ class WebRtcVideoChannelTest : public WebRtcVideoEngineTest {
     // Verify that only one of them has been set, and that it is the one with
     // highest priority (transport sequence number).
     ASSERT_EQ(1u, send_stream->GetConfig().rtp.extensions.size());
-    EXPECT_EQ(expected_id, send_stream->GetConfig().rtp.extensions[0].id);
+    EXPECT_EQ(expected_id,
+              send_stream->GetConfig().rtp.extensions[0].id.value());
     EXPECT_EQ(expected_extension,
               send_stream->GetConfig().rtp.extensions[0].uri);
   }

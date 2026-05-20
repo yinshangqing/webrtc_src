@@ -61,15 +61,15 @@ void RemoveExtensionMapForMid(
 }
 
 RTCError VerifyExtensionIds(const RtpHeaderExtensions& extensions) {
-  using ExtensionsUsed = std::bitset<1 + RtpExtension::kMaxId>;
+  using ExtensionsUsed = std::bitset<1 + RtpHeaderExtensionId::kMaxId.value()>;
   ExtensionsUsed id_used;
   for (const auto& extension : extensions) {
-    if (extension.id < RtpExtension::kMinId ||
-        extension.id > RtpExtension::kMaxId) {
+    if (extension.id < RtpHeaderExtensionId::kMinId ||
+        extension.id > RtpHeaderExtensionId::kMaxId) {
       return RTCError::InvalidParameter()
              << "Bad extension ID: " << extension.ToString();
     }
-    ExtensionsUsed::reference entry = id_used[extension.id];
+    ExtensionsUsed::reference entry = id_used[extension.id.value()];
     if (entry) {
       return RTCError::InvalidParameter()
              << "Duplicate extension ID: " << extension.ToString();

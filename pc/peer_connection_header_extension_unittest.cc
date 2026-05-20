@@ -616,7 +616,7 @@ TEST_P(PeerConnectionHeaderExtensionUnifiedPlanTest,
                                       Field(&RtpExtension::uri, "uri3"),
                                       Field(&RtpExtension::uri, "uri4")));
   // Check uri1's id still matches the remote id.
-  EXPECT_EQ(extensions[0].id, 5);
+  EXPECT_EQ(extensions[0].id.value(), 5);
 }
 
 TEST_P(PeerConnectionHeaderExtensionUnifiedPlanTest,
@@ -672,7 +672,7 @@ TEST_P(PeerConnectionHeaderExtensionUnifiedPlanTest,
                         ->rtp_header_extensions();
   EXPECT_THAT(extensions, ElementsAre(Field(&RtpExtension::uri, "uri1")));
   // Check uri1's id still matches the remote id.
-  EXPECT_EQ(extensions[0].id, 5);
+  EXPECT_EQ(extensions[0].id.value(), 5);
 }
 
 TEST_P(PeerConnectionHeaderExtensionUnifiedPlanTest,

@@ -83,7 +83,7 @@ class FakePayloadTypeSuggester : public PayloadTypeSuggester {
     return pt_picker_.AddMapping(payload_type, codec);
   }
 
-  RTCErrorOr<int> SuggestRtpHeaderExtensionId(
+  RTCErrorOr<RtpHeaderExtensionId> SuggestRtpHeaderExtensionId(
       absl::string_view mid,
       const RtpExtension& extension,
       RtpTransceiverIdDomain id_domain) override {

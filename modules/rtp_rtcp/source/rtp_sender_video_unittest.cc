@@ -28,6 +28,7 @@
 #include "api/frame_transformer_interface.h"
 #include "api/make_ref_counted.h"
 #include "api/rtp_headers.h"
+#include "api/rtp_parameters.h"
 #include "api/scoped_refptr.h"
 #include "api/task_queue/task_queue_base.h"
 #include "api/task_queue/task_queue_factory.h"
@@ -119,26 +120,27 @@ class LoopbackTransportTest : public Transport {
  public:
   LoopbackTransportTest() {
     receivers_extensions_.Register<TransmissionOffset>(
-        kTransmissionTimeOffsetExtensionId);
+        RtpHeaderExtensionId(kTransmissionTimeOffsetExtensionId));
     receivers_extensions_.Register<AbsoluteSendTime>(
-        kAbsoluteSendTimeExtensionId);
+        RtpHeaderExtensionId(kAbsoluteSendTimeExtensionId));
     receivers_extensions_.Register<TransportSequenceNumber>(
-        kTransportSequenceNumberExtensionId);
-    receivers_extensions_.Register<VideoOrientation>(kVideoRotationExtensionId);
+        RtpHeaderExtensionId(kTransportSequenceNumberExtensionId));
+    receivers_extensions_.Register<VideoOrientation>(
+        RtpHeaderExtensionId(kVideoRotationExtensionId));
     receivers_extensions_.Register<VideoTimingExtension>(
-        kVideoTimingExtensionId);
+        RtpHeaderExtensionId(kVideoTimingExtensionId));
     receivers_extensions_.Register<RtpGenericFrameDescriptorExtension00>(
-        kGenericDescriptorId);
+        RtpHeaderExtensionId(kGenericDescriptorId));
     receivers_extensions_.Register<RtpDependencyDescriptorExtension>(
-        kDependencyDescriptorId);
+        RtpHeaderExtensionId(kDependencyDescriptorId));
     receivers_extensions_.Register<AbsoluteCaptureTimeExtension>(
-        kAbsoluteCaptureTimeExtensionId);
+        RtpHeaderExtensionId(kAbsoluteCaptureTimeExtensionId));
     receivers_extensions_.Register<PlayoutDelayLimits>(
-        kPlayoutDelayExtensionId);
+        RtpHeaderExtensionId(kPlayoutDelayExtensionId));
     receivers_extensions_.Register<RtpVideoLayersAllocationExtension>(
-        kVideoLayersAllocationExtensionId);
+        RtpHeaderExtensionId(kVideoLayersAllocationExtensionId));
     receivers_extensions_.Register<CorruptionDetectionExtension>(
-        kCorruptionDetectionExtensionId);
+        RtpHeaderExtensionId(kCorruptionDetectionExtensionId));
   }
 
   bool SendRtp(std::span<const uint8_t> data,
@@ -224,8 +226,8 @@ class RtpSenderVideoTest : public ::testing::Test {
 
 TEST_F(RtpSenderVideoTest, KeyFrameHasCVO) {
   uint8_t kFrame[kMaxPacketLength];
-  rtp_module_->RegisterRtpHeaderExtension(VideoOrientation::Uri(),
-                                          kVideoRotationExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      VideoOrientation::Uri(), RtpHeaderExtensionId(kVideoRotationExtensionId));
 
   RTPVideoHeader hdr;
   hdr.rotation = kVideoRotation_0;
@@ -245,8 +247,9 @@ TEST_F(RtpSenderVideoTest, TimingFrameHasPacketizationTimstampSet) {
   const int64_t kPacketizationTimeMs = 100;
   const int64_t kEncodeStartDeltaMs = 10;
   const int64_t kEncodeFinishDeltaMs = 50;
-  rtp_module_->RegisterRtpHeaderExtension(VideoTimingExtension::Uri(),
-                                          kVideoTimingExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      VideoTimingExtension::Uri(),
+      RtpHeaderExtensionId(kVideoTimingExtensionId));
 
   const Timestamp kCaptureTimestamp = fake_clock_.CurrentTime();
 
@@ -271,8 +274,9 @@ TEST_F(RtpSenderVideoTest, TimingFrameHasPacketizationTimstampSet) {
 TEST_F(RtpSenderVideoTest,
        WriteCorruptionExtensionIfHeaderContainsFrameInstrumentationData) {
   uint8_t kFrame[kMaxPacketLength];
-  rtp_module_->RegisterRtpHeaderExtension(CorruptionDetectionExtension::Uri(),
-                                          kCorruptionDetectionExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      CorruptionDetectionExtension::Uri(),
+      RtpHeaderExtensionId(kCorruptionDetectionExtensionId));
   RTPVideoHeader hdr;
   hdr.frame_type = VideoFrameType::kVideoFrameKey;
   FrameInstrumentationData data;
@@ -309,8 +313,9 @@ TEST_F(RtpSenderVideoTest,
 TEST_F(RtpSenderVideoTest,
        WriteCorruptionExtensionIfHeaderContainsFrameInstrumentationSyncData) {
   uint8_t kFrame[kMaxPacketLength];
-  rtp_module_->RegisterRtpHeaderExtension(CorruptionDetectionExtension::Uri(),
-                                          kCorruptionDetectionExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      CorruptionDetectionExtension::Uri(),
+      RtpHeaderExtensionId(kCorruptionDetectionExtensionId));
   RTPVideoHeader hdr;
   hdr.frame_type = VideoFrameType::kVideoFrameKey;
   // Send data with sequence index divisible by 2^7 and no sample values in
@@ -341,8 +346,8 @@ TEST_F(RtpSenderVideoTest,
 
 TEST_F(RtpSenderVideoTest, DeltaFrameHasCVOWhenChanged) {
   uint8_t kFrame[kMaxPacketLength];
-  rtp_module_->RegisterRtpHeaderExtension(VideoOrientation::Uri(),
-                                          kVideoRotationExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      VideoOrientation::Uri(), RtpHeaderExtensionId(kVideoRotationExtensionId));
 
   RTPVideoHeader hdr;
   hdr.rotation = kVideoRotation_90;
@@ -365,8 +370,8 @@ TEST_F(RtpSenderVideoTest, DeltaFrameHasCVOWhenChanged) {
 
 TEST_F(RtpSenderVideoTest, DeltaFrameHasCVOWhenNonZero) {
   uint8_t kFrame[kMaxPacketLength];
-  rtp_module_->RegisterRtpHeaderExtension(VideoOrientation::Uri(),
-                                          kVideoRotationExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      VideoOrientation::Uri(), RtpHeaderExtensionId(kVideoRotationExtensionId));
 
   RTPVideoHeader hdr;
   hdr.rotation = kVideoRotation_90;
@@ -591,10 +596,14 @@ TEST_F(RtpSenderVideoTest,
   constexpr size_t kMaxPacketSize = 1'000;
 
   rtp_module_->SetMaxRtpPacketSize(kMaxPacketSize);
-  rtp_module_->RegisterRtpHeaderExtension(RtpMid::Uri(), 1);
-  rtp_module_->RegisterRtpHeaderExtension(RtpStreamId::Uri(), 2);
-  rtp_module_->RegisterRtpHeaderExtension(RepairedRtpStreamId::Uri(), 3);
-  rtp_module_->RegisterRtpHeaderExtension(AbsoluteSendTime::Uri(), 4);
+  rtp_module_->RegisterRtpHeaderExtension(RtpMid::Uri(),
+                                          RtpHeaderExtensionId(1));
+  rtp_module_->RegisterRtpHeaderExtension(RtpStreamId::Uri(),
+                                          RtpHeaderExtensionId(2));
+  rtp_module_->RegisterRtpHeaderExtension(RepairedRtpStreamId::Uri(),
+                                          RtpHeaderExtensionId(3));
+  rtp_module_->RegisterRtpHeaderExtension(AbsoluteSendTime::Uri(),
+                                          RtpHeaderExtensionId(4));
   rtp_module_->SetMid("long_mid");
   rtp_module_->SetRtxSendPayloadType(kRtxPayloadId, kMediaPayloadId);
   rtp_module_->SetStorePacketsStatus(/*enable=*/true, 10);
@@ -650,7 +659,8 @@ TEST_F(RtpSenderVideoTest, SendsDependencyDescriptorWhenVideoStructureIsSet) {
   const int64_t kFrameId = 100000;
   uint8_t kFrame[100];
   rtp_module_->RegisterRtpHeaderExtension(
-      RtpDependencyDescriptorExtension::Uri(), kDependencyDescriptorId);
+      RtpDependencyDescriptorExtension::Uri(),
+      RtpHeaderExtensionId(kDependencyDescriptorId));
   FrameDependencyStructure video_structure;
   video_structure.num_decode_targets = 2;
   video_structure.templates = {
@@ -721,7 +731,8 @@ TEST_F(RtpSenderVideoTest,
   const int64_t kFrameId = 100000;
   uint8_t kFrame[100];
   rtp_module_->RegisterRtpHeaderExtension(
-      RtpDependencyDescriptorExtension::Uri(), kDependencyDescriptorId);
+      RtpDependencyDescriptorExtension::Uri(),
+      RtpHeaderExtensionId(kDependencyDescriptorId));
   rtp_module_->SetExtmapAllowMixed(false);
   FrameDependencyStructure video_structure;
   video_structure.num_decode_targets = 2;
@@ -776,7 +787,8 @@ TEST_F(RtpSenderVideoTest, PropagatesChainDiffsIntoDependencyDescriptor) {
   const int64_t kFrameId = 100000;
   uint8_t kFrame[100];
   rtp_module_->RegisterRtpHeaderExtension(
-      RtpDependencyDescriptorExtension::Uri(), kDependencyDescriptorId);
+      RtpDependencyDescriptorExtension::Uri(),
+      RtpHeaderExtensionId(kDependencyDescriptorId));
   FrameDependencyStructure video_structure;
   video_structure.num_decode_targets = 2;
   video_structure.num_chains = 1;
@@ -811,7 +823,8 @@ TEST_F(RtpSenderVideoTest,
   const int64_t kFrameId = 100000;
   uint8_t kFrame[100];
   rtp_module_->RegisterRtpHeaderExtension(
-      RtpDependencyDescriptorExtension::Uri(), kDependencyDescriptorId);
+      RtpDependencyDescriptorExtension::Uri(),
+      RtpHeaderExtensionId(kDependencyDescriptorId));
   FrameDependencyStructure video_structure;
   video_structure.num_decode_targets = 2;
   video_structure.num_chains = 1;
@@ -846,7 +859,8 @@ TEST_F(RtpSenderVideoTest,
   const int64_t kFrameId = 100000;
   uint8_t kFrame[100];
   rtp_module_->RegisterRtpHeaderExtension(
-      RtpDependencyDescriptorExtension::Uri(), kDependencyDescriptorId);
+      RtpDependencyDescriptorExtension::Uri(),
+      RtpHeaderExtensionId(kDependencyDescriptorId));
   FrameDependencyStructure video_structure1;
   video_structure1.num_decode_targets = 2;
   video_structure1.templates = {
@@ -924,7 +938,8 @@ TEST_F(RtpSenderVideoTest,
   uint8_t kFrame[kFrameSize] = {1, 2, 3, 4};
 
   rtp_module_->RegisterRtpHeaderExtension(
-      RtpDependencyDescriptorExtension::Uri(), kDependencyDescriptorId);
+      RtpDependencyDescriptorExtension::Uri(),
+      RtpHeaderExtensionId(kDependencyDescriptorId));
   auto encryptor = make_ref_counted<NiceMock<MockFrameEncryptor>>();
   ON_CALL(*encryptor, GetMaxCiphertextByteSize).WillByDefault(ReturnArg<1>());
   ON_CALL(*encryptor, Encrypt)
@@ -966,7 +981,8 @@ TEST_F(RtpSenderVideoTest, PopulateGenericFrameDescriptor) {
   const int64_t kFrameId = 100000;
   uint8_t kFrame[100];
   rtp_module_->RegisterRtpHeaderExtension(
-      RtpGenericFrameDescriptorExtension00::Uri(), kGenericDescriptorId);
+      RtpGenericFrameDescriptorExtension00::Uri(),
+      RtpHeaderExtensionId(kGenericDescriptorId));
 
   RTPVideoHeader hdr;
   RTPVideoHeader::GenericDescriptorInfo& generic = hdr.generic.emplace();
@@ -999,7 +1015,8 @@ void RtpSenderVideoTest::
   uint8_t kFrame[kFrameSize];
 
   rtp_module_->RegisterRtpHeaderExtension(
-      RtpGenericFrameDescriptorExtension00::Uri(), kGenericDescriptorId);
+      RtpGenericFrameDescriptorExtension00::Uri(),
+      RtpHeaderExtensionId(kGenericDescriptorId));
 
   RTPVideoHeader hdr;
   hdr.codec = kVideoCodecVP8;
@@ -1036,7 +1053,7 @@ TEST_F(RtpSenderVideoTest, VideoLayersAllocationWithResolutionSentOnKeyFrames) {
   uint8_t kFrame[kFrameSize];
   rtp_module_->RegisterRtpHeaderExtension(
       RtpVideoLayersAllocationExtension::Uri(),
-      kVideoLayersAllocationExtensionId);
+      RtpHeaderExtensionId(kVideoLayersAllocationExtensionId));
 
   VideoLayersAllocation allocation;
   VideoLayersAllocation::SpatialLayer layer;
@@ -1075,7 +1092,7 @@ TEST_F(RtpSenderVideoTest,
   uint8_t kFrame[kFrameSize];
   rtp_module_->RegisterRtpHeaderExtension(
       RtpVideoLayersAllocationExtension::Uri(),
-      kVideoLayersAllocationExtensionId);
+      RtpHeaderExtensionId(kVideoLayersAllocationExtensionId));
 
   VideoLayersAllocation allocation;
   VideoLayersAllocation::SpatialLayer layer;
@@ -1126,7 +1143,7 @@ TEST_F(RtpSenderVideoTest,
   uint8_t kFrame[kFrameSize];
   rtp_module_->RegisterRtpHeaderExtension(
       RtpVideoLayersAllocationExtension::Uri(),
-      kVideoLayersAllocationExtensionId);
+      RtpHeaderExtensionId(kVideoLayersAllocationExtensionId));
 
   VideoLayersAllocation allocation;
   allocation.resolution_and_frame_rate_is_valid = true;
@@ -1174,7 +1191,7 @@ TEST_F(RtpSenderVideoTest,
   uint8_t kFrame[kFrameSize];
   rtp_module_->RegisterRtpHeaderExtension(
       RtpVideoLayersAllocationExtension::Uri(),
-      kVideoLayersAllocationExtensionId);
+      RtpHeaderExtensionId(kVideoLayersAllocationExtensionId));
 
   VideoLayersAllocation allocation;
   allocation.resolution_and_frame_rate_is_valid = true;
@@ -1218,7 +1235,7 @@ TEST_F(RtpSenderVideoTest,
   uint8_t kFrame[kFrameSize];
   rtp_module_->RegisterRtpHeaderExtension(
       RtpVideoLayersAllocationExtension::Uri(),
-      kVideoLayersAllocationExtensionId);
+      RtpHeaderExtensionId(kVideoLayersAllocationExtensionId));
 
   VideoLayersAllocation allocation;
   allocation.resolution_and_frame_rate_is_valid = true;
@@ -1260,7 +1277,7 @@ TEST_F(RtpSenderVideoTest, VideoLayersAllocationSentOnDeltaFramesOnlyOnUpdate) {
   uint8_t kFrame[kFrameSize];
   rtp_module_->RegisterRtpHeaderExtension(
       RtpVideoLayersAllocationExtension::Uri(),
-      kVideoLayersAllocationExtensionId);
+      RtpHeaderExtensionId(kVideoLayersAllocationExtensionId));
 
   VideoLayersAllocation allocation;
   VideoLayersAllocation::SpatialLayer layer;
@@ -1305,7 +1322,7 @@ TEST_F(RtpSenderVideoTest, VideoLayersAllocationNotSentOnHigherTemporalLayers) {
   uint8_t kFrame[kFrameSize];
   rtp_module_->RegisterRtpHeaderExtension(
       RtpVideoLayersAllocationExtension::Uri(),
-      kVideoLayersAllocationExtensionId);
+      RtpHeaderExtensionId(kVideoLayersAllocationExtensionId));
 
   VideoLayersAllocation allocation;
   allocation.resolution_and_frame_rate_is_valid = true;
@@ -1341,8 +1358,9 @@ TEST_F(RtpSenderVideoTest, VideoLayersAllocationNotSentOnHigherTemporalLayers) {
 TEST_F(RtpSenderVideoTest,
        AbsoluteCaptureTimeNotForwardedWhenImageHasNoCaptureTime) {
   uint8_t kFrame[kMaxPacketLength];
-  rtp_module_->RegisterRtpHeaderExtension(AbsoluteCaptureTimeExtension::Uri(),
-                                          kAbsoluteCaptureTimeExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      AbsoluteCaptureTimeExtension::Uri(),
+      RtpHeaderExtensionId(kAbsoluteCaptureTimeExtensionId));
 
   RTPVideoHeader hdr;
   hdr.frame_type = VideoFrameType::kVideoFrameKey;
@@ -1364,8 +1382,9 @@ TEST_F(RtpSenderVideoTest, AbsoluteCaptureTime) {
 
   constexpr Timestamp kAbsoluteCaptureTimestamp = Timestamp::Millis(12345678);
   uint8_t kFrame[kMaxPacketLength];
-  rtp_module_->RegisterRtpHeaderExtension(AbsoluteCaptureTimeExtension::Uri(),
-                                          kAbsoluteCaptureTimeExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      AbsoluteCaptureTimeExtension::Uri(),
+      RtpHeaderExtensionId(kAbsoluteCaptureTimeExtensionId));
 
   RTPVideoHeader hdr;
   hdr.frame_type = VideoFrameType::kVideoFrameKey;
@@ -1401,8 +1420,9 @@ TEST_F(RtpSenderVideoTest, AbsoluteCaptureTimeWithExtensionProvided) {
       .estimated_capture_clock_offset = std::optional<int64_t>(456),
   };
   uint8_t kFrame[kMaxPacketLength];
-  rtp_module_->RegisterRtpHeaderExtension(AbsoluteCaptureTimeExtension::Uri(),
-                                          kAbsoluteCaptureTimeExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      AbsoluteCaptureTimeExtension::Uri(),
+      RtpHeaderExtensionId(kAbsoluteCaptureTimeExtensionId));
 
   RTPVideoHeader hdr;
   hdr.frame_type = VideoFrameType::kVideoFrameKey;
@@ -1433,8 +1453,9 @@ TEST_F(RtpSenderVideoTest, PopulatesPlayoutDelay) {
   // Single packet frames.
   constexpr size_t kPacketSize = 123;
   uint8_t kFrame[kPacketSize];
-  rtp_module_->RegisterRtpHeaderExtension(PlayoutDelayLimits::Uri(),
-                                          kPlayoutDelayExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      PlayoutDelayLimits::Uri(),
+      RtpHeaderExtensionId(kPlayoutDelayExtensionId));
   const VideoPlayoutDelay kExpectedDelay(TimeDelta::Millis(10),
                                          TimeDelta::Millis(20));
 

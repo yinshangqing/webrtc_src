@@ -19,6 +19,7 @@
 #include "api/environment/environment.h"
 #include "api/environment/environment_factory.h"
 #include "api/rtp_headers.h"
+#include "api/rtp_parameters.h"
 #include "api/units/timestamp.h"
 #include "modules/audio_coding/include/audio_coding_module_typedefs.h"
 #include "modules/rtp_rtcp/include/rtp_header_extension_map.h"
@@ -48,9 +49,10 @@ using ::testing::ElementsAreArray;
 class LoopbackTransportTest : public Transport {
  public:
   LoopbackTransportTest() {
-    receivers_extensions_.Register<AudioLevelExtension>(kAudioLevelExtensionId);
+    receivers_extensions_.Register<AudioLevelExtension>(
+        RtpHeaderExtensionId(kAudioLevelExtensionId));
     receivers_extensions_.Register<AbsoluteCaptureTimeExtension>(
-        kAbsoluteCaptureTimeExtensionId);
+        RtpHeaderExtensionId(kAbsoluteCaptureTimeExtensionId));
   }
 
   bool SendRtp(std::span<const uint8_t> data,
@@ -113,8 +115,8 @@ TEST_F(RtpSenderAudioTest, SendAudio) {
 
 TEST_F(RtpSenderAudioTest, SendAudioWithAudioLevelExtension) {
   const uint8_t kAudioLevel = 0x5a;
-  rtp_module_->RegisterRtpHeaderExtension(AudioLevelExtension::Uri(),
-                                          kAudioLevelExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      AudioLevelExtension::Uri(), RtpHeaderExtensionId(kAudioLevelExtensionId));
 
   const char payload_name[] = "PAYLOAD_NAME";
   const uint8_t payload_type = 127;
@@ -159,8 +161,9 @@ TEST_F(RtpSenderAudioTest, SendAudioWithoutAbsoluteCaptureTime) {
 
 TEST_F(RtpSenderAudioTest,
        SendAudioWithAbsoluteCaptureTimeWithCaptureClockOffset) {
-  rtp_module_->RegisterRtpHeaderExtension(AbsoluteCaptureTimeExtension::Uri(),
-                                          kAbsoluteCaptureTimeExtensionId);
+  rtp_module_->RegisterRtpHeaderExtension(
+      AbsoluteCaptureTimeExtension::Uri(),
+      RtpHeaderExtensionId(kAbsoluteCaptureTimeExtensionId));
   constexpr Timestamp kAbsoluteCaptureTimestamp = Timestamp::Millis(521);
   const char payload_name[] = "audio";
   const uint8_t payload_type = 127;

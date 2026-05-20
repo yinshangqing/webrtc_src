@@ -164,8 +164,8 @@ void SignalingInterceptor::FillSimulcastContext(
           info.rrid_extension = extension;
         }
       }
-      RTC_CHECK_NE(info.rid_extension.id, 0);
-      RTC_CHECK_NE(info.mid_extension.id, 0);
+      RTC_CHECK_NE(info.rid_extension.id, RtpHeaderExtensionId(0));
+      RTC_CHECK_NE(info.mid_extension.id, RtpHeaderExtensionId(0));
       bool transport_description_found = false;
       for (auto& transport_info : offer->description()->transport_infos()) {
         if (transport_info.content_name == info.mid) {

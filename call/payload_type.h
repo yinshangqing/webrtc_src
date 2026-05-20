@@ -43,7 +43,7 @@ class PayloadTypeSuggester {
   // Suggest an ID for a given RTP header extension on a given media section.
   // The function will either return an ID already in use on the connection
   // or a newly suggested one.
-  virtual RTCErrorOr<int> SuggestRtpHeaderExtensionId(
+  virtual RTCErrorOr<RtpHeaderExtensionId> SuggestRtpHeaderExtensionId(
       absl::string_view mid,
       const RtpExtension& extension,
       RtpTransceiverIdDomain id_domain) = 0;
