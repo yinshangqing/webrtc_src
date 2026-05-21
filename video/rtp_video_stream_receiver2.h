@@ -311,10 +311,6 @@ class RtpVideoStreamReceiver2 : public LossNotificationSender,
   void ReceivePacket(const RtpPacketReceived& packet)
       RTC_RUN_ON(packet_sequence_checker_);
 
-  // Parses and handles RED headers.
-  // This function assumes that it's being called from only one thread.
-  void ParseAndHandleEncapsulatingHeader(const RtpPacketReceived& packet)
-      RTC_RUN_ON(packet_sequence_checker_);
   void NotifyReceiverOfEmptyPacket(uint16_t seq_num,
                                    std::optional<VideoCodecType> codec)
       RTC_RUN_ON(packet_sequence_checker_);
@@ -352,9 +348,8 @@ class RtpVideoStreamReceiver2 : public LossNotificationSender,
   FieldTrialOptional<int> forced_playout_delay_max_ms_;
   FieldTrialOptional<int> forced_playout_delay_min_ms_;
   ReceiveStatistics* const rtp_receive_statistics_;
-  std::unique_ptr<UlpfecReceiver> ulpfec_receiver_
-      RTC_GUARDED_BY(packet_sequence_checker_);
   int red_payload_type_ RTC_GUARDED_BY(packet_sequence_checker_);
+  int ulpfec_payload_type_ RTC_GUARDED_BY(packet_sequence_checker_);
 
   RTC_NO_UNIQUE_ADDRESS SequenceChecker worker_task_checker_;
   // TODO(bugs.webrtc.org/11993): This checker conceptually represents

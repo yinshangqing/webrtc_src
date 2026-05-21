@@ -381,7 +381,6 @@ class Call final : public webrtc::Call,
 
   void DeliverRtpPacket_w(MediaType media_type,
                           RtpPacketReceived packet,
-                          RtpPacketSinkInterface* sink,
                           OnUndemuxablePacketHandler undemuxable_packet_handler)
       RTC_RUN_ON(worker_thread_);
 
@@ -1459,17 +1458,18 @@ void Call::DeliverRtpPacket(MediaType media_type,
     sink = receiver_controller.ResolveSink(packet);
   }
 
-  if (media_type == MediaType::AUDIO && sink != nullptr) {
+  if (sink != nullptr) {
     sink->OnRtpPacket(packet);
     if (worker_thread_->IsCurrent()) {
       RTC_DCHECK_RUN_ON(worker_thread_);
       NotifyBweOfReceivedPacket(packet, media_type);
     } else {
-      worker_thread_->PostTask(SafeTask(
-          task_safety_.flag(), [this, packet = std::move(packet)]() mutable {
-            RTC_DCHECK_RUN_ON(worker_thread_);
-            NotifyBweOfReceivedPacket(packet, MediaType::AUDIO);
-          }));
+      worker_thread_->PostTask(
+          SafeTask(task_safety_.flag(),
+                   [this, packet = std::move(packet), media_type]() mutable {
+                     RTC_DCHECK_RUN_ON(worker_thread_);
+                     NotifyBweOfReceivedPacket(packet, media_type);
+                   }));
     }
     return;
   }
@@ -1487,24 +1487,22 @@ void Call::DeliverRtpPacket(MediaType media_type,
 
   if (worker_thread_->IsCurrent()) {
     RTC_DCHECK_RUN_ON(worker_thread_);
-    DeliverRtpPacket_w(media_type, std::move(packet), sink,
+    DeliverRtpPacket_w(media_type, std::move(packet),
                        std::move(undemuxable_packet_handler));
   } else {
-    worker_thread_->PostTask(
-        SafeTask(task_safety_.flag(),
-                 [this, media_type, packet = std::move(packet), sink,
-                  handler = std::move(undemuxable_packet_handler)]() mutable {
-                   RTC_DCHECK_RUN_ON(worker_thread_);
-                   DeliverRtpPacket_w(media_type, std::move(packet), sink,
-                                      std::move(handler));
-                 }));
+    worker_thread_->PostTask(SafeTask(
+        task_safety_.flag(),
+        [this, media_type, packet = std::move(packet),
+         handler = std::move(undemuxable_packet_handler)]() mutable {
+          RTC_DCHECK_RUN_ON(worker_thread_);
+          DeliverRtpPacket_w(media_type, std::move(packet), std::move(handler));
+        }));
   }
 }
 
 void Call::DeliverRtpPacket_w(
     MediaType media_type,
     RtpPacketReceived packet,
-    RtpPacketSinkInterface* sink,
     OnUndemuxablePacketHandler undemuxable_packet_handler) {
   RTC_DCHECK_RUN_ON(worker_thread_);
   RTC_DCHECK(packet.arrival_time().IsFinite());
@@ -1522,11 +1520,6 @@ void Call::DeliverRtpPacket_w(
       env_.clock().CurrentTime() - packet.arrival_time();
   RTC_HISTOGRAM_COUNTS_100000("WebRTC.TimeFromNetworkToDeliverRtpPacketUs",
                               nw_to_deliver_delay.us());
-
-  if (receive_sink_registry_.IsValidSink(sink)) {
-    sink->OnRtpPacket(packet);
-    return;
-  }
 
   if (!undemuxable_packet_handler(packet)) {
     env_.event_log().Log(std::make_unique<RtcEventRtpPacketIncoming>(packet));

@@ -40,7 +40,6 @@ RtxReceiveStream::RtxReceiveStream(
       associated_payload_types_(std::move(associated_payload_types)),
       media_ssrc_(media_ssrc),
       rtp_receive_statistics_(rtp_receive_statistics) {
-  packet_checker_.Detach();
   if (associated_payload_types_.empty()) {
     RTC_LOG(LS_WARNING)
         << "RtxReceiveStream created with empty payload type mapping.";
@@ -58,7 +57,6 @@ RtxReceiveStream::RtxReceiveStream(
       associated_payload_types_(std::move(associated_payload_types)),
       media_ssrc_(media_ssrc),
       rtp_receive_statistics_(rtp_receive_statistics) {
-  packet_checker_.Detach();
   if (associated_payload_types_.empty()) {
     RTC_LOG(LS_WARNING)
         << "RtxReceiveStream created with empty payload type mapping.";
@@ -69,12 +67,12 @@ RtxReceiveStream::~RtxReceiveStream() = default;
 
 void RtxReceiveStream::SetAssociatedPayloadTypes(
     std::map<int, int> associated_payload_types) {
-  RTC_DCHECK_RUN_ON(&packet_checker_);
+  RTC_DCHECK_RUN_ON(&worker_checker_);
   associated_payload_types_ = std::move(associated_payload_types);
 }
 
 void RtxReceiveStream::OnRtpPacket(const RtpPacketReceived& rtx_packet) {
-  RTC_DCHECK_RUN_ON(&packet_checker_);
+  RTC_DCHECK_RUN_ON(&network_checker_);
   if (rtp_receive_statistics_) {
     rtp_receive_statistics_->OnRtpPacket(rtx_packet);
   }

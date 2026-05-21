@@ -113,7 +113,6 @@ FecPacketCounter UlpfecReceiver::GetPacketCounter() const {
 //        block excluding header.
 
 bool UlpfecReceiver::AddReceivedRedPacket(const RtpPacketReceived& rtp_packet) {
-  RTC_DCHECK_RUN_ON(&sequence_checker_);
   // TODO(bugs.webrtc.org/11993): We get here via Call::DeliverRtp, so should be
   // moved to the network thread.
 
@@ -190,8 +189,6 @@ bool UlpfecReceiver::AddReceivedRedPacket(const RtpPacketReceived& rtp_packet) {
 }
 
 void UlpfecReceiver::ProcessReceivedFec() {
-  RTC_DCHECK_RUN_ON(&sequence_checker_);
-
   // If we iterate over `received_packets_` and it contains a packet that cause
   // us to recurse back to this function (for example a RED packet encapsulating
   // a RED packet), then we will recurse forever. To avoid this we swap

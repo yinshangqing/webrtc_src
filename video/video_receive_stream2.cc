@@ -92,6 +92,7 @@
 #include "video/frame_dumping_decoder.h"
 #include "video/null_video_decoder.h"
 #include "video/receive_statistics_proxy.h"
+#include "video/red_fec_stream_receiver.h"
 #include "video/render/incoming_video_stream.h"
 #include "video/task_queue_frame_decode_scheduler.h"
 #include "video/video_stream_buffer_controller.h"
@@ -201,6 +202,27 @@ std::unique_ptr<VideoStreamBufferController> CreateBuffer(
       env.field_trials());
 }
 
+class ThreadHoppingPacketSink : public RtpPacketSinkInterface {
+ public:
+  ThreadHoppingPacketSink(TaskQueueBase* worker_thread,
+                          RtpPacketSinkInterface* delegate_sink,
+                          scoped_refptr<PendingTaskSafetyFlag> task_safety)
+      : worker_thread_(worker_thread),
+        delegate_sink_(delegate_sink),
+        task_safety_(std::move(task_safety)) {}
+
+  void OnRtpPacket(const RtpPacketReceived& packet) override {
+    worker_thread_->PostTask(SafeTask(
+        task_safety_,
+        [sink = delegate_sink_, packet]() { sink->OnRtpPacket(packet); }));
+  }
+
+ private:
+  TaskQueueBase* const worker_thread_;
+  RtpPacketSinkInterface* const delegate_sink_;
+  const scoped_refptr<PendingTaskSafetyFlag> task_safety_;
+};
+
 }  // namespace
 
 TimeDelta DetermineMaxWaitForFrame(TimeDelta rtp_history, bool is_keyframe) {
@@ -299,6 +321,9 @@ VideoReceiveStream2::VideoReceiveStream2(
 
   timing_->set_render_delay(TimeDelta::Millis(config_.render_delay_ms));
 
+  thread_hopping_packet_sink_ = std::make_unique<ThreadHoppingPacketSink>(
+      call_->worker_thread(), &rtp_video_stream_receiver_, task_safety_.flag());
+
   if (!config_.rtp.rtx_associated_payload_types.empty()) {
     rtx_receive_stream_ = std::make_unique<RtxReceiveStream>(
         env_, &rtp_video_stream_receiver_,
@@ -324,12 +349,19 @@ void VideoReceiveStream2::RegisterWithTransport(
   RTC_DCHECK(!rtx_receiver_);
   receiver_controller_ = receiver_controller;
 
+  red_fec_stream_receiver_ = std::make_unique<RedFecStreamReceiver>(
+      remote_ssrc(), rtp_video_stream_receiver_.red_payload_type(),
+      rtp_video_stream_receiver_.ulpfec_payload_type(),
+      thread_hopping_packet_sink_.get(), &env_.clock());
+
   // Register with RtpStreamReceiverController.
   media_receiver_ = receiver_controller->CreateReceiver(
-      remote_ssrc(), &rtp_video_stream_receiver_);
+      remote_ssrc(), red_fec_stream_receiver_.get());
   if (rtx_ssrc() && rtx_receive_stream_ != nullptr) {
+    rtx_thread_hopping_packet_sink_ = std::make_unique<ThreadHoppingPacketSink>(
+        call_->worker_thread(), rtx_receive_stream_.get(), task_safety_.flag());
     rtx_receiver_ = receiver_controller->CreateReceiver(
-        rtx_ssrc(), rtx_receive_stream_.get());
+        rtx_ssrc(), rtx_thread_hopping_packet_sink_.get());
   }
 }
 
@@ -532,6 +564,19 @@ void VideoReceiveStream2::SetProtectionPayloadTypes(int red_payload_type,
   RTC_DCHECK_RUN_ON(&packet_sequence_checker_);
   rtp_video_stream_receiver_.SetProtectionPayloadTypes(red_payload_type,
                                                        ulpfec_payload_type);
+  if (red_fec_stream_receiver_) {
+    if (call_->network_thread() && !call_->network_thread()->IsCurrent()) {
+      call_->network_thread()->PostTask(
+          [receiver = red_fec_stream_receiver_.get(), red_payload_type,
+           ulpfec_payload_type]() {
+            receiver->SetProtectionPayloadTypes(red_payload_type,
+                                                ulpfec_payload_type);
+          });
+    } else {
+      red_fec_stream_receiver_->SetProtectionPayloadTypes(red_payload_type,
+                                                          ulpfec_payload_type);
+    }
+  }
 }
 
 void VideoReceiveStream2::SetRtcpXr(Config::Rtp::RtcpXr rtcp_xr) {
@@ -1217,9 +1262,12 @@ void VideoReceiveStream2::UpdateRtxSsrc(uint32_t ssrc) {
   RTC_DCHECK(rtx_receive_stream_);
 
   rtx_receiver_.reset();
+  rtx_thread_hopping_packet_sink_.reset();
   updated_rtx_ssrc_ = ssrc;
+  rtx_thread_hopping_packet_sink_ = std::make_unique<ThreadHoppingPacketSink>(
+      call_->worker_thread(), rtx_receive_stream_.get(), task_safety_.flag());
   rtx_receiver_ = receiver_controller_->CreateReceiver(
-      rtx_ssrc(), rtx_receive_stream_.get());
+      rtx_ssrc(), rtx_thread_hopping_packet_sink_.get());
 }
 
 }  // namespace internal

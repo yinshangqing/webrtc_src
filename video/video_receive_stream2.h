@@ -56,6 +56,7 @@
 #include "system_wrappers/include/ntp_time.h"
 #include "video/decode_synchronizer.h"
 #include "video/receive_statistics_proxy.h"
+#include "video/red_fec_stream_receiver.h"
 #include "video/rtp_streams_synchronizer2.h"
 #include "video/rtp_video_stream_receiver2.h"
 #include "video/transport_adapter.h"
@@ -312,6 +313,12 @@ class VideoReceiveStream2
       RTC_GUARDED_BY(packet_sequence_checker_) = nullptr;
 
   std::unique_ptr<RtpStreamReceiverInterface> media_receiver_
+      RTC_GUARDED_BY(packet_sequence_checker_);
+  std::unique_ptr<RtpPacketSinkInterface> thread_hopping_packet_sink_
+      RTC_GUARDED_BY(packet_sequence_checker_);
+  std::unique_ptr<RedFecStreamReceiver> red_fec_stream_receiver_
+      RTC_GUARDED_BY(packet_sequence_checker_);
+  std::unique_ptr<RtpPacketSinkInterface> rtx_thread_hopping_packet_sink_
       RTC_GUARDED_BY(packet_sequence_checker_);
   std::unique_ptr<RtxReceiveStream> rtx_receive_stream_
       RTC_GUARDED_BY(packet_sequence_checker_);

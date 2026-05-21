@@ -42,6 +42,8 @@ rtc_library("video") {
     "quality_limitation_reason_tracker.h",
     "receive_statistics_proxy.cc",
     "receive_statistics_proxy.h",
+    "red_fec_stream_receiver.cc",
+    "red_fec_stream_receiver.h",
     "report_block_stats.cc",
     "report_block_stats.h",
     "rtp_streams_synchronizer2.cc",
