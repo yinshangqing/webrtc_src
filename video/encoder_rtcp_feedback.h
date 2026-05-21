@@ -15,6 +15,8 @@
 #include <vector>
 
 #include "api/environment/environment.h"
+#include "api/frame_transformer_interface.h"
+#include "api/scoped_refptr.h"
 #include "api/sequence_checker.h"
 #include "api/units/time_delta.h"
 #include "api/units/timestamp.h"
@@ -40,7 +42,8 @@ class EncoderRtcpFeedback : public RtcpIntraFrameObserver,
       VideoStreamEncoderInterface* encoder,
       std::function<std::vector<RtpSequenceNumberMap::Info>(
           uint32_t ssrc,
-          const std::vector<uint16_t>& seq_nums)> get_packet_infos);
+          const std::vector<uint16_t>& seq_nums)> get_packet_infos,
+      scoped_refptr<FrameTransformerInterface> frame_transformer = nullptr);
   ~EncoderRtcpFeedback() override = default;
 
   void OnReceivedIntraFrameRequest(uint32_t ssrc) override;
@@ -60,6 +63,7 @@ class EncoderRtcpFeedback : public RtcpIntraFrameObserver,
       const std::vector<uint16_t>& seq_nums)>
       get_packet_infos_;
   VideoStreamEncoderInterface* const video_stream_encoder_;
+  scoped_refptr<FrameTransformerInterface> frame_transformer_;
 
   RTC_NO_UNIQUE_ADDRESS SequenceChecker packet_delivery_queue_;
   std::vector<Timestamp> time_last_packet_delivery_queue_

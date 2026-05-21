@@ -44,12 +44,14 @@ EncoderRtcpFeedback::EncoderRtcpFeedback(
     VideoStreamEncoderInterface* encoder,
     std::function<std::vector<RtpSequenceNumberMap::Info>(
         uint32_t ssrc,
-        const std::vector<uint16_t>& seq_nums)> get_packet_infos)
+        const std::vector<uint16_t>& seq_nums)> get_packet_infos,
+    scoped_refptr<FrameTransformerInterface> frame_transformer)
     : env_(env),
       ssrcs_(ssrcs),
       per_layer_keyframes_(per_layer_keyframes),
       get_packet_infos_(std::move(get_packet_infos)),
       video_stream_encoder_(encoder),
+      frame_transformer_(std::move(frame_transformer)),
       time_last_packet_delivery_queue_(per_layer_keyframes ? ssrcs.size() : 1,
                                        Timestamp::Zero()),
       min_keyframe_send_interval_(
@@ -64,6 +66,12 @@ EncoderRtcpFeedback::EncoderRtcpFeedback(
 void EncoderRtcpFeedback::OnReceivedIntraFrameRequest(uint32_t ssrc) {
   RTC_DCHECK_RUN_ON(&packet_delivery_queue_);
   RTC_DCHECK(std::find(ssrcs_.begin(), ssrcs_.end(), ssrc) != ssrcs_.end());
+
+  if (frame_transformer_) {
+    frame_transformer_->OnReceivedKeyFrameRequest(ssrc);
+    // maybe we should
+    // return; ?
+  }
 
   auto it = std::find(ssrcs_.begin(), ssrcs_.end(), ssrc);
   if (it == ssrcs_.end()) {

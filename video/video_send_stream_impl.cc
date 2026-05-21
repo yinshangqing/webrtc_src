@@ -484,7 +484,8 @@ VideoSendStreamImpl::VideoSendStreamImpl(
           video_stream_encoder_.get(),
           [this](uint32_t ssrc, const std::vector<uint16_t>& seq_nums) {
             return rtp_video_sender_->GetSentRtpPacketInfos(ssrc, seq_nums);
-          }),
+          },
+          config_.frame_transformer),
       rtp_video_sender_(transport->CreateRtpVideoSender(
           suspended_ssrcs,
           suspended_payload_states,

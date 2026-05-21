@@ -179,6 +179,7 @@ class FrameTransformerInterface : public RefCountInterface {
       uint32_t /* ssrc */) {}
   virtual void UnregisterTransformedFrameCallback() {}
   virtual void UnregisterTransformedFrameSinkCallback(uint32_t /* ssrc */) {}
+  virtual void OnReceivedKeyFrameRequest(uint32_t /* ssrc */) {}
 
  protected:
   ~FrameTransformerInterface() override = default;
