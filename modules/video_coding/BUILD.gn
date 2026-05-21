@@ -383,8 +383,18 @@ rtc_library("av1_qp_parser") {
   deps = [
     "../../api/video:video_frame",
     "../../api/video:video_frame_type",
+    "../../rtc_base:logging",
     "//third_party/libgav1:libgav1_parser",
   ]
+  defines = []
+  if (is_android && use_cxx23) {
+    # the libgav1_decoder target causes linker errors with
+    # C++23 and Android NDK Clang due to std::swap undefined symbols.
+    # TODO: webrtc:496266459 - Remove this once fixed.
+  } else {
+    deps += [ "//third_party/libgav1:libgav1_decoder" ]
+    defines += [ "WEBRTC_AV1_QP_PARSER_USE_AVERAGE" ]
+  }
   public_configs = [ "//third_party/libgav1:libgav1_public_config" ]
 }
 
