@@ -85,50 +85,61 @@ constexpr uint8_t kQpSpatialLayer1 = 40u;
 constexpr uint8_t kQpSpatialLayer2 = 241u;
 constexpr uint8_t kQpSpatialLayer3 = 241u;
 
-TEST(Av1QpParserTest, ParseQpAv1KeyFrame) {
-  std::unique_ptr<Av1QpParser> parser = Av1QpParser::Create();
+class Av1QpParserTest : public ::testing::TestWithParam<bool> {
+ protected:
+  std::unique_ptr<Av1QpParser> CreateParser() {
+    Av1QpParser::Settings settings;
+    settings.use_average_qp = GetParam();
+    return Av1QpParser::Create(settings);
+  }
+};
+
+TEST_P(Av1QpParserTest, ParseQpAv1KeyFrame) {
+  std::unique_ptr<Av1QpParser> parser = CreateParser();
   std::optional<uint32_t> qp = parser->Parse(kCodedFrameAv1Frame1Qp81);
   EXPECT_THAT(qp, 81u);
 }
 
-TEST(Av1QpParserTest, ParseQpAv1DeltaFrameError) {
-  std::unique_ptr<Av1QpParser> parser_error = Av1QpParser::Create();
+TEST_P(Av1QpParserTest, ParseQpAv1DeltaFrameError) {
+  std::unique_ptr<Av1QpParser> parser_error = CreateParser();
   // When the first frame is skipped the `sequence_header` is not set, hence QP
   // must be unattainable.
   std::optional<uint32_t> qp = parser_error->Parse(kCodedFrameAv1Frame2Qp81);
   EXPECT_FALSE(qp.has_value());
 }
 
-TEST(Av1QpParserTest, ParseQpAv1DeltaFrameProper) {
-  std::unique_ptr<Av1QpParser> parser = Av1QpParser::Create();
+TEST_P(Av1QpParserTest, ParseQpAv1DeltaFrameProper) {
+  std::unique_ptr<Av1QpParser> parser = CreateParser();
   ASSERT_TRUE(parser->Parse(kCodedFrameAv1Frame1Qp81).has_value());
   std::optional<uint32_t> qp = parser->Parse(kCodedFrameAv1Frame2Qp81);
   EXPECT_THAT(qp, 81u);
 }
 
-TEST(Av1QpParserTest, ParseQpAv1SvcL3T1SpatialLayer1) {
-  std::unique_ptr<Av1QpParser> parser = Av1QpParser::Create();
+TEST_P(Av1QpParserTest, ParseQpAv1SvcL3T1SpatialLayer1) {
+  std::unique_ptr<Av1QpParser> parser = CreateParser();
   // `operating_point` = 2 would get the QP for the lowest resolution.
   std::optional<uint32_t> qp = parser->Parse(kL3T1Av1TemporaUnit,
                                              /*operating_point=*/2);
   EXPECT_THAT(qp, kQpSpatialLayer1);
 }
 
-TEST(Av1QpParserTest, ParseQpAv1SvcL3T1SpatialLayer2) {
-  std::unique_ptr<Av1QpParser> parser = Av1QpParser::Create();
+TEST_P(Av1QpParserTest, ParseQpAv1SvcL3T1SpatialLayer2) {
+  std::unique_ptr<Av1QpParser> parser = CreateParser();
   // `operating_point` = 1 would get the QP for mid resolution.
   std::optional<uint32_t> qp = parser->Parse(kL3T1Av1TemporaUnit,
                                              /*operating_point=*/1);
   EXPECT_THAT(qp, kQpSpatialLayer2);
 }
 
-TEST(Av1QpParserTest, ParseQpAv1SvcL3T1SpatialLayer3) {
-  std::unique_ptr<Av1QpParser> parser = Av1QpParser::Create();
+TEST_P(Av1QpParserTest, ParseQpAv1SvcL3T1SpatialLayer3) {
+  std::unique_ptr<Av1QpParser> parser = CreateParser();
   // `operating_point` = 0 would get the QP for the highest resolution.
   std::optional<uint32_t> qp = parser->Parse(kL3T1Av1TemporaUnit,
                                              /*operating_point=*/0);
   EXPECT_THAT(qp, kQpSpatialLayer3);
 }
+
+INSTANTIATE_TEST_SUITE_P(All, Av1QpParserTest, ::testing::Bool());
 
 }  // namespace
 }  // namespace webrtc
