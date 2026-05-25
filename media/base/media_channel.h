@@ -1069,6 +1069,10 @@ class VideoMediaReceiveChannelInterface : public MediaReceiveChannelInterface {
   virtual absl::AnyInvocable<std::optional<VideoMediaReceiveInfo>()>
   GetStatsTask() = 0;
   virtual bool AddDefaultRecvStreamForTesting(const StreamParams& sp) = 0;
+  // Enable/disable non-sender RTT measurement (RRTR/DLRR) on all receive
+  // streams. Used when the local endpoint is recvonly and cannot measure RTT
+  // via SR/RR.
+  virtual void SetReceiveNonSenderRttEnabled(bool enabled) = 0;
 };
 
 }  // namespace webrtc

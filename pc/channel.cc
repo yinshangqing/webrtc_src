@@ -843,8 +843,18 @@ RTCError BaseChannel::SetRemoteContent_w(const MediaContentDescription* content,
                                                    : RtcpMode::kCompound);
     voice_media_receive_channel()->SetReceiveNackEnabled(
         voice_media_send_channel()->SenderNackEnabled());
+    // Enable non-sender RTT measurement when the local endpoint is recvonly,
+    // since it cannot measure RTT via SR/RR.
     voice_media_receive_channel()->SetReceiveNonSenderRttEnabled(
-        voice_media_send_channel()->SenderNonSenderRttEnabled());
+        voice_media_send_channel()->SenderNonSenderRttEnabled() ||
+        !RtpTransceiverDirectionHasSend(local_content_direction()));
+  }
+
+  if (media_type_ == MediaType::VIDEO) {
+    // Enable non-sender RTT measurement when the local endpoint is recvonly,
+    // since it cannot measure RTT via SR/RR.
+    video_media_receive_channel()->SetReceiveNonSenderRttEnabled(
+        !RtpTransceiverDirectionHasSend(local_content_direction()));
   }
 
   RTC_DCHECK_BLOCK_COUNT_NO_MORE_THAN(0);

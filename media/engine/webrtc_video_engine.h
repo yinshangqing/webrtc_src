@@ -571,6 +571,7 @@ class WebRtcVideoReceiveChannel : public MediaChannelUtil,
       uint32_t ssrc,
       scoped_refptr<FrameTransformerInterface> frame_transformer) override;
   std::vector<RtpSource> GetSources(uint32_t ssrc) const override;
+  void SetReceiveNonSenderRttEnabled(bool enabled) override;
 
  private:
   class WebRtcVideoReceiveStream;
@@ -621,7 +622,8 @@ class WebRtcVideoReceiveChannel : public MediaChannelUtil,
         VideoReceiveStreamInterface::Config config,
         bool default_stream,
         const std::vector<VideoCodecSettings>& recv_codecs,
-        const FlexfecReceiveStream::Config& flexfec_config);
+        const FlexfecReceiveStream::Config& flexfec_config,
+        bool enable_non_sender_rtt);
     ~WebRtcVideoReceiveStream() override;
 
     const std::vector<uint32_t>& GetSsrcs() const;
@@ -659,6 +661,7 @@ class WebRtcVideoReceiveChannel : public MediaChannelUtil,
     void UpdateRtxSsrc(uint32_t ssrc);
     void StartReceiveStream();
     void StopReceiveStream();
+    void SetNonSenderRttMeasurement(bool enabled);
 
    private:
     // Attempts to reconfigure an already existing `flexfec_stream_`, create
@@ -697,6 +700,10 @@ class WebRtcVideoReceiveChannel : public MediaChannelUtil,
 
     RTC_NO_UNIQUE_ADDRESS SequenceChecker thread_checker_;
     bool receiving_ RTC_GUARDED_BY(&thread_checker_);
+    // Non-sender RTT (RRTR/DLRR) force-enabled because the local endpoint is
+    // recvonly. ORed with SDP-negotiated rrtr so codec (re)configuration does
+    // not clobber the recvonly enablement.
+    bool enable_non_sender_rtt_ RTC_GUARDED_BY(&thread_checker_) = false;
   };
   bool GetChangedReceiverParameters(const VideoReceiverParameters& params,
                                     ChangedReceiverParameters* changed_params)
@@ -722,6 +729,7 @@ class WebRtcVideoReceiveChannel : public MediaChannelUtil,
   RTC_NO_UNIQUE_ADDRESS SequenceChecker thread_checker_;
 
   bool receiving_ RTC_GUARDED_BY(&thread_checker_);
+  bool enable_non_sender_rtt_ RTC_GUARDED_BY(&thread_checker_) = false;
   Call* const call_;
 
   VideoSinkInterface<VideoFrame>* default_sink_ RTC_GUARDED_BY(thread_checker_);

@@ -747,6 +747,13 @@ class FakeVideoMediaReceiveChannel
     return false;
   }
 
+  void SetReceiveNonSenderRttEnabled(bool enabled) override {
+    receive_non_sender_rtt_enabled_ = enabled;
+  }
+  bool receive_non_sender_rtt_enabled() const {
+    return receive_non_sender_rtt_enabled_;
+  }
+
  private:
   bool SetRecvCodecs(const std::vector<Codec>& codecs);
   bool SetSendCodecs(const std::vector<Codec>& codecs);
@@ -759,6 +766,7 @@ class FakeVideoMediaReceiveChannel
   std::map<uint32_t, int> output_delays_;
   VideoOptions options_;
   int max_bps_;
+  bool receive_non_sender_rtt_enabled_ = false;
 };
 
 class FakeVideoMediaSendChannel

@@ -3097,7 +3097,7 @@ bool WebRtcVideoReceiveChannel::AddRecvStream(const StreamParams& sp,
 
   auto receive_stream = new WebRtcVideoReceiveStream(
       env_, call_, sp, std::move(config), default_stream, recv_codecs_,
-      flexfec_config);
+      flexfec_config, enable_non_sender_rtt_);
   if (receiving_) {
     receive_stream->StartReceiveStream();
   }
@@ -3485,6 +3485,17 @@ std::vector<RtpSource> WebRtcVideoReceiveChannel::GetSources(
   return it->second->GetSources();
 }
 
+void WebRtcVideoReceiveChannel::SetReceiveNonSenderRttEnabled(bool enabled) {
+  RTC_DCHECK_RUN_ON(&thread_checker_);
+  if (enable_non_sender_rtt_ != enabled) {
+    RTC_LOG(LS_INFO) << "Changing receive-side RTT status on receive streams.";
+    enable_non_sender_rtt_ = enabled;
+    for (auto& [ssrc, receive_stream] : receive_streams_) {
+      receive_stream->SetNonSenderRttMeasurement(enable_non_sender_rtt_);
+    }
+  }
+}
+
 WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::WebRtcVideoReceiveStream(
     const Environment& env,
     Call* call,
@@ -3492,7 +3503,8 @@ WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::WebRtcVideoReceiveStream(
     VideoReceiveStreamInterface::Config config,
     bool default_stream,
     const std::vector<VideoCodecSettings>& recv_codecs,
-    const FlexfecReceiveStream::Config& flexfec_config)
+    const FlexfecReceiveStream::Config& flexfec_config,
+    bool enable_non_sender_rtt)
     : env_(env),
       call_(call),
       stream_params_(sp),
@@ -3504,7 +3516,8 @@ WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::WebRtcVideoReceiveStream(
       sink_(nullptr),
       first_frame_timestamp_(-1),
       estimated_remote_start_ntp_time_ms_(0),
-      receiving_(false) {
+      receiving_(false),
+      enable_non_sender_rtt_(enable_non_sender_rtt) {
   RTC_DCHECK(config_.decoder_factory);
   RTC_DCHECK(config_.decoders.empty())
       << "Decoder info is supplied via `recv_codecs`";
@@ -3520,7 +3533,8 @@ WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::WebRtcVideoReceiveStream(
     config_.rtp.nack.rtp_history_ms = *codec.rtx_time;
   }
 
-  config_.rtp.rtcp_xr.receiver_reference_time_report = HasRrtr(codec.codec);
+  config_.rtp.rtcp_xr.receiver_reference_time_report =
+      HasRrtr(codec.codec) || enable_non_sender_rtt_;
 
   if (codec.ulpfec.red_rtx_payload_type != -1) {
     config_.rtp
@@ -3574,6 +3588,7 @@ WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::GetRtpParameters() const {
 
 bool WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::ReconfigureCodecs(
     const std::vector<VideoCodecSettings>& recv_codecs) {
+  RTC_DCHECK_RUN_ON(&thread_checker_);
   RTC_DCHECK(stream_);
   RTC_DCHECK(!recv_codecs.empty());
 
@@ -3616,7 +3631,7 @@ bool WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::ReconfigureCodecs(
     stream_->SetNackHistory(TimeDelta::Millis(new_history_ms));
   }
 
-  const bool has_rtr = HasRrtr(codec.codec);
+  const bool has_rtr = HasRrtr(codec.codec) || enable_non_sender_rtt_;
   if (has_rtr != config_.rtp.rtcp_xr.receiver_reference_time_report) {
     config_.rtp.rtcp_xr.receiver_reference_time_report = has_rtr;
     stream_->SetRtcpXr(config_.rtp.rtcp_xr);
@@ -3769,6 +3784,14 @@ void WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::StopReceiveStream() {
   receiving_ = false;
   stream_->Stop();
   RecreateReceiveStream();
+}
+
+void WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::
+    SetNonSenderRttMeasurement(bool enabled) {
+  RTC_DCHECK_RUN_ON(&thread_checker_);
+  enable_non_sender_rtt_ = enabled;
+  config_.rtp.rtcp_xr.receiver_reference_time_report = enabled;
+  stream_->SetRtcpXr(config_.rtp.rtcp_xr);
 }
 
 void WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::OnFrame(
@@ -3969,8 +3992,12 @@ WebRtcVideoReceiveChannel::WebRtcVideoReceiveStream::GetVideoReceiverInfo(
   info.sender_reports_packets_sent = stats.sender_reports_packets_sent;
   info.sender_reports_bytes_sent = stats.sender_reports_bytes_sent;
   info.sender_reports_reports_count = stats.sender_reports_reports_count;
-  // TODO(bugs.webrtc.org/12529): RTT-related fields are missing and can only be
-  // present if DLRR is enabled.
+  // Non-sender RTT (RRTR/DLRR), surfaced into RTCRemoteOutboundRtpStreamStats
+  // for recvonly endpoints. Mirrors the audio path in WebRtcVoiceEngine.
+  // Resolves the missing RTT-related fields (bugs.webrtc.org/12529).
+  info.round_trip_time = stats.round_trip_time;
+  info.round_trip_time_measurements = stats.round_trip_time_measurements;
+  info.total_round_trip_time = stats.total_round_trip_time;
 
   if (log_stats)
     RTC_LOG(LS_INFO) << stats.ToString(env_.clock().TimeInMilliseconds(),
