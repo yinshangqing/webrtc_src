@@ -67,7 +67,7 @@ class LogScreamSimulation {
     double ref_window_combined_increase_scale_factor = 0.0;
     double l4s_alpha = 0.0;
     double l4s_alpha_v = 0.0;
-    double loss_event_rate = 0.0;
+    double congestion_level = 0.0;
   };
 
   struct Config {
