@@ -93,6 +93,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "756a438c_c48ab4ea",
+        "filename": "pc/rtp_sender.cc",
+        "patchSetId": 8
+      },
+      "lineNbr": 327,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-27T12:25:07Z",
+      "side": 1,
+      "message": "It is indeed much more trivial now, a good thing for sure, but it\u0027s still needed for the AddTransceiver case unfortunately.",
+      "parentUuid": "a63684a5_7c0922f8",
+      "revId": "2e47a8dde0ad97a0033e6197e6bf7de63f540dd8",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "96434e37_77cf8275",
@@ -124,6 +142,24 @@
           ]
         }
       ],
+      "revId": "2e47a8dde0ad97a0033e6197e6bf7de63f540dd8",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "02c5fa70_8b05bcd4",
+        "filename": "pc/rtp_sender.cc",
+        "patchSetId": 8
+      },
+      "lineNbr": 346,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-27T12:25:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "96434e37_77cf8275",
       "revId": "2e47a8dde0ad97a0033e6197e6bf7de63f540dd8",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
