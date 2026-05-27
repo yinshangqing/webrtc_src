@@ -1,0 +1,131 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4304b4a1_ef0d1acc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-27T11:31:46Z",
+      "side": 1,
+      "message": "This is a significant step towards making the media send channel an internal property of RtpSender, just like we\u0027re making Channel an internal property of RtpTransceiver. I approve.\n\nOne question about whether we should go even further and one nit.",
+      "revId": "2e47a8dde0ad97a0033e6197e6bf7de63f540dd8",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a63684a5_7c0922f8",
+        "filename": "pc/rtp_sender.cc",
+        "patchSetId": 8
+      },
+      "lineNbr": 327,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-27T11:31:46Z",
+      "side": 1,
+      "message": "I did a quick look-around, and it seems that the only remaining purpose of this function is to clear the media channel (set it to null) - and calls from unit tests, that may want to be rewritten to pass the media channel into the constructor instead.\n\nShould the function be renamed to ClearMediaChannelReference?\n(The important caller I found was called ClearMediaChannelReferences...)\n\nMaybe, if it\u0027s never called outside the context of the sender being destroyed, we can declare the media_channel_ member const and just add a DisableMediaChannel call that would add a DCHECK on any further channel activity?",
+      "fixSuggestions": [
+        {
+          "fixId": "877a08a8_7caa76c4",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/rtp_sender.cc",
+              "range": {
+                "startLine": 327,
+                "startChar": 0,
+                "endLine": 328,
+                "endChar": 0
+              },
+              "replacement": "void RtpSenderBase::ClearMediaChannelReference_w() {\n"
+            },
+            {
+              "path": "pc/rtp_sender.cc",
+              "range": {
+                "startLine": 329,
+                "startChar": 0,
+                "endLine": 331,
+                "endChar": 0
+              },
+              "replacement": "  if (!media_channel_) {\n"
+            },
+            {
+              "path": "pc/rtp_sender.cc",
+              "range": {
+                "startLine": 338,
+                "startChar": 0,
+                "endLine": 340,
+                "endChar": 0
+              },
+              "replacement": "  media_channel_ \u003d nullptr;\n  worker_safety_-\u003eSetNotAlive();\n"
+            },
+            {
+              "path": "pc/rtp_sender.cc",
+              "range": {
+                "startLine": 955,
+                "startChar": 0,
+                "endLine": 956,
+                "endChar": 0
+              },
+              "replacement": "    ClearMediaChannelReference_w();\n"
+            },
+            {
+              "path": "pc/rtp_sender.cc",
+              "range": {
+                "startLine": 987,
+                "startChar": 0,
+                "endLine": 988,
+                "endChar": 0
+              },
+              "replacement": "    ClearMediaChannelReference_w();\n"
+            }
+          ]
+        }
+      ],
+      "revId": "2e47a8dde0ad97a0033e6197e6bf7de63f540dd8",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "96434e37_77cf8275",
+        "filename": "pc/rtp_sender.cc",
+        "patchSetId": 8
+      },
+      "lineNbr": 346,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-27T11:31:46Z",
+      "side": 1,
+      "message": "\"directly\" adds no information once the change is in.",
+      "fixSuggestions": [
+        {
+          "fixId": "db05ae94_7816c1e8",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/rtp_sender.cc",
+              "range": {
+                "startLine": 346,
+                "startChar": 0,
+                "endLine": 347,
+                "endChar": 0
+              },
+              "replacement": "  RTC_LOG(LS_INFO) \u003c\u003c \"RtpSender: OnParametersChanged cache cleared.\";\n"
+            }
+          ]
+        }
+      ],
+      "revId": "2e47a8dde0ad97a0033e6197e6bf7de63f540dd8",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
