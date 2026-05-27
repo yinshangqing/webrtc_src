@@ -163,8 +163,7 @@ void ScreamV2::UpdateRefWindow(const TransportPacketsFeedback& msg) {
   if (is_loss) {
     if (loss_rate_estimator_.loss_event_rate() <
             params_.loss_event_rate_threshold_discard.Get() &&
-        delay_based_congestion_control_.queue_delay() <
-            params_.queue_delay_target.Get() / 4) {
+        !delay_based_congestion_control_.IsQueueDelayDetected()) {
       is_loss = false;
     }
   }

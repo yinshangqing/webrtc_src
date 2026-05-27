@@ -22,7 +22,7 @@ ScreamV2Parameters::ScreamV2Parameters(const FieldTrialsView& trials)
       l4s_avg_g_up("L4sAvgGUp", 1.0 / 8.0),
       l4s_avg_g_down("L4sAvgGDown", 1.0 / 128.0),
       loss_event_rate_avg_g_loss("LossEventRateAvgGLoss", 0.1),
-      loss_event_rate_avg_g_no_loss("LossEventRateAvgGNoLoss", 0.2),
+      loss_event_rate_avg_g_no_loss("LossEventRateAvgGNoLoss", 0.1),
       loss_event_rate_threshold_discard("LossEventRateDiscardThreshold", 0.25),
       loss_event_rate_threshold_increase("LossEventRateIncreaseThreshold",
                                          0.10),

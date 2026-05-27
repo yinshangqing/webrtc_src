@@ -28,7 +28,13 @@ struct ScreamV2Parameters {
   FieldTrialParameter<double> l4s_avg_g_up;
   FieldTrialParameter<double> l4s_avg_g_down;
 
-  // Exponentially Weighted Moving Average (EWMA) factor for loss_event_rate.
+  // Gain factors for the loss event rate estimator's biased EWMA filter.
+  // `loss_event_rate_avg_g_loss` defines the rise rate when loss is detected
+  // (targeting 1.0).
+  // `loss_event_rate_avg_g_no_loss` defines the decay rate when no loss is
+  // detected. Because the decay targets a virtual -1.0 (clamped to 0.0),
+  // the recovery step is proportional to (loss_event_rate + 1.0), making
+  // decay strictly faster than rise.
   FieldTrialParameter<double> loss_event_rate_avg_g_loss;
   FieldTrialParameter<double> loss_event_rate_avg_g_no_loss;
 

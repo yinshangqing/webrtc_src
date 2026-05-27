@@ -59,12 +59,33 @@ TEST(LossRateEstimatorTest, EstimatesEwmaLossRate) {
   EXPECT_TRUE(estimator.Update(feedback1, TimeDelta::Millis(25)));
   EXPECT_NEAR(estimator.loss_event_rate(), 0.1, 0.001);
 
+  // RTT 2: Loss occurs.
   clock.AdvanceTime(TimeDelta::Millis(25));
-  // Trigger next RTT boundary update without loss.
   TransportPacketsFeedback feedback2 =
+      CreateFeedbackWithLoss(clock.CurrentTime(), /*with_loss=*/true);
+  EXPECT_TRUE(estimator.Update(feedback2, TimeDelta::Millis(25)));
+  EXPECT_NEAR(estimator.loss_event_rate(), 0.19, 0.001);
+
+  // RTT 3: Loss occurs.
+  clock.AdvanceTime(TimeDelta::Millis(25));
+  TransportPacketsFeedback feedback3 =
+      CreateFeedbackWithLoss(clock.CurrentTime(), /*with_loss=*/true);
+  EXPECT_TRUE(estimator.Update(feedback3, TimeDelta::Millis(25)));
+  EXPECT_NEAR(estimator.loss_event_rate(), 0.271, 0.001);
+
+  // RTT 4: No Loss (Step Down to -1.0).
+  clock.AdvanceTime(TimeDelta::Millis(25));
+  TransportPacketsFeedback feedback4 =
       CreateFeedbackWithLoss(clock.CurrentTime(), /*with_loss=*/false);
-  EXPECT_FALSE(estimator.Update(feedback2, TimeDelta::Millis(25)));
-  EXPECT_NEAR(estimator.loss_event_rate(), 0.08, 0.001);
+  EXPECT_FALSE(estimator.Update(feedback4, TimeDelta::Millis(25)));
+  EXPECT_NEAR(estimator.loss_event_rate(), 0.1439, 0.001);
+
+  // RTT 5: Loss occurs.
+  clock.AdvanceTime(TimeDelta::Millis(25));
+  TransportPacketsFeedback feedback5 =
+      CreateFeedbackWithLoss(clock.CurrentTime(), /*with_loss=*/true);
+  EXPECT_TRUE(estimator.Update(feedback5, TimeDelta::Millis(25)));
+  EXPECT_NEAR(estimator.loss_event_rate(), 0.2295, 0.001);
 }
 
 TEST(LossRateEstimatorTest, ClearsLossRateUponFullRecovery) {
@@ -77,12 +98,6 @@ TEST(LossRateEstimatorTest, ClearsLossRateUponFullRecovery) {
   TransportPacketsFeedback feedback1 =
       CreateFeedbackWithLoss(clock.CurrentTime(), /*with_loss=*/true);
   EXPECT_TRUE(estimator.Update(feedback1, TimeDelta::Millis(25)));
-
-  // Trigger RTT boundary update.
-  clock.AdvanceTime(TimeDelta::Millis(25));
-  TransportPacketsFeedback feedback2 =
-      CreateFeedbackWithLoss(clock.CurrentTime(), /*with_loss=*/false);
-  EXPECT_FALSE(estimator.Update(feedback2, TimeDelta::Millis(25)));
 
   EXPECT_GT(estimator.loss_event_rate(), 0.0);
 

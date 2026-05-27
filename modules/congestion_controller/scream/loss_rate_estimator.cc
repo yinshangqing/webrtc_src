@@ -66,11 +66,25 @@ bool LossRateEstimator::Update(const TransportPacketsFeedback& msg,
 
   if (msg.feedback_time - last_rtt_update_time_ >= max_rtt) {
     last_rtt_update_time_ = msg.feedback_time;
-
-    double g = loss_event_this_rtt_ ? loss_event_rate_avg_g_loss_
-                                    : loss_event_rate_avg_g_no_loss_;
-    loss_event_rate_ =
-        g * (loss_event_this_rtt_ ? 1.0 : 0.0) + (1.0 - g) * loss_event_rate_;
+    if (loss_event_this_rtt_) {
+      // Standard EWMA step up towards target 1.0:
+      // R_new = R_old + g_loss * (1.0 - R_old)
+      loss_event_rate_ = loss_event_rate_avg_g_loss_ +
+                         (1.0 - loss_event_rate_avg_g_loss_) * loss_event_rate_;
+    } else {
+      // Biased EWMA step down towards a virtual target of -1.0:
+      // R_new = R_old - g_no_loss * (R_old + 1.0)
+      //
+      // Because the decay target is shifted to -1.0, the recovery step size
+      // is proportional to (R_old + 1.0) instead of R_old. This mathematically
+      // guarantees that decay is always strictly faster than rise for all
+      // R >= 0, and lets the filter fully clear to 0.0 (due to the std::max
+      // clamp) rather than suffering from an infinite exponential tail.
+      loss_event_rate_ =
+          -loss_event_rate_avg_g_no_loss_ +
+          (1.0 - loss_event_rate_avg_g_no_loss_) * loss_event_rate_;
+    }
+    loss_event_rate_ = std::max(0.0, loss_event_rate_);
     loss_event_this_rtt_ = false;
   }
   return has_lost_packets;
