@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "dbd4eee0_c9dc279c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 10
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-05-28T07:29:25Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "b5736a53_a8075dab",
+      "revId": "d2005ae68d95938ba1b3fa36ceb2b07761370daf",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "f0ff69ba_1c857e46",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 10
