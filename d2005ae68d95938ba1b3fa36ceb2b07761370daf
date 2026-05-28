@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b5736a53_a8075dab",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 10
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-28T07:23:19Z",
+      "side": 1,
+      "message": "```suggestion\n* Update RtpTransceiver to provide the callback and inform all senders.\n```",
+      "revId": "d2005ae68d95938ba1b3fa36ceb2b07761370daf",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f0ff69ba_1c857e46",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-28T07:23:19Z",
+      "side": 1,
+      "message": "Sad that we couldn\u0027t go even further!",
+      "revId": "d2005ae68d95938ba1b3fa36ceb2b07761370daf",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
