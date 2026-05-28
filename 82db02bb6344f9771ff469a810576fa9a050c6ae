@@ -1,0 +1,83 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3abfcd5e_b45cac9c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-28T11:40:07Z",
+      "side": 1,
+      "message": "Suggest adding \"The experiment was successful, and has now been deployed to 100%\". Nice to make that easily accessible when searching blame lists.",
+      "revId": "82db02bb6344f9771ff469a810576fa9a050c6ae",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9a23d12a_bd3327ab",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-28T11:40:07Z",
+      "side": 1,
+      "message": "One more leftover, then it\u0027s good to go.",
+      "revId": "82db02bb6344f9771ff469a810576fa9a050c6ae",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e74766ff_998b8872",
+        "filename": "modules/desktop_capture/full_screen_window_detector.h",
+        "patchSetId": 2
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-05-28T11:40:07Z",
+      "side": 1,
+      "message": "Either delete this, put an RTC_CHECK_NOTREACHED in it, or log a message saying \"update your code, please!\"",
+      "fixSuggestions": [
+        {
+          "fixId": "1164cea2_0af604f1",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "modules/desktop_capture/full_screen_window_detector.h",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "#include \"rtc_base/checks.h\"\n"
+            },
+            {
+              "path": "modules/desktop_capture/full_screen_window_detector.h",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "    RTC_DCHECK_NOTREACHED() \u003c\u003c \"update your code, please!\";\n"
+            }
+          ]
+        }
+      ],
+      "revId": "82db02bb6344f9771ff469a810576fa9a050c6ae",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
