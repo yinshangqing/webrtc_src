@@ -155,6 +155,8 @@ class VoiceEngineInterface : public RtpHeaderExtensionQueryInterface,
   virtual void Init() = 0;
   // Stops the engine.
   virtual void Terminate() = 0;
+  // Applies global options (like APM settings) to the engine.
+  virtual void ApplyGlobalOptions(const AudioOptions& options) = 0;
 
   // TODO(solenberg): Remove once VoE API refactoring is done.
   virtual scoped_refptr<AudioState> GetAudioState() const = 0;

@@ -124,6 +124,7 @@ class WebRtcVoiceEngine final : public VoiceEngineInterface {
   // ignored. This allows us to selectively turn on and off different options
   // easily at any time.
   void ApplyOptions(const AudioOptions& options);
+  void ApplyGlobalOptions(const AudioOptions& options) override;
 
   AudioDeviceModule* adm();
   AudioProcessing* apm() const;
@@ -167,6 +168,7 @@ class WebRtcVoiceEngine final : public VoiceEngineInterface {
   const std::vector<Codec> legacy_send_codecs_;
   const std::vector<Codec> legacy_recv_codecs_;
   bool initialized_ RTC_GUARDED_BY(worker_thread_checker_) = false;
+  AudioOptions options_ RTC_GUARDED_BY(worker_thread_checker_);
 };
 
 class WebRtcVoiceSendChannel final : public MediaChannelUtil,
