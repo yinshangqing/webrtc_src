@@ -334,11 +334,6 @@ NetworkManager::NetworkManager(NetworksChangedCallback callback) {
 }
 
 void NetworkManager::SubscribeNetworksChanged(
-    absl::AnyInvocable<void()> callback) {
-  networks_changed_callbacks_.AddReceiver(std::move(callback));
-}
-
-void NetworkManager::SubscribeNetworksChanged(
     void* tag,
     absl::AnyInvocable<void()> callback) {
   networks_changed_callbacks_.AddReceiver(tag, std::move(callback));
