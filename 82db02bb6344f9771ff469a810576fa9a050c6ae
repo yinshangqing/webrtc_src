@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "2af65fe9_238de939",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 20324
+      },
+      "writtenOn": "2026-05-29T08:21:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3abfcd5e_b45cac9c",
+      "revId": "82db02bb6344f9771ff469a810576fa9a050c6ae",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "9a23d12a_bd3327ab",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 2
@@ -76,6 +94,24 @@
           ]
         }
       ],
+      "revId": "82db02bb6344f9771ff469a810576fa9a050c6ae",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "547df24b_29fbc426",
+        "filename": "modules/desktop_capture/full_screen_window_detector.h",
+        "patchSetId": 2
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 20324
+      },
+      "writtenOn": "2026-05-29T08:21:24Z",
+      "side": 1,
+      "message": "This is kept temporarily as a no-op to prevent breaking Chromium during the WebRTC roll. The Chromium-side change to remove the call is at https://crrev.com/c/7880587. I will remove this method in a follow-up once that lands.",
+      "parentUuid": "e74766ff_998b8872",
       "revId": "82db02bb6344f9771ff469a810576fa9a050c6ae",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
