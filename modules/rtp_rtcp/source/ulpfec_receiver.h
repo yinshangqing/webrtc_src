@@ -23,7 +23,6 @@
 #include "modules/rtp_rtcp/source/forward_error_correction.h"
 #include "modules/rtp_rtcp/source/rtp_packet_received.h"
 #include "rtc_base/system/no_unique_address.h"
-#include "rtc_base/thread_annotations.h"
 #include "system_wrappers/include/clock.h"
 
 namespace webrtc {
@@ -60,7 +59,8 @@ class UlpfecReceiver {
   const int ulpfec_payload_type_;
   Clock* const clock_;
 
-  RTC_NO_UNIQUE_ADDRESS SequenceChecker sequence_checker_;
+  RTC_NO_UNIQUE_ADDRESS SequenceChecker sequence_checker_{
+      SequenceChecker::kDetached};
   RecoveredPacketReceiver* const recovered_packet_callback_;
   const std::unique_ptr<ForwardErrorCorrection> fec_;
   // TODO(nisse): The AddReceivedRedPacket method adds one or two packets to
@@ -68,10 +68,9 @@ class UlpfecReceiver {
   // will make things simpler to merge AddReceivedRedPacket and
   // ProcessReceivedFec into a single method, and we can then delete this list.
   std::vector<std::unique_ptr<ForwardErrorCorrection::ReceivedPacket>>
-      received_packets_ RTC_GUARDED_BY(&sequence_checker_);
-  ForwardErrorCorrection::RecoveredPacketList recovered_packets_
-      RTC_GUARDED_BY(&sequence_checker_);
-  FecPacketCounter packet_counter_ RTC_GUARDED_BY(&sequence_checker_);
+      received_packets_;
+  ForwardErrorCorrection::RecoveredPacketList recovered_packets_;
+  FecPacketCounter packet_counter_;
 };
 
 }  // namespace webrtc

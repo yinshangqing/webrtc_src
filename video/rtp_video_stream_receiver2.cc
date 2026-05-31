@@ -55,7 +55,6 @@
 #include "modules/pacing/packet_router.h"
 #include "modules/remote_bitrate_estimator/include/remote_bitrate_estimator.h"
 #include "modules/rtp_rtcp/include/receive_statistics.h"
-#include "modules/rtp_rtcp/include/recovered_packet_receiver.h"
 #include "modules/rtp_rtcp/include/rtcp_statistics.h"
 #include "modules/rtp_rtcp/include/rtp_rtcp_defines.h"
 #include "modules/rtp_rtcp/source/absolute_capture_time_interpolator.h"
@@ -72,7 +71,6 @@
 #include "modules/rtp_rtcp/source/rtp_rtcp_impl2.h"
 #include "modules/rtp_rtcp/source/rtp_video_header.h"
 #include "modules/rtp_rtcp/source/rtp_video_stream_receiver_frame_transformer_delegate.h"
-#include "modules/rtp_rtcp/source/ulpfec_receiver.h"
 #include "modules/rtp_rtcp/source/video_rtp_depacketizer.h"
 #include "modules/rtp_rtcp/source/video_rtp_depacketizer_raw.h"
 #include "modules/video_coding/h264_sprop_parameter_sets.h"
@@ -170,26 +168,6 @@ std::unique_ptr<NackRequester> MaybeConstructNackModule(
       keyframe_request_sender, env.field_trials());
 }
 
-std::unique_ptr<UlpfecReceiver> MaybeConstructUlpfecReceiver(
-    uint32_t remote_ssrc,
-    int red_payload_type,
-    int ulpfec_payload_type,
-    RecoveredPacketReceiver* callback,
-    Clock* clock) {
-  RTC_DCHECK_GE(red_payload_type, -1);
-  RTC_DCHECK_GE(ulpfec_payload_type, -1);
-  if (red_payload_type == -1)
-    return nullptr;
-
-  // TODO(tommi, brandtr): Consider including this check too once
-  // `UlpfecReceiver` has been updated to not consider both red and ulpfec
-  // payload ids.
-  //  if (ulpfec_payload_type == -1)
-  //    return nullptr;
-
-  return std::make_unique<UlpfecReceiver>(remote_ssrc, ulpfec_payload_type,
-                                          callback, clock);
-}
 
 const int kPacketLogIntervalMs = 10000;
 
@@ -301,13 +279,8 @@ RtpVideoStreamReceiver2::RtpVideoStreamReceiver2(
       forced_playout_delay_max_ms_("max_ms", std::nullopt),
       forced_playout_delay_min_ms_("min_ms", std::nullopt),
       rtp_receive_statistics_(rtp_receive_statistics),
-      ulpfec_receiver_(
-          MaybeConstructUlpfecReceiver(config->rtp.remote_ssrc,
-                                       config->rtp.red_payload_type,
-                                       config->rtp.ulpfec_payload_type,
-                                       this,
-                                       &env_.clock())),
       red_payload_type_(config_.rtp.red_payload_type),
+      ulpfec_payload_type_(config_.rtp.ulpfec_payload_type),
       packet_sink_(config->rtp.packet_sink_),
       receiving_(false),
       last_packet_log_ms_(-1),
@@ -388,7 +361,6 @@ RtpVideoStreamReceiver2::RtpVideoStreamReceiver2(
 RtpVideoStreamReceiver2::~RtpVideoStreamReceiver2() {
   if (packet_router_)
     packet_router_->RemoveReceiveRtpModule(rtp_rtcp_.get());
-  ulpfec_receiver_.reset();
   if (frame_transformer_delegate_)
     frame_transformer_delegate_->Reset();
 }
@@ -1091,7 +1063,7 @@ void RtpVideoStreamReceiver2::SetNackHistory(TimeDelta history) {
 
 int RtpVideoStreamReceiver2::ulpfec_payload_type() const {
   RTC_DCHECK_RUN_ON(&packet_sequence_checker_);
-  return ulpfec_receiver_ ? ulpfec_receiver_->ulpfec_payload_type() : -1;
+  return ulpfec_payload_type_;
 }
 
 int RtpVideoStreamReceiver2::red_payload_type() const {
@@ -1106,9 +1078,7 @@ void RtpVideoStreamReceiver2::SetProtectionPayloadTypes(
   RTC_DCHECK(red_payload_type >= -1 && red_payload_type < 0x80);
   RTC_DCHECK(ulpfec_payload_type >= -1 && ulpfec_payload_type < 0x80);
   red_payload_type_ = red_payload_type;
-  ulpfec_receiver_ =
-      MaybeConstructUlpfecReceiver(config_.rtp.remote_ssrc, red_payload_type,
-                                   ulpfec_payload_type, this, &env_.clock());
+  ulpfec_payload_type_ = ulpfec_payload_type;
 }
 
 std::optional<int64_t> RtpVideoStreamReceiver2::LastReceivedPacketMs() const {
@@ -1180,10 +1150,6 @@ void RtpVideoStreamReceiver2::ReceivePacket(const RtpPacketReceived& packet) {
                                 GetCodecFromPayloadType(packet.PayloadType()));
     return;
   }
-  if (packet.PayloadType() == red_payload_type_) {
-    ParseAndHandleEncapsulatingHeader(packet);
-    return;
-  }
 
   const auto type_it = payload_type_map_.find(packet.PayloadType());
   if (type_it == payload_type_map_.end()) {
@@ -1235,25 +1201,6 @@ void RtpVideoStreamReceiver2::ReceivePacket(const RtpPacketReceived& packet) {
         it = stashed_packets_.erase(it);
       }
     }
-  }
-}
-
-void RtpVideoStreamReceiver2::ParseAndHandleEncapsulatingHeader(
-    const RtpPacketReceived& packet) {
-  RTC_DCHECK_RUN_ON(&packet_sequence_checker_);
-  RTC_DCHECK_EQ(packet.PayloadType(), red_payload_type_);
-
-  if (!ulpfec_receiver_ || packet.payload_size() == 0U)
-    return;
-
-  if (packet.payload()[0] == ulpfec_receiver_->ulpfec_payload_type()) {
-    // Notify video_receiver about received FEC packets to avoid NACKing these
-    // packets.
-    NotifyReceiverOfEmptyPacket(packet.SequenceNumber(),
-                                GetCodecFromPayloadType(packet.PayloadType()));
-  }
-  if (ulpfec_receiver_->AddReceivedRedPacket(packet)) {
-    ulpfec_receiver_->ProcessReceivedFec();
   }
 }
 

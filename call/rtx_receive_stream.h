@@ -19,7 +19,6 @@
 #include "api/sequence_checker.h"
 #include "call/rtp_packet_sink_interface.h"
 #include "rtc_base/system/no_unique_address.h"
-#include "rtc_base/thread_annotations.h"
 
 namespace webrtc {
 
@@ -58,10 +57,13 @@ class RtxReceiveStream : public RtpPacketSinkInterface {
                               std::optional<uint16_t> osn);
 
   const std::optional<Environment> env_;
-  RTC_NO_UNIQUE_ADDRESS SequenceChecker packet_checker_;
+  RTC_NO_UNIQUE_ADDRESS SequenceChecker worker_checker_{
+      SequenceChecker::kAttached};
+  RTC_NO_UNIQUE_ADDRESS SequenceChecker network_checker_{
+      SequenceChecker::kDetached};
   RtpPacketSinkInterface* const media_sink_;
   // Map from rtx payload type -> media payload type.
-  std::map<int, int> associated_payload_types_ RTC_GUARDED_BY(&packet_checker_);
+  std::map<int, int> associated_payload_types_;
   // TODO(nisse): Ultimately, the media receive stream shouldn't care about the
   // ssrc, and we should delete this.
   const uint32_t media_ssrc_;

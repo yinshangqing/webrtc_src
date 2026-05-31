@@ -17,6 +17,7 @@
 #include "api/environment/environment.h"
 #include "api/rtp_headers.h"
 #include "api/sequence_checker.h"
+#include "api/task_queue/pending_task_safety_flag.h"
 #include "call/flexfec_receive_stream.h"
 #include "call/rtp_packet_sink_interface.h"
 #include "modules/pacing/packet_router.h"
@@ -93,6 +94,9 @@ class FlexfecReceiveStreamImpl : public FlexfecReceiveStream {
 
   std::unique_ptr<RtpStreamReceiverInterface> rtp_stream_receiver_
       RTC_GUARDED_BY(packet_sequence_checker_);
+
+  ScopedTaskSafety task_safety_;
+  std::unique_ptr<RtpPacketSinkInterface> thread_hopping_packet_sink_;
 };
 
 }  // namespace webrtc

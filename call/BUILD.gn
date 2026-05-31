@@ -108,6 +108,7 @@ rtc_library("rtp_interfaces") {
     "rtp_stream_receiver_controller_interface.h",
     "rtp_transport_config.h",
     "rtp_transport_controller_send_interface.h",
+    "thread_hopping_packet_sink.h",
   ]
   deps = [
     "../api:fec_controller_api",
@@ -119,6 +120,8 @@ rtc_library("rtp_interfaces") {
     "../api:scoped_refptr",
     "../api/crypto:options",
     "../api/environment",
+    "../api/task_queue",
+    "../api/task_queue:pending_task_safety_flag",
     "../api/transport:bandwidth_estimation_settings",
     "../api/transport:bitrate_settings",
     "../api/transport:network_control",

@@ -113,7 +113,6 @@ FecPacketCounter UlpfecReceiver::GetPacketCounter() const {
 //        block excluding header.
 
 bool UlpfecReceiver::AddReceivedRedPacket(const RtpPacketReceived& rtp_packet) {
-  RTC_DCHECK_RUN_ON(&sequence_checker_);
   // TODO(bugs.webrtc.org/11993): We get here via Call::DeliverRtp, so should be
   // moved to the network thread.
 
@@ -190,8 +189,6 @@ bool UlpfecReceiver::AddReceivedRedPacket(const RtpPacketReceived& rtp_packet) {
 }
 
 void UlpfecReceiver::ProcessReceivedFec() {
-  RTC_DCHECK_RUN_ON(&sequence_checker_);
-
   // If we iterate over `received_packets_` and it contains a packet that cause
   // us to recurse back to this function (for example a RED packet encapsulating
   // a RED packet), then we will recurse forever. To avoid this we swap
@@ -215,6 +212,7 @@ void UlpfecReceiver::ProcessReceivedFec() {
         RTC_LOG(LS_WARNING) << "Corrupted media packet";
         continue;
       }
+      rtp_packet.set_payload_type_frequency(kVideoPayloadTypeFrequency);
       recovered_packet_callback_->OnRecoveredPacket(rtp_packet);
       // Some header extensions need to be zeroed in `received_packet` since
       // they are written to the packet after FEC encoding. We try to do it
@@ -256,6 +254,7 @@ void UlpfecReceiver::ProcessReceivedFec() {
       continue;
     }
     parsed_packet.set_recovered(true);
+    parsed_packet.set_payload_type_frequency(kVideoPayloadTypeFrequency);
     recovered_packet_callback_->OnRecoveredPacket(parsed_packet);
   }
 }

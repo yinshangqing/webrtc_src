@@ -13,11 +13,17 @@
 #include <cstddef>
 #include <memory>
 #include <string>
+#include <utility>
 
 #include "api/environment/environment.h"
+#include "api/scoped_refptr.h"
 #include "api/sequence_checker.h"
+#include "api/task_queue/pending_task_safety_flag.h"
+#include "api/task_queue/task_queue_base.h"
 #include "call/flexfec_receive_stream.h"
+#include "call/rtp_packet_sink_interface.h"
 #include "call/rtp_stream_receiver_controller_interface.h"
+#include "call/thread_hopping_packet_sink.h"
 #include "logging/rtc_event_log/events/rtc_event_rtp_packet_incoming.h"
 #include "modules/pacing/packet_router.h"
 #include "modules/rtp_rtcp/include/flexfec_receiver.h"
@@ -135,6 +141,8 @@ FlexfecReceiveStreamImpl::FlexfecReceiveStreamImpl(
   RTC_LOG(LS_INFO) << "FlexfecReceiveStreamImpl: " << config.ToString();
   RTC_DCHECK_GE(payload_type_, -1);
 
+  thread_hopping_packet_sink_ = std::make_unique<ThreadHoppingPacketSink>(
+      TaskQueueBase::Current(), this, task_safety_.flag());
   packet_sequence_checker_.Detach();
 }
 
@@ -154,8 +162,8 @@ void FlexfecReceiveStreamImpl::RegisterWithTransport(
   // `receiver_`. So maybe we don't need to implement RtpPacketSinkInterface
   // here at all, we'd then delete the OnRtpPacket method and instead register
   // `receiver_` as the RtpPacketSinkInterface for this stream.
-  rtp_stream_receiver_ =
-      receiver_controller->CreateReceiver(remote_ssrc(), this);
+  rtp_stream_receiver_ = receiver_controller->CreateReceiver(
+      remote_ssrc(), thread_hopping_packet_sink_.get());
 }
 
 void FlexfecReceiveStreamImpl::UnregisterFromTransport() {
