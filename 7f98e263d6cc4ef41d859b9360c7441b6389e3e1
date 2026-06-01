@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "267165ad_bfe3317e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 14134
+      },
+      "writtenOn": "2026-06-01T22:52:04Z",
+      "side": 1,
+      "message": "Can I get access to the linked issue?",
+      "revId": "7f98e263d6cc4ef41d859b9360c7441b6389e3e1",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
