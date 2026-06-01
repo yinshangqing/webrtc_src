@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ee7ec837_f8975169",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 19
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 7641
+      },
+      "writtenOn": "2026-06-01T09:06:39Z",
+      "side": 1,
+      "message": "LGTM! I\u0027m new to this area of the code, but this looks like a solid improvement.",
+      "revId": "6da3d738d557bf61d8ac71c76a229d68214378ce",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "09a2427c_27e5ca7a",
+        "filename": "pc/data_channel_controller.cc",
+        "patchSetId": 19
+      },
+      "lineNbr": 323,
+      "author": {
+        "id": 7641
+      },
+      "writtenOn": "2026-06-01T09:06:39Z",
+      "side": 1,
+      "message": "Super nit: extra space here (feel free to ignore)",
+      "range": {
+        "startLine": 323,
+        "startChar": 43,
+        "endLine": 323,
+        "endChar": 45
+      },
+      "revId": "6da3d738d557bf61d8ac71c76a229d68214378ce",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
