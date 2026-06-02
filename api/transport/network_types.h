@@ -274,6 +274,10 @@ struct RTC_EXPORT TargetTransferRate {
   NetworkEstimate network_estimate;
   DataRate target_rate = DataRate::Zero();
   double cwnd_reduce_ratio = 0;
+
+  // True if the sender is actively sending near estimated link capacity (not in
+  // ALR).
+  bool is_bwe_limited = false;
 };
 
 // Contains updates of network controller comand state. Using optionals to

@@ -20,10 +20,12 @@
 #include "api/jsep.h"
 #include "api/peer_connection_interface.h"
 #include "api/rtc_error.h"
+#include "api/rtp_transceiver_direction.h"
 #include "api/scoped_refptr.h"
 #include "api/stats/rtc_stats_report.h"
 #include "api/test/network_emulation/network_emulation_interfaces.h"
 #include "api/test/network_emulation_manager.h"
+#include "api/transport/bitrate_settings.h"
 #include "api/transport/ecn_marking.h"
 #include "api/transport/stun.h"
 #include "api/units/data_rate.h"
@@ -49,9 +51,11 @@ namespace {
 
 using test::GetAvailableSendBitrate;
 using test::GetAverageRoundTripTime;
+using test::GetPacketsLost;
 using test::GetPacketsReceived;
 using test::GetPacketsReceivedWithCe;
 using test::GetPacketsReceivedWithEct1;
+using test::GetPacketsSent;
 using test::GetPacketsSentWithEct1;
 using test::GetStatsAndProcess;
 using test::PeerScenario;
@@ -741,7 +745,7 @@ TEST(L4STest, RtcpSentAsNotEctIfRtpEcnBleached) {
       });
 
   PeerScenarioClient::VideoSendTrackConfig video_conf;
-  video_conf.generator.squares_video->framerate = 15;
+  video_conf.generator.squares_video->framerate = 30;
   caller->CreateAudio("AUDIO_1", AudioOptions());
   caller->CreateVideo("VIDEO_1", video_conf);
   s.SimpleConnection(caller, callee, {caller_to_callee_node},
@@ -751,6 +755,126 @@ TEST(L4STest, RtcpSentAsNotEctIfRtpEcnBleached) {
   EXPECT_EQ(rtcp_ecn_count, 0);
   EXPECT_GT(rtcp_not_ect_count, 0);
 }
+
+enum class TestVariant { kTwcc, kCcfb, kScreamV2 };
+
+class L4STestCapacityAdaptation : public TestWithParam<TestVariant> {};
+
+// This test that despite low uplink capacity, we can still send audio packets
+// without too much loss. RTCP overhead is significant in this test.
+TEST_P(L4STestCapacityAdaptation, CanSendAudioOnLowCapacityUplink) {
+  const TestVariant variant = GetParam();
+  PeerScenario s(*testing::UnitTest::GetInstance()->current_test_info());
+
+  PeerScenarioClient::Config caller_config;
+  PeerScenarioClient::Config callee_config;
+
+  if (variant == TestVariant::kTwcc) {
+    caller_config.field_trials.Set("WebRTC-RFC8888CongestionControlFeedback",
+                                   "Disabled");
+    callee_config.field_trials.Set("WebRTC-RFC8888CongestionControlFeedback",
+                                   "Disabled");
+  } else if (variant == TestVariant::kCcfb) {
+    caller_config.field_trials.Set("WebRTC-RFC8888CongestionControlFeedback",
+                                   "Enabled,offer:true,feedback_fraction:0.05");
+    callee_config.field_trials.Set("WebRTC-RFC8888CongestionControlFeedback",
+                                   "Enabled,feedback_fraction:0.05");
+  } else if (variant == TestVariant::kScreamV2) {
+    caller_config.field_trials.Set("WebRTC-RFC8888CongestionControlFeedback",
+                                   "Enabled,offer:true,feedback_fraction:0.05");
+    caller_config.field_trials.Set("WebRTC-Bwe-ScreamV2", "Enabled");
+    callee_config.field_trials.Set("WebRTC-RFC8888CongestionControlFeedback",
+                                   "Enabled,feedback_fraction:0.05");
+    callee_config.field_trials.Set("WebRTC-Bwe-ScreamV2", "Enabled");
+  }
+
+  PeerScenarioClient* caller = s.CreateClient(caller_config);
+  PeerScenarioClient* callee = s.CreateClient(callee_config);
+
+  EmulatedNetworkNode* caller_to_callee = s.net()
+                                              ->NodeBuilder()
+                                              .capacity_kbps(50)
+                                              .delay_ms(50)
+                                              .packet_queue_length(8)
+                                              .Build()
+                                              .node;
+  EmulatedNetworkNode* callee_to_caller =
+      s.net()->NodeBuilder().delay_ms(50).capacity_kbps(100000).Build().node;
+
+  // Caller sends AUDIO only, but wants to receive VIDEO from callee.
+  PeerScenarioClient::AudioSendTrack caller_audio =
+      caller->CreateAudio("AUDIO", AudioOptions());
+  RtpParameters caller_audio_params = caller_audio.sender->GetParameters();
+  for (auto& encoding : caller_audio_params.encodings) {
+    encoding.adaptive_ptime = true;
+  }
+  caller_audio.sender->SetParameters(caller_audio_params);
+  auto transceiver_or = caller->pc()->AddTransceiver(MediaType::VIDEO);
+  RTC_CHECK(transceiver_or.ok());
+  transceiver_or.value()->SetDirectionWithError(
+      RtpTransceiverDirection::kRecvOnly);
+
+  // Callee sends AUDIO and VIDEO.
+  PeerScenarioClient::VideoSendTrackConfig video_conf;
+  video_conf.generator.squares_video->framerate = 30;
+  video_conf.generator.squares_video->width = 1280;
+  video_conf.generator.squares_video->height = 720;
+  callee->CreateVideo("VIDEO", video_conf);
+  PeerScenarioClient::AudioSendTrack callee_audio =
+      callee->CreateAudio("AUDIO", AudioOptions());
+  RtpParameters callee_audio_params = callee_audio.sender->GetParameters();
+  for (auto& encoding : callee_audio_params.encodings) {
+    encoding.adaptive_ptime = true;
+  }
+  callee_audio.sender->SetParameters(callee_audio_params);
+
+  s.SimpleConnection(caller, callee, {caller_to_callee}, {callee_to_caller});
+
+  s.ProcessMessages(TimeDelta::Seconds(15));
+
+  scoped_refptr<const RTCStatsReport> caller_stats =
+      GetStatsAndProcess(s, caller);
+  scoped_refptr<const RTCStatsReport> callee_stats =
+      GetStatsAndProcess(s, callee);
+
+  DataRate bwe_caller = GetAvailableSendBitrate(caller_stats);
+  // Caller BWE should be bounded by the 50kbps link capacity.
+  EXPECT_LT(bwe_caller.kbps(), 80);
+  EXPECT_GT(bwe_caller.kbps(), 20);
+
+  DataRate bwe_callee = GetAvailableSendBitrate(callee_stats);
+  // Callee has unlimited capacity (100 Mbps). BWE should be high.
+  EXPECT_GT(bwe_callee.kbps(), 1000);
+
+  // Verify caller to callee audio packet loss rate.
+  int64_t sent = GetPacketsSent(caller_stats, "audio");
+  int64_t lost = GetPacketsLost(callee_stats);
+  double loss_rate = sent > 0 ? static_cast<double>(lost) / sent : 0.0;
+  RTC_LOG(LS_INFO) << "Audio packets sent from caller: " << sent
+                   << ", lost: " << lost << ", loss rate: " << loss_rate;
+
+  int64_t callee_video_sent = GetPacketsSent(callee_stats, "video");
+  RTC_LOG(LS_INFO) << "Video packets sent from callee: " << callee_video_sent;
+
+  EXPECT_LT(loss_rate, 0.10);
+}
+
+INSTANTIATE_TEST_SUITE_P(L4STest,
+                         L4STestCapacityAdaptation,
+                         testing::Values(TestVariant::kTwcc,
+                                         TestVariant::kCcfb,
+                                         TestVariant::kScreamV2),
+                         [](const testing::TestParamInfo<TestVariant>& info) {
+                           switch (info.param) {
+                             case TestVariant::kTwcc:
+                               return "TWCC";
+                             case TestVariant::kCcfb:
+                               return "CCFB";
+                             case TestVariant::kScreamV2:
+                               return "ScreamV2";
+                           }
+                           RTC_CHECK_NOTREACHED();
+                         });
 
 }  // namespace
 }  // namespace webrtc

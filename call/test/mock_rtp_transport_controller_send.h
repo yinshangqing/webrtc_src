@@ -131,6 +131,7 @@ class MockRtpTransportControllerSend
               ReceivedTransportCcFeedbackCount,
               (),
               (const, override));
+  MOCK_METHOD(DataSize, GetTransportOverhead, (), (const, override));
 };
 }  // namespace webrtc
 #endif  // CALL_TEST_MOCK_RTP_TRANSPORT_CONTROLLER_SEND_H_

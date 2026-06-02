@@ -155,12 +155,20 @@ ReceiveSideCongestionController::GetCongestionControllerStatsPerSsrc() const {
 }
 
 void ReceiveSideCongestionController::OnBitrateChanged(int bitrate_bps) {
+  OnBitrateChanged(DataRate::BitsPerSec(bitrate_bps),
+                   /*is_bwe_limited=*/true,
+                   /*transport_overhead=*/std::nullopt);
+}
+
+void ReceiveSideCongestionController::OnBitrateChanged(
+    DataRate target_rate,
+    bool is_bwe_limited,
+    std::optional<DataSize> transport_overhead) {
   RTC_DCHECK_RUN_ON(&sequence_checker_);
-  DataRate send_bandwidth_estimate = DataRate::BitsPerSec(bitrate_bps);
   transport_sequence_number_feedback_generator_.OnSendBandwidthEstimateChanged(
-      send_bandwidth_estimate);
+      target_rate);
   congestion_control_feedback_generator_.OnSendBandwidthEstimateChanged(
-      send_bandwidth_estimate);
+      target_rate, is_bwe_limited, transport_overhead);
 }
 
 TimeDelta ReceiveSideCongestionController::MaybeProcess() {

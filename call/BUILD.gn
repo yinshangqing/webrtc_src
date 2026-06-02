@@ -122,6 +122,7 @@ rtc_library("rtp_interfaces") {
     "../api/transport:bandwidth_estimation_settings",
     "../api/transport:bitrate_settings",
     "../api/transport:network_control",
+    "../api/units:data_size",
     "../api/units:time_delta",
     "../api/units:timestamp",
     "../common_video:frame_counts",
