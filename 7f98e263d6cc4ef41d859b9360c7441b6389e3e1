@@ -51,6 +51,24 @@
       "message": "This works to fix the vulnerability, but the existing code appears to always allocate a texture using the previous frame size before it knows the size of the incoming frame, so it is throwing away a texture on every size change.",
       "revId": "7f98e263d6cc4ef41d859b9360c7441b6389e3e1",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1c5f7d5a_50ddcc43",
+        "filename": "modules/desktop_capture/win/wgc_capture_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 607,
+      "author": {
+        "id": 18474
+      },
+      "writtenOn": "2026-06-02T22:13:09Z",
+      "side": 1,
+      "message": "I agree that if we end up hitting this path that the mapped_texture_ will be created with the old size and immediately discarded, but this is somewhat of an edge case. Otherwise, the texture is only created the first time through, meaning that the call on 592 is the only one that would happen. \n\nI was able to clean this up a little bit, please LMK what you think.",
+      "parentUuid": "36f23d1a_57b1de5d",
+      "revId": "7f98e263d6cc4ef41d859b9360c7441b6389e3e1",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
