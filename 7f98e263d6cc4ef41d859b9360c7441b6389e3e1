@@ -34,6 +34,23 @@
       "parentUuid": "267165ad_bfe3317e",
       "revId": "7f98e263d6cc4ef41d859b9360c7441b6389e3e1",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "36f23d1a_57b1de5d",
+        "filename": "modules/desktop_capture/win/wgc_capture_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 607,
+      "author": {
+        "id": 14134
+      },
+      "writtenOn": "2026-06-02T21:29:17Z",
+      "side": 1,
+      "message": "This works to fix the vulnerability, but the existing code appears to always allocate a texture using the previous frame size before it knows the size of the incoming frame, so it is throwing away a texture on every size change.",
+      "revId": "7f98e263d6cc4ef41d859b9360c7441b6389e3e1",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
