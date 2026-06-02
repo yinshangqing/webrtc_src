@@ -1,0 +1,145 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "598c4ed6_727b2c6a",
+        "filename": "media/base/stream_params_unittest.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 5019
+      },
+      "writtenOn": "2026-06-02T08:21:27Z",
+      "side": 1,
+      "message": "static is longer needed now that these constants and functions are in the anonymous namespace,\nbut same time are not harmful, just redundant.",
+      "fixSuggestions": [
+        {
+          "fixId": "01e279a3_ae4e56bc",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "media/base/stream_params_unittest.cc",
+              "range": {
+                "startLine": 30,
+                "startChar": 0,
+                "endLine": 32,
+                "endChar": 0
+              },
+              "replacement": "const uint32_t kSsrcs1[] \u003d {1};\nconst uint32_t kSsrcs2[] \u003d {1, 2};\n"
+            },
+            {
+              "path": "media/base/stream_params_unittest.cc",
+              "range": {
+                "startLine": 33,
+                "startChar": 0,
+                "endLine": 36,
+                "endChar": 0
+              },
+              "replacement": "StreamParams CreateStreamParamsWithSsrcGroup(const std::string\u0026 semantics,\n                                             std::span\u003cconst uint32_t\u003e ssrcs_in) {\n"
+            }
+          ]
+        }
+      ],
+      "revId": "644e4ae3e9ae945bfb99efebf68843684d6d848e",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a9a7ff25_28734fb1",
+        "filename": "rtc_base/numerics/moving_average_unittest.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 5019
+      },
+      "writtenOn": "2026-06-02T08:21:27Z",
+      "side": 1,
+      "message": "either remove this extra namespace (preferably), or move anonymous namespace inside it.",
+      "fixSuggestions": [
+        {
+          "fixId": "ed79c97a_c73ab9eb",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "rtc_base/numerics/moving_average_unittest.cc",
+              "range": {
+                "startLine": 20,
+                "startChar": 0,
+                "endLine": 22,
+                "endChar": 0
+              },
+              "replacement": ""
+            },
+            {
+              "path": "rtc_base/numerics/moving_average_unittest.cc",
+              "range": {
+                "startLine": 92,
+                "startChar": 0,
+                "endLine": 94,
+                "endChar": 0
+              },
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "revId": "644e4ae3e9ae945bfb99efebf68843684d6d848e",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ca893f3_56c9b244",
+        "filename": "test/fuzzers/fuzz_data_helper_unittest.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 5019
+      },
+      "writtenOn": "2026-06-02T08:21:27Z",
+      "side": 1,
+      "message": "Do not move code away from preferred way\n\nhttps://google.github.io/styleguide/cppguide.html#Namespaces\n“Single-line nested namespace declarations are preferred in new code, but are not required”\n\n(same applies to next files)",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 19,
+        "endChar": 16
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "16a62139_c8783817",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "test/fuzzers/fuzz_data_helper_unittest.cc",
+              "range": {
+                "startLine": 18,
+                "startChar": 0,
+                "endLine": 20,
+                "endChar": 0
+              },
+              "replacement": "namespace webrtc::test {\n"
+            },
+            {
+              "path": "test/fuzzers/fuzz_data_helper_unittest.cc",
+              "range": {
+                "startLine": 76,
+                "startChar": 0,
+                "endLine": 79,
+                "endChar": 0
+              },
+              "replacement": "}  // namespace webrtc::test\n"
+            }
+          ]
+        }
+      ],
+      "revId": "644e4ae3e9ae945bfb99efebf68843684d6d848e",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
