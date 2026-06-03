@@ -510,9 +510,9 @@ struct RTC_EXPORT RtpExtension {
   // Inclusive min and max IDs for two-byte header extensions and one-byte
   // header extensions, per RFC8285 Section 4.2-4.3.
   ABSL_DEPRECATE_AND_INLINE()
-  static constexpr RtpHeaderExtensionId kMinId = RtpHeaderExtensionId::kMinId;
+  static constexpr int kMinId = RtpHeaderExtensionId::kMinId.value();
   ABSL_DEPRECATE_AND_INLINE()
-  static constexpr RtpHeaderExtensionId kMaxId = RtpHeaderExtensionId::kMaxId;
+  static constexpr int kMaxId = RtpHeaderExtensionId::kMaxId.value();
   static constexpr int kMaxValueSize = 255;
   ABSL_DEPRECATE_AND_INLINE()
   static constexpr RtpHeaderExtensionId kOneByteHeaderExtensionMaxId =
