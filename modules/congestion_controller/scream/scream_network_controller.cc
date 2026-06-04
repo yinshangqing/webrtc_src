@@ -210,6 +210,7 @@ NetworkControlUpdate ScreamNetworkController::CreateUpdate(Timestamp now) {
     // TODO: bugs.webrtc.org/447037083 - bwe_period must currently be set but
     // it seems like it is not used for anything sensible. Try to remove it.
     target_rate_msg.network_estimate.bwe_period = TimeDelta::Millis(25);
+    target_rate_msg.is_bwe_limited = !scream_->is_application_limited();
     update.target_rate = target_rate_msg;
   }
   update.pacer_config = MaybeCreatePacerConfig(now);

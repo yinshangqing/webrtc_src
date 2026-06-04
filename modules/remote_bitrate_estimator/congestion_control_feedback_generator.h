@@ -26,6 +26,7 @@
 #include "modules/rtp_rtcp/source/rtp_packet_received.h"
 #include "rtc_base/containers/flat_map.h"
 #include "rtc_base/experiments/field_trial_parser.h"
+#include "rtc_base/thread_annotations.h"
 
 namespace webrtc {
 
@@ -34,7 +35,7 @@ namespace webrtc {
 // https://datatracker.ietf.org/doc/rfc8888/
 
 // Min and max duration between feedback is configurable using field
-// trials, but per default, min is 25ms and max is 500ms.
+// trials, but per default, min is 25ms and max is 250ms.
 //
 // RTCP should not use more than 5% of the uplink link capacity.
 // However, there is no good way for a feedback sender to know the
@@ -60,7 +61,11 @@ class CongestionControlFeedbackGenerator
 
   void OnReceivedPacket(const RtpPacketReceived& packet) override;
 
-  void OnSendBandwidthEstimateChanged(DataRate estimate) override {}
+  void OnSendBandwidthEstimateChanged(DataRate estimate) override;
+  void OnSendBandwidthEstimateChanged(
+      DataRate estimate,
+      bool is_bwe_limited,
+      std::optional<DataSize> transport_overhead) override;
 
   TimeDelta Process(Timestamp now) override;
 
@@ -80,8 +85,14 @@ class CongestionControlFeedbackGenerator
   const RtcpSender rtcp_sender_;
 
   FieldTrialParameter<TimeDelta> min_time_between_feedback_;
+  FieldTrialParameter<double> max_feedback_fraction_;
   FieldTrialParameter<TimeDelta> max_time_to_wait_for_packet_with_marker_;
   FieldTrialParameter<TimeDelta> max_time_between_feedback_;
+
+  std::optional<DataRate> send_bandwidth_estimate_
+      RTC_GUARDED_BY(sequence_checker_);
+  bool is_bwe_limited_ RTC_GUARDED_BY(sequence_checker_) = true;
+  std::optional<DataSize> transport_overhead_ RTC_GUARDED_BY(sequence_checker_);
 
   DataSize packet_overhead_ = DataSize::Zero();
   DataSize send_rate_debt_ = DataSize::Zero();

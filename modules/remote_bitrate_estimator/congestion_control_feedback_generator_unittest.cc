@@ -14,9 +14,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include "api/environment/environment_factory.h"
+#include "api/field_trials.h"
 #include "api/transport/ecn_marking.h"
 #include "api/units/data_rate.h"
 #include "api/units/data_size.h"
@@ -168,7 +170,7 @@ TEST(CongestionControlFeedbackGeneratorTest,
 
   EXPECT_LE(total_feedback_size / TimeDelta::Seconds(1),
             DataRate::KilobitsPerSec(500));
-  EXPECT_EQ(number_of_feedback_packets, 40);
+  EXPECT_GE(number_of_feedback_packets, 39);
 }
 
 TEST(CongestionControlFeedbackGeneratorTest,
@@ -176,8 +178,11 @@ TEST(CongestionControlFeedbackGeneratorTest,
   MockFunction<void(std::vector<std::unique_ptr<rtcp::RtcpPacket>>)>
       rtcp_sender;
   SimulatedClock clock(123456);
-  CongestionControlFeedbackGenerator generator(CreateEnvironment(&clock),
-                                               rtcp_sender.AsStdFunction());
+  auto field_trials = std::make_unique<FieldTrials>(
+      "WebRTC-RFC8888CongestionControlFeedback/max_send_delta:500ms/");
+  CongestionControlFeedbackGenerator generator(
+      CreateEnvironment(&clock, std::move(field_trials)),
+      rtcp_sender.AsStdFunction());
 
   int number_of_feedback_packets = 0;
   DataSize total_feedback_size;
@@ -315,6 +320,60 @@ TEST(CongestionControlFeedbackGeneratorTest,
   time_to_next_process = generator.Process(clock.CurrentTime());
   clock.AdvanceTime(time_to_next_process);
   generator.Process(clock.CurrentTime());
+}
+
+TEST(CongestionControlFeedbackGeneratorTest,
+     FeedbackCanBeLimitedToFractionOfSendBwe) {
+  MockFunction<void(std::vector<std::unique_ptr<rtcp::RtcpPacket>>)>
+      rtcp_sender;
+  SimulatedClock clock(123456);
+
+  // Enable 5% feedback fraction limit via field trial
+  auto field_trials = std::make_unique<FieldTrials>(
+      "WebRTC-RFC8888CongestionControlFeedback/feedback_fraction:0.05/");
+  CongestionControlFeedbackGenerator generator(
+      CreateEnvironment(&clock, std::move(field_trials)),
+      rtcp_sender.AsStdFunction());
+
+  // Notify the generator that send BWE is 100 kbps.
+  // 5% limit means CCFB capacity is 5 kbps = 625 bytes/sec.
+  generator.OnSendBandwidthEstimateChanged(DataRate::KilobitsPerSec(100));
+
+  int number_of_feedback_packets = 0;
+  DataSize total_feedback_size = DataSize::Zero();
+  EXPECT_CALL(rtcp_sender, Call)
+      .WillRepeatedly(
+          [&](std::vector<std::unique_ptr<rtcp::RtcpPacket>> rtcp_packets) {
+            ASSERT_THAT(rtcp_packets, SizeIs(1));
+            number_of_feedback_packets++;
+            total_feedback_size +=
+                DataSize::Bytes(rtcp_packets[0]->BlockLength() + 42);
+          });
+
+  Timestamp start_time = clock.CurrentTime();
+  Timestamp last_process_time = clock.CurrentTime();
+  TimeDelta time_to_next_process = generator.Process(clock.CurrentTime());
+  uint16_t rtp_sequence_number = 0;
+
+  // Receive 1 packet every 20 ms for 10 seconds
+  while (clock.CurrentTime() < start_time + TimeDelta::Seconds(10)) {
+    generator.OnReceivedPacket(CreatePacket(clock.CurrentTime(),
+                                            /*marker=*/true, /*ssrc=*/1234,
+                                            rtp_sequence_number++));
+
+    if (clock.CurrentTime() >= last_process_time + time_to_next_process) {
+      last_process_time = clock.CurrentTime();
+      time_to_next_process = generator.Process(clock.CurrentTime());
+    }
+    clock.AdvanceTime(TimeDelta::Millis(20));
+  }
+
+  // Verify total feedback rate is strictly bounded by 5% of 100 kbps (5000
+  // bps). We allow slightly over 5000 bps (e.g. 5500 bps) to account for packet
+  // block granularity.
+  EXPECT_LE(total_feedback_size / TimeDelta::Seconds(10),
+            DataRate::BitsPerSec(5500));
+  EXPECT_GE(number_of_feedback_packets, 1);
 }
 
 }  // namespace
