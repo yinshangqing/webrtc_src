@@ -69,6 +69,24 @@
       "parentUuid": "36f23d1a_57b1de5d",
       "revId": "7f98e263d6cc4ef41d859b9360c7441b6389e3e1",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cafa1120_09750a0a",
+        "filename": "modules/desktop_capture/win/wgc_capture_session.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 607,
+      "author": {
+        "id": 14134
+      },
+      "writtenOn": "2026-06-04T18:21:42Z",
+      "side": 1,
+      "message": "Thanks, looks better!   If the user is drag-resizing a captured window, it looks like this reallocation path will get hit repeatedly.",
+      "parentUuid": "1c5f7d5a_50ddcc43",
+      "revId": "7f98e263d6cc4ef41d859b9360c7441b6389e3e1",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
