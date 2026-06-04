@@ -561,7 +561,7 @@ void DelayedPostsWithIdenticalTimesAreProcessedInFifoOrder(FakeClock& clock,
 }
 
 TEST(ThreadTest, DelayedPostsWithIdenticalTimesAreProcessedInFifoOrder) {
-  ScopedBaseFakeClock clock;
+  ScopedFakeClock clock;
   Thread q(CreateDefaultSocketServer(), true);
   q.Start();
   DelayedPostsWithIdenticalTimesAreProcessedInFifoOrder(clock, q);
@@ -873,7 +873,10 @@ TEST(ThreadPostDelayedTaskTest, InvokesInDelayOrder) {
   first.Set();
   // Only if the chain is invoked in delay order will the last event be set.
   clock.AdvanceTime(TimeDelta::Millis(11));
-  EXPECT_TRUE(fourth.Wait(TimeDelta::Zero()));
+  // Uses non-zero time to give thread time to process posted tasks - time
+  // might be frozen for WebRTC, but underneath waiting functions use
+  // system functions directly.
+  EXPECT_TRUE(fourth.Wait(TimeDelta::Millis(100)));
 }
 
 TEST(ThreadPostDelayedTaskTest, IsCurrentTaskQueue) {
