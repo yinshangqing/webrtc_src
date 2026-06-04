@@ -1,0 +1,86 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5eed1cd5_4d0a4212",
+        "filename": "modules/remote_bitrate_estimator/congestion_control_feedback_generator.h",
+        "patchSetId": 2
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-06-04T12:45:10Z",
+      "side": 1,
+      "message": "mark old version of RtpTransportFeedbackGenerator::OnSendBandwidthEstimateChanged deprecated in the interface and add a default implementation that calls the new method. Remove implementation of the old OnSendBandwidthEstimateChanged from here.",
+      "range": {
+        "startLine": 64,
+        "startChar": 7,
+        "endLine": 64,
+        "endChar": 37
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "3cd10550_9f002b35",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "modules/remote_bitrate_estimator/congestion_control_feedback_generator.h",
+              "range": {
+                "startLine": 64,
+                "startChar": 0,
+                "endLine": 65,
+                "endChar": 0
+              },
+              "replacement": "  [[deprecated(\n      \"Use OnSendBandwidthEstimateChanged with is_bandwidth_limited and \"\n      \"transport_overhead.\")]] void\n  OnSendBandwidthEstimateChanged(DataRate estimate) override {\n    OnSendBandwidthEstimateChanged(estimate, /*is_bandwidth_limited\u003d*/true,\n                                   /*transport_overhead\u003d*/std::nullopt);\n  }\n"
+            }
+          ]
+        }
+      ],
+      "revId": "2b2c1de4ac6399ce2facddaa28b181fa935eb1bd",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7acb34ed_ef847bf1",
+        "filename": "modules/remote_bitrate_estimator/congestion_control_feedback_generator_unittest.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 182,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-06-04T12:45:10Z",
+      "side": 1,
+      "message": "setting this field trial should not be needed.",
+      "range": {
+        "startLine": 182,
+        "startChar": 47,
+        "endLine": 182,
+        "endChar": 61
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "60be68db_301b397d",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "modules/remote_bitrate_estimator/congestion_control_feedback_generator_unittest.cc",
+              "range": {
+                "startLine": 181,
+                "startChar": 0,
+                "endLine": 186,
+                "endChar": 0
+              },
+              "replacement": "  CongestionControlFeedbackGenerator generator(CreateEnvironment(\u0026clock),\n                                               rtcp_sender.AsStdFunction());\n"
+            }
+          ]
+        }
+      ],
+      "revId": "2b2c1de4ac6399ce2facddaa28b181fa935eb1bd",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
