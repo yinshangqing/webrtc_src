@@ -561,7 +561,7 @@ void DelayedPostsWithIdenticalTimesAreProcessedInFifoOrder(FakeClock& clock,
 }
 
 TEST(ThreadTest, DelayedPostsWithIdenticalTimesAreProcessedInFifoOrder) {
-  ScopedBaseFakeClock clock;
+  ScopedFakeClock clock;
   Thread q(CreateDefaultSocketServer(), true);
   q.Start();
   DelayedPostsWithIdenticalTimesAreProcessedInFifoOrder(clock, q);
