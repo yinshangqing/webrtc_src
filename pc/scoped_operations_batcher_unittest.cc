@@ -16,11 +16,22 @@
 
 #include "absl/functional/any_invocable.h"
 #include "api/rtc_error.h"
+#include "rtc_base/null_socket_server.h"
 #include "rtc_base/thread.h"
 #include "test/gtest.h"
 
 namespace webrtc {
 namespace {
+
+class FakeQuittingThread : public Thread {
+ public:
+  FakeQuittingThread() : Thread(std::make_unique<NullSocketServer>()) {}
+
+  void BlockingCallImpl(FunctionView<void()> functor,
+                        const Location& location) override {
+    // Do nothing to simulate dropping the task when quitting.
+  }
+};
 
 TEST(ScopedOperationsBatcherTest, ExecutesTasksOnTargetThread) {
   auto target_thread = Thread::Create();
@@ -148,6 +159,19 @@ TEST(ScopedOperationsBatcherTest, StopsExecutionOnError) {
   EXPECT_TRUE(task2_executed);
   EXPECT_FALSE(task3_executed);
   EXPECT_FALSE(finalizer3_executed);
+}
+
+TEST(ScopedOperationsBatcherTest, AbortsGracefullyWhenTargetThreadQuits) {
+  FakeQuittingThread target_thread;
+  target_thread.Start();
+
+  ScopedOperationsBatcher batcher(&target_thread);
+  batcher.Add([] {});
+
+  // This should return an error and not hang or crash.
+  RTCError error = batcher.Run();
+  EXPECT_FALSE(error.ok());
+  EXPECT_EQ(error.type(), RTCErrorType::INTERNAL_ERROR);
 }
 
 }  // namespace

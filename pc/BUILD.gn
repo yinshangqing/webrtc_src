@@ -53,6 +53,7 @@ rtc_source_set("proxy") {
     "../rtc_base:rtc_event",
     "../rtc_base:stringutils",
     "../rtc_base:threading",
+    "//third_party/abseil-cpp/absl/cleanup",
   ]
 }
 
@@ -3571,6 +3572,7 @@ if (rtc_include_tests && !build_with_chromium) {
     deps = [
       ":scoped_operations_batcher",
       "../api:rtc_error",
+      "../rtc_base:null_socket_server",
       "../rtc_base:threading",
       "../test:test_support",
       "//third_party/abseil-cpp/absl/functional:any_invocable",

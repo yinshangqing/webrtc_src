@@ -58,6 +58,7 @@ RTCError ScopedOperationsBatcher::Run() {
 
   RTCError error = RTCError::OK();
   while (task_idx < tasks_.size()) {
+    size_t previous_task_idx = task_idx;
     target_thread_->BlockingCall([&] {
       while (task_idx < tasks_.size()) {
         if (auto* void_task = std::get_if<SimpleBatchTask>(&tasks_[task_idx])) {
@@ -87,6 +88,13 @@ RTCError ScopedOperationsBatcher::Run() {
         }
       }
     });
+    // If the target thread dropped the task (e.g. because it is quitting),
+    // task_idx will not have advanced. Abort to prevent an infinite busy-loop.
+    if (task_idx == previous_task_idx) {
+      error = RTCError(RTCErrorType::INTERNAL_ERROR,
+                       "Task dropped by target thread");
+      break;
+    }
     if (!error.ok()) {
       break;
     }
