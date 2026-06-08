@@ -112,7 +112,8 @@ NetEqImpl::Dependencies::Dependencies(
           std::make_unique<DecoderDatabase>(env, std::move(decoder_factory))),
       dtmf_buffer(new DtmfBuffer(config.sample_rate_hz)),
       dtmf_tone_generator(new DtmfToneGenerator),
-      packet_buffer(new PacketBuffer(config.max_packets_in_buffer,
+      packet_buffer(new PacketBuffer(env.field_trials(),
+                                     config.max_packets_in_buffer,
                                      tick_timer.get(),
                                      stats.get())),
       neteq_controller(controller_factory.Create(
@@ -354,14 +355,27 @@ int NetEqImpl::InsertPacket(const RTPHeader& rtp_header,
   }
 
   bool buffer_flush_occured = false;
+  const int target_level_ms = controller_->TargetLevelMs();
   for (Packet& packet : parsed_packet_list) {
     if (MaybeChangePayloadType(packet.payload_type)) {
       packet_buffer_->Flush();
       buffer_flush_occured = true;
     }
     NetEqController::PacketArrivedInfo info = ToPacketArrivedInfo(packet);
-    int return_val = packet_buffer_->InsertPacket(std::move(packet));
-    if (return_val == PacketBuffer::kFlushed) {
+    int return_val = packet_buffer_->InsertPacket(
+        std::move(packet), decoder_frame_length_, last_output_sample_rate_hz_,
+        target_level_ms);
+    if (return_val == PacketBuffer::kFlushed ||
+        return_val == PacketBuffer::kPartialFlush) {
+      if (return_val == PacketBuffer::kPartialFlush) {
+        // Forward sync buffer timestamp.
+        const Packet* next_packet = packet_buffer_->PeekNextPacket();
+        if (next_packet) {
+          timestamp_ = next_packet->timestamp;
+          sync_buffer_->IncreaseEndTimestamp(timestamp_ -
+                                             sync_buffer_->end_timestamp());
+        }
+      }
       buffer_flush_occured = true;
     } else if (return_val != PacketBuffer::kOK) {
       // An error occurred.
