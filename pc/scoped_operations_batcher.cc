@@ -19,7 +19,6 @@
 #include "api/rtc_error.h"
 #include "api/sequence_checker.h"
 #include "rtc_base/checks.h"
-#include "rtc_base/logging.h"
 #include "rtc_base/thread.h"
 
 namespace webrtc {
