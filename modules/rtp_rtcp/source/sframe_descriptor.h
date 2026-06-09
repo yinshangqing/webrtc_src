@@ -11,6 +11,9 @@
 #ifndef MODULES_RTP_RTCP_SOURCE_SFRAME_DESCRIPTOR_H_
 #define MODULES_RTP_RTCP_SOURCE_SFRAME_DESCRIPTOR_H_
 
+#include <cstddef>
+#include <cstdint>
+
 namespace webrtc {
 
 // Encryption granularity signaled by the T bit in the SFrame descriptor.
@@ -37,6 +40,12 @@ enum class SframeEncryptionLevel {
 // T: Type bit  — 0 for raw (per-frame SFrame), 1 for packetized (per-packet).
 // x: Reserved, must be 0.
 struct SFrameDescriptor {
+  // Wire-format constants for the 1-byte descriptor diagrammed above.
+  static constexpr size_t kSize = 1;
+  static constexpr uint8_t kSBit = 0x80;
+  static constexpr uint8_t kEBit = 0x40;
+  static constexpr uint8_t kTBit = 0x20;
+
   bool start = false;
   bool end = false;
   SframeEncryptionLevel encryption_level =
