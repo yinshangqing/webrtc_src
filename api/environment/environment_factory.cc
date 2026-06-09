@@ -100,17 +100,25 @@ void EnvironmentFactory::Set(
 }
 
 Environment EnvironmentFactory::CreateWithDefaults() && {
-  RTC_CHECK(!IsForceTestEnvironmentEnabled() ||
-            IsTestEnvironmentCheckBypassed())
-      << "Production Environment creation is not allowed in tests. Use "
-         "CreateTestEnvironment.";
   if (field_trials_ == nullptr) {
+    RTC_CHECK(!IsForceTestEnvironmentEnabled() ||
+              IsTestEnvironmentCheckBypassed())
+        << "Production FieldTrials creation is not allowed in tests. Use "
+           "CreateTestFieldTrials or CreateTestEnvironment.";
     Set(std::make_unique<DeprecatedGlobalFieldTrials>());
   }
   if (clock_ == nullptr) {
+    RTC_CHECK(!IsForceTestEnvironmentEnabled() ||
+              IsTestEnvironmentCheckBypassed())
+        << "Production Clock creation is not allowed in tests. Use "
+           "CreateTestEnvironment.";
     Set(Clock::GetRealTimeClock());
   }
   if (task_queue_factory_ == nullptr) {
+    RTC_CHECK(!IsForceTestEnvironmentEnabled() ||
+              IsTestEnvironmentCheckBypassed())
+        << "Production TaskQueueFactory creation is not allowed in tests. Use "
+           "CreateTestEnvironment.";
     Set(CreateDefaultTaskQueueFactory(field_trials_));
   }
   if (event_log_ == nullptr) {
