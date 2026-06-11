@@ -29,6 +29,7 @@
 #include "pc/session_description.h"
 #include "pc/simulcast_description.h"
 #include "rtc_base/checks.h"
+#include "rtc_base/containers/flat_set.h"
 #include "rtc_base/logging.h"
 #include "rtc_base/string_encode.h"
 #include "rtc_base/string_to_number.h"
@@ -117,6 +118,7 @@ RTCErrorOr<SimulcastLayerList> ParseSimulcastLayerList(const std::string& str) {
   }
 
   SimulcastLayerList result;
+  flat_set<absl::string_view> seen_rids;
   for (const absl::string_view& token : tokens) {
     if (token.empty()) {
       return ParseError("Simulcast alternative layer list is empty.");
@@ -137,9 +139,18 @@ RTCErrorOr<SimulcastLayerList> ParseSimulcastLayerList(const std::string& str) {
 
       bool paused = rid_token[0] == kSimulcastPausedStreamChar;
       absl::string_view rid = paused ? rid_token.substr(1) : rid_token;
+      if (!seen_rids.insert(rid).second) {
+        continue;
+      }
+      if (seen_rids.size() > kMaxSimulcastRids) {
+        return ParseError("Simulcast description contains too many RIDs.");
+      }
       layers.push_back(SimulcastLayer(rid, paused));
     }
 
+    if (layers.empty()) {
+      continue;
+    }
     result.AddLayerWithAlternatives(layers);
   }
 

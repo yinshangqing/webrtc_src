@@ -15,6 +15,7 @@
 #include <string>
 #include <vector>
 
+#include "api/rtc_error.h"
 #include "media/base/codec.h"
 #include "media/base/rid_description.h"
 #include "pc/session_description.h"
@@ -239,6 +240,62 @@ const char* kSimulcastMalformedStrings[] = {
 INSTANTIATE_TEST_SUITE_P(SimulcastDeserializationErrors,
                          SimulcastSdpSerializerTest,
                          ValuesIn(kSimulcastMalformedStrings));
+
+// Test that duplicate RIDs are ignored during deserialization.
+TEST_F(SimulcastSdpSerializerTest, Deserialize_DuplicateRidsAreIgnored) {
+  {
+    // Duplicate RID across layers in a direction.
+    std::string simulcast_str = "send 1;1";
+    SimulcastDescription expected;
+    expected.send_layers().AddLayer(SimulcastLayer("1", false));
+    TestDeserialization(simulcast_str, expected);
+  }
+  {
+    // Duplicate RID across layers with alternative.
+    std::string simulcast_str = "send 1,2;1";
+    SimulcastDescription expected;
+    expected.send_layers().AddLayerWithAlternatives(
+        {SimulcastLayer("1", false), SimulcastLayer("2", false)});
+    TestDeserialization(simulcast_str, expected);
+  }
+  {
+    // Duplicate RID within alternatives.
+    std::string simulcast_str = "send 1,1";
+    SimulcastDescription expected;
+    expected.send_layers().AddLayer(SimulcastLayer("1", false));
+    TestDeserialization(simulcast_str, expected);
+  }
+}
+
+// Test that deserialization fails when too many RIDs are provided.
+TEST_F(SimulcastSdpSerializerTest, Deserialize_TooManyRids) {
+  SimulcastSdpSerializer deserializer;
+  std::string too_many_rids = "send ";
+  for (size_t i = 0; i < kMaxSimulcastRids + 1; ++i) {
+    if (i > 0) {
+      too_many_rids += ";";
+    }
+    too_many_rids += "r" + std::to_string(i);
+  }
+  RTCErrorOr<SimulcastDescription> result =
+      deserializer.DeserializeSimulcastDescription(too_many_rids);
+  EXPECT_FALSE(result.ok());
+}
+
+// Test that deserialization fails quickly for very large inputs.
+TEST_F(SimulcastSdpSerializerTest, Deserialize_PerformanceLimits) {
+  SimulcastSdpSerializer deserializer;
+  std::string attack_input = "send ";
+  for (int i = 0; i < 1000; ++i) {
+    if (i > 0) {
+      attack_input += ";";
+    }
+    attack_input += "r" + std::to_string(i);
+  }
+  RTCErrorOr<SimulcastDescription> result =
+      deserializer.DeserializeSimulcastDescription(attack_input);
+  EXPECT_FALSE(result.ok());
+}
 
 // Test a simple serialization scenario.
 TEST_F(SimulcastSdpSerializerTest, Serialize_SimpleCase) {
