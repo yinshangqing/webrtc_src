@@ -1655,5 +1655,27 @@ TEST_F(RetransmissionQueueTest, UpdatesRwndFromSackAndUnackedPayloadBytes) {
   EXPECT_EQ(queue.rwnd(), 2000u);
 }
 
+TEST_F(RetransmissionQueueTest, HandoverIncludesOutstandingData) {
+  options_.enable_handover_with_outstanding_data = true;
+  RetransmissionQueue queue = CreateQueue();
+  EXPECT_CALL(producer_, Produce)
+      .WillOnce(CreateChunk(OutgoingMessageId(0)))
+      .WillRepeatedly([](Timestamp, size_t) { return std::nullopt; });
+
+  EXPECT_THAT(GetSentPacketTSNs(queue), SizeIs(1));
+
+  DcSctpSocketHandoverState state;
+  queue.AddHandoverState(state);
+
+  EXPECT_THAT(state.tx.outstanding_data, SizeIs(1));
+
+  timer_->Stop();
+
+  std::unique_ptr<RetransmissionQueue> handedover_queue =
+      CreateQueueByHandover(queue);
+
+  EXPECT_EQ(handedover_queue->unacked_items(), 1u);
+}
+
 }  // namespace
 }  // namespace dcsctp

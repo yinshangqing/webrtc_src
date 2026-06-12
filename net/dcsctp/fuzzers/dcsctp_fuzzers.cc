@@ -474,6 +474,13 @@ void FuzzSocket(DcSctpSocketInterface& socket,
         }
         break;
       }
+      case 8: {
+        std::optional<DcSctpSocketHandoverState> handover_state = socket.GetHandoverStateAndClose();
+        if (handover_state.has_value()) {
+          socket.RestoreFromState(*handover_state);
+        }
+        break;
+      }
       default:
         break;
     }

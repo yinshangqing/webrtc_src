@@ -45,13 +45,15 @@ RRSendQueue::RRSendQueue(absl::string_view log_prefix,
                          DcSctpSocketCallbacks* callbacks,
                          size_t mtu,
                          StreamPriority default_priority,
-                         size_t total_buffered_amount_low_threshold)
+                         size_t total_buffered_amount_low_threshold,
+                         const DcSctpOptions& options)
     : log_prefix_(log_prefix),
       callbacks_(*callbacks),
       default_priority_(default_priority),
       scheduler_(log_prefix_, mtu),
       total_buffered_amount_(
-          [this]() { callbacks_.OnTotalBufferedAmountLow(); }) {
+          [this]() { callbacks_.OnTotalBufferedAmountLow(); }),
+      options_(options) {
   total_buffered_amount_.SetLowThreshold(total_buffered_amount_low_threshold);
 }
 
@@ -75,6 +77,56 @@ void RRSendQueue::OutgoingStream::AddHandoverState(
   state.next_ordered_mid = next_ordered_mid_.value();
   state.next_unordered_mid = next_unordered_mid_.value();
   state.priority = *scheduler_stream_->priority();
+}
+
+void RRSendQueue::OutgoingStream::AddQueuedMessagesToHandoverState(
+    DcSctpSocketHandoverState& state) const {
+  for (const auto& item : items_) {
+    DcSctpSocketHandoverState::StreamMessage msg;
+    msg.stream_id = item.message.stream_id().value();
+    msg.ppid = item.message.ppid().value();
+    msg.payload.assign(item.message.payload().begin(),
+                       item.message.payload().end());
+    msg.expires_at_ms = item.attributes.expires_at.IsInfinite()
+                            ? -1
+                            : item.attributes.expires_at.ms();
+    msg.max_retransmissions = item.attributes.max_retransmissions.value();
+    msg.unordered = item.attributes.unordered.value();
+    msg.lifecycle_id = item.attributes.lifecycle_id.value();
+    msg.is_partially_sent = item.remaining_offset > 0;
+    msg.message_id = item.message_id.value();
+    msg.remaining_offset = item.remaining_offset;
+    msg.mid = item.mid.has_value() ? item.mid->value() : 0;
+    msg.ssn = item.ssn.has_value() ? item.ssn->value() : 0;
+    msg.fsn = item.current_fsn.value();
+    state.tx.queued_messages.push_back(msg);
+  }
+}
+
+void RRSendQueue::OutgoingStream::RestoreItemForHandover(
+    OutgoingMessageId message_id,
+    DcSctpMessage message,
+    MessageAttributes attributes,
+    size_t remaining_offset,
+    std::optional<MID> mid,
+    std::optional<SSN> ssn,
+    FSN fsn) {
+  bool was_active = bytes_to_send_in_next_message() > 0;
+  size_t remaining_size = message.payload().size() - remaining_offset;
+  buffered_amount_.Increase(remaining_size);
+  parent_.total_buffered_amount_.Increase(remaining_size);
+  items_.emplace_back(message_id, std::move(message), std::move(attributes));
+  Item& item = items_.back();
+  item.remaining_offset = remaining_offset;
+  item.remaining_size = remaining_size;
+  item.mid = mid;
+  item.ssn = ssn;
+  item.current_fsn = fsn;
+
+  if (!was_active) {
+    scheduler_stream_->MaybeMakeActive();
+  }
+  RTC_DCHECK(IsConsistent());
 }
 
 bool RRSendQueue::IsConsistent() const {
@@ -519,22 +571,27 @@ StreamPriority RRSendQueue::GetStreamPriority(StreamID stream_id) const {
 
 HandoverReadinessStatus RRSendQueue::GetHandoverReadiness() const {
   HandoverReadinessStatus status;
-  if (!IsEmpty()) {
+  bool block_on_outstanding_data =
+    !options_.enable_handover_with_outstanding_data;
+  if (!IsEmpty() && block_on_outstanding_data) {
     status.Add(HandoverUnreadinessReason::kSendQueueNotEmpty);
   }
   return status;
 }
 
-void RRSendQueue::AddHandoverState(DcSctpSocketHandoverState& state) {
+void RRSendQueue::AddHandoverState(DcSctpSocketHandoverState& state) const {
+  state.tx.next_outgoing_message_id = current_message_id.value();
   for (const auto& [stream_id, stream] : streams_) {
     DcSctpSocketHandoverState::OutgoingStream state_stream;
     state_stream.id = stream_id.value();
     stream.AddHandoverState(state_stream);
     state.tx.streams.push_back(std::move(state_stream));
+    stream.AddQueuedMessagesToHandoverState(state);
   }
 }
 
 void RRSendQueue::RestoreFromState(const DcSctpSocketHandoverState& state) {
+  current_message_id = OutgoingMessageId(state.tx.next_outgoing_message_id);
   for (const DcSctpSocketHandoverState::OutgoingStream& state_stream :
        state.tx.streams) {
     StreamID stream_id(state_stream.id);
@@ -544,6 +601,26 @@ void RRSendQueue::RestoreFromState(const DcSctpSocketHandoverState& state) {
             this, &scheduler_, stream_id, StreamPriority(state_stream.priority),
             [this, stream_id]() { callbacks_.OnBufferedAmountLow(stream_id); },
             &state_stream));
+  }
+   for (const auto& msg : state.tx.queued_messages) {
+    StreamID stream_id(msg.stream_id);
+    DcSctpMessage message(stream_id, PPID(msg.ppid),
+                          std::vector<uint8_t>(msg.payload));
+    RRSendQueue::MessageAttributes attributes = {
+        .unordered = IsUnordered(msg.unordered),
+        .max_retransmissions = MaxRetransmits(msg.max_retransmissions),
+        .expires_at = msg.expires_at_ms == -1
+                          ? Timestamp::PlusInfinity()
+                          : Timestamp::Millis(msg.expires_at_ms),
+        .lifecycle_id = LifecycleId(msg.lifecycle_id),
+    };
+    GetOrCreateStreamInfo(stream_id)
+        .RestoreItemForHandover(
+            OutgoingMessageId(msg.message_id), std::move(message),
+            std::move(attributes), msg.remaining_offset,
+            msg.is_partially_sent ? std::optional<MID>(msg.mid) : std::nullopt,
+            msg.is_partially_sent ? std::optional<SSN>(msg.ssn) : std::nullopt,
+            msg.is_partially_sent ? FSN(msg.fsn) : FSN(0));
   }
 }
 }  // namespace dcsctp
