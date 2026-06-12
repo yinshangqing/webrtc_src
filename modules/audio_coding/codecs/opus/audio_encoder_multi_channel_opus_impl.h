@@ -47,6 +47,16 @@ class AudioEncoderMultiChannelOpusImpl final : public AudioEncoder {
   static std::optional<AudioCodecInfo> QueryAudioEncoder(
       const SdpAudioFormat& format);
 
+  // Used by the merged AudioEncoderOpus and the AudioEncoderMultiChannelOpus
+  // backward-compat wrapper.
+  static std::optional<AudioEncoderMultiChannelOpusConfig> SdpToConfig(
+      const SdpAudioFormat& format);
+  static AudioCodecInfo QueryAudioEncoder(
+      const AudioEncoderMultiChannelOpusConfig& config);
+  static std::unique_ptr<AudioEncoder> MakeAudioEncoder(
+      AudioEncoderMultiChannelOpusConfig config,
+      int payload_type);
+
   int SampleRateHz() const override;
   size_t NumChannels() const override;
   size_t Num10MsFramesInNextPacket() const override;
@@ -63,14 +73,6 @@ class AudioEncoderMultiChannelOpusImpl final : public AudioEncoder {
                          Buffer* encoded) override;
 
  private:
-  static std::optional<AudioEncoderMultiChannelOpusConfig> SdpToConfig(
-      const SdpAudioFormat& format);
-  static AudioCodecInfo QueryAudioEncoder(
-      const AudioEncoderMultiChannelOpusConfig& config);
-  static std::unique_ptr<AudioEncoder> MakeAudioEncoder(
-      AudioEncoderMultiChannelOpusConfig config,
-      int payload_type);
-
   size_t Num10msFramesPerPacket() const;
   size_t SamplesPer10msFrame() const;
   size_t SufficientOutputBufferSize() const;
@@ -87,8 +89,6 @@ class AudioEncoderMultiChannelOpusImpl final : public AudioEncoder {
   uint32_t first_timestamp_in_buffer_;
   size_t num_channels_to_encode_;
   int next_frame_length_ms_;
-
-  friend struct AudioEncoderMultiChannelOpus;
 };
 
 }  // namespace webrtc
