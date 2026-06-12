@@ -705,7 +705,6 @@ if (rtc_include_tests && !build_with_chromium) {
         "sdk/android:native_unittests",
         "sdk/android:native_unittests_java",
       ]
-      shard_timeout = 900
     }
   }
 

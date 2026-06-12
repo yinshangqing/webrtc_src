@@ -4182,9 +4182,6 @@ if (rtc_include_tests && !build_with_chromium) {
       ":rtc_stats_integrationtest",
       ":peer_connection_field_trial_tests",
     ]
-    if (is_android) {
-      shard_timeout = 900
-    }
   }
 
   rtc_cc_test("data_channel_controller_unittest") {
