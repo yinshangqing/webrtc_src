@@ -644,6 +644,9 @@ class SdpOfferAnswerHandler : public SdpStateProvider {
       RTC_GUARDED_BY(signaling_thread());
   std::unique_ptr<SessionDescriptionInterface> last_created_answer_
       RTC_GUARDED_BY(signaling_thread());
+  uint64_t state_version_ RTC_GUARDED_BY(signaling_thread()) = 0;
+  uint64_t last_created_offer_version_ RTC_GUARDED_BY(signaling_thread()) = 0;
+  uint64_t last_created_answer_version_ RTC_GUARDED_BY(signaling_thread()) = 0;
   SdpMungingType last_sdp_munging_type_ = SdpMungingType::kNoModification;
 
   PeerConnectionInterface::SignalingState signaling_state_

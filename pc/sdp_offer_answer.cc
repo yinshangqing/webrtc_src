@@ -2004,31 +2004,43 @@ void SdpOfferAnswerHandler::SetLocalDescription(
             std::move(operations_chain_callback));
         // Abort early if `this_weak_ptr` is no longer valid. This triggers the
         // same code path as if DoCreateOffer() or DoCreateAnswer() failed.
-        if (!this_weak_ptr) {
+        SdpOfferAnswerHandler* handler = this_weak_ptr.get();
+        if (handler == nullptr) {
           create_sdp_observer->OnFailure(RTCError(
               RTCErrorType::INTERNAL_ERROR,
               "SetLocalDescription failed because the session was shut down"));
           return;
         }
-        switch (this_weak_ptr->signaling_state()) {
+        RTC_DCHECK_RUN_ON(handler->signaling_thread());
+        switch (handler->signaling_state()) {
           case PeerConnectionInterface::kStable:
           case PeerConnectionInterface::kHaveLocalOffer:
           case PeerConnectionInterface::kHaveRemotePrAnswer:
-            // TODO(hbos): If [LastCreatedOffer] exists and still represents the
-            // current state of the system, use that instead of creating another
-            // offer.
-            this_weak_ptr->DoCreateOffer(
-                PeerConnectionInterface::RTCOfferAnswerOptions(),
-                create_sdp_observer);
+            if (handler->last_created_offer_ != nullptr &&
+                handler->last_created_offer_version_ ==
+                    handler->state_version_) {
+              std::unique_ptr<SessionDescriptionInterface> desc_copy =
+                  handler->last_created_offer_->Clone();
+              create_sdp_observer->OnSuccess(desc_copy.release());
+            } else {
+              handler->DoCreateOffer(
+                  PeerConnectionInterface::RTCOfferAnswerOptions(),
+                  create_sdp_observer);
+            }
             break;
           case PeerConnectionInterface::kHaveLocalPrAnswer:
           case PeerConnectionInterface::kHaveRemoteOffer:
-            // TODO(hbos): If [LastCreatedAnswer] exists and still represents
-            // the current state of the system, use that instead of creating
-            // another answer.
-            this_weak_ptr->DoCreateAnswer(
-                PeerConnectionInterface::RTCOfferAnswerOptions(),
-                create_sdp_observer);
+            if (handler->last_created_answer_ != nullptr &&
+                handler->last_created_answer_version_ ==
+                    handler->state_version_) {
+              std::unique_ptr<SessionDescriptionInterface> desc_copy =
+                  handler->last_created_answer_->Clone();
+              create_sdp_observer->OnSuccess(desc_copy.release());
+            } else {
+              handler->DoCreateAnswer(
+                  PeerConnectionInterface::RTCOfferAnswerOptions(),
+                  create_sdp_observer);
+            }
             break;
           case PeerConnectionInterface::kClosed:
             create_sdp_observer->OnFailure(RTCError(
@@ -3019,6 +3031,7 @@ void SdpOfferAnswerHandler::DoCreateOffer(
           [this](std::unique_ptr<SessionDescriptionInterface> desc) {
             RTC_DCHECK_RUN_ON(signaling_thread());
             last_created_offer_ = std::move(desc);
+            last_created_offer_version_ = state_version_;
           },
           std::move(observer));
   webrtc_session_desc_factory_->CreateOffer(observer_wrapper.get(), options,
@@ -3114,6 +3127,7 @@ void SdpOfferAnswerHandler::DoCreateAnswer(
           [this](std::unique_ptr<SessionDescriptionInterface> desc) {
             RTC_DCHECK_RUN_ON(signaling_thread());
             last_created_answer_ = std::move(desc);
+            last_created_answer_version_ = state_version_;
           },
           std::move(observer));
   webrtc_session_desc_factory_->CreateAnswer(observer_wrapper.get(),
@@ -3838,6 +3852,7 @@ std::optional<SSLRole> SdpOfferAnswerHandler::GetDtlsRole(
 
 void SdpOfferAnswerHandler::UpdateNegotiationNeeded() {
   RTC_DCHECK_RUN_ON(signaling_thread());
+  ++state_version_;
   if (!IsUnifiedPlan()) {
     pc_->RunWithObserver(
         [&](auto observer) { observer->OnRenegotiationNeeded(); });

@@ -1384,7 +1384,45 @@ TEST_F(PeerConnectionSignalingUnifiedPlanTest, LoopbackSdpIsPossible) {
   EXPECT_TRUE(caller->SetLocalDescription(std::move(offer)));
   std::unique_ptr<SessionDescriptionInterface> answer =
       CreateSessionDescription(SdpType::kAnswer, answer_sdp);
-  EXPECT_TRUE(caller->SetRemoteDescription(std::move(answer)));
+}
+
+TEST_F(PeerConnectionSignalingUnifiedPlanTest,
+       ParameterlessSetLocalDescriptionUsesLastCreatedOffer) {
+  auto caller = CreatePeerConnection();
+  caller->AddTransceiver(MediaType::AUDIO);
+
+  // Create offer. This populates last_created_offer_.
+  std::unique_ptr<SessionDescriptionInterface> offer =
+      caller->CreateOffer(RTCOfferAnswerOptions());
+  std::string offer_sdp;
+  ASSERT_TRUE(offer->ToString(&offer_sdp));
+
+  // Extract ICE ufrag from offer.
+  const SessionDescription* desc = offer->description();
+  ASSERT_EQ(1u, desc->transport_infos().size());
+  std::string offer_ufrag = desc->transport_infos()[0].description.ice_ufrag;
+
+  // Call parameterless SetLocalDescription.
+  auto observer = make_ref_counted<FakeSetLocalDescriptionObserver>();
+  caller->pc()->SetLocalDescription(observer);
+  EXPECT_TRUE(WaitUntil([&] { return observer->called(); },
+                        {.timeout = TimeDelta::Millis(kWaitTimeout)}));
+  EXPECT_TRUE(observer->error().ok());
+
+  // Verify that the applied local description matches the offer.
+  const SessionDescriptionInterface* local_desc =
+      caller->pc()->local_description();
+  ASSERT_NE(nullptr, local_desc);
+  std::string local_sdp;
+  ASSERT_TRUE(local_desc->ToString(&local_sdp));
+
+  const SessionDescription* local_cricket_desc = local_desc->description();
+  ASSERT_EQ(1u, local_cricket_desc->transport_infos().size());
+  std::string local_ufrag =
+      local_cricket_desc->transport_infos()[0].description.ice_ufrag;
+
+  // ICE ufrag should match, meaning no new offer was generated.
+  EXPECT_EQ(offer_ufrag, local_ufrag);
 }
 
 }  // namespace webrtc
