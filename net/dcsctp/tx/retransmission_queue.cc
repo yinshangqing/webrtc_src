@@ -584,7 +584,9 @@ void RetransmissionQueue::RollbackResetStreams() {
 
 HandoverReadinessStatus RetransmissionQueue::GetHandoverReadiness() const {
   HandoverReadinessStatus status;
-  if (!outstanding_data_.empty()) {
+  bool block_on_outstanding_data =
+      !options_.enable_handover_with_outstanding_data;
+  if (!outstanding_data_.empty() && block_on_outstanding_data) {
     status.Add(HandoverUnreadinessReason::kRetransmissionQueueOutstandingData);
   }
   if (fast_recovery_exit_tsn_.has_value()) {
@@ -596,18 +598,21 @@ HandoverReadinessStatus RetransmissionQueue::GetHandoverReadiness() const {
   return status;
 }
 
-void RetransmissionQueue::AddHandoverState(DcSctpSocketHandoverState& state) {
+void RetransmissionQueue::AddHandoverState(DcSctpSocketHandoverState& state,
+                                           webrtc::Timestamp now) {
   state.tx.next_tsn = next_tsn().value();
   state.tx.rwnd = rwnd_;
   state.tx.cwnd = cwnd_;
   state.tx.ssthresh = ssthresh_;
   state.tx.partial_bytes_acked = partial_bytes_acked_;
+  state.tx.last_cumulative_tsn_ack =
+      outstanding_data_.last_cumulative_tsn_ack().value();
+  outstanding_data_.AddHandoverState(state, now);
 }
 
 void RetransmissionQueue::RestoreFromState(
-    const DcSctpSocketHandoverState& state) {
-  // Validate that the component is in pristine state.
-  RTC_DCHECK(outstanding_data_.empty());
+    const DcSctpSocketHandoverState& state,
+    webrtc::Timestamp now) {
   RTC_DCHECK(!t3_rtx_.is_running());
   RTC_DCHECK(partial_bytes_acked_ == 0);
 
@@ -616,7 +621,11 @@ void RetransmissionQueue::RestoreFromState(
   ssthresh_ = state.tx.ssthresh;
   partial_bytes_acked_ = state.tx.partial_bytes_acked;
 
-  outstanding_data_.ResetSequenceNumbers(
-      tsn_unwrapper_.Unwrap(TSN(state.tx.next_tsn - 1)));
+  outstanding_data_.RestoreFromState(
+      state, now, tsn_unwrapper_.Unwrap(TSN(state.tx.last_cumulative_tsn_ack)));
+
+  if (!outstanding_data_.empty()) {
+    t3_rtx_.Start();
+  }
 }
 }  // namespace dcsctp

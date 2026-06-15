@@ -320,7 +320,8 @@ HandoverReadinessStatus TransmissionControlBlock::GetHandoverReadiness() const {
 }
 
 void TransmissionControlBlock::AddHandoverState(
-    DcSctpSocketHandoverState& state) {
+    DcSctpSocketHandoverState& state,
+    webrtc::Timestamp now) {
   state.capabilities.partial_reliability = capabilities_.partial_reliability;
   state.capabilities.message_interleaving = capabilities_.message_interleaving;
   state.capabilities.reconfig = capabilities_.reconfig;
@@ -339,13 +340,14 @@ void TransmissionControlBlock::AddHandoverState(
   data_tracker_.AddHandoverState(state);
   stream_reset_handler_.AddHandoverState(state);
   reassembly_queue_.AddHandoverState(state);
-  retransmission_queue_.AddHandoverState(state);
+  retransmission_queue_.AddHandoverState(state, now);
 }
 
 void TransmissionControlBlock::RestoreFromState(
-    const DcSctpSocketHandoverState& state) {
+    const DcSctpSocketHandoverState& state,
+    webrtc::Timestamp now) {
   data_tracker_.RestoreFromState(state);
-  retransmission_queue_.RestoreFromState(state);
+  retransmission_queue_.RestoreFromState(state, now);
   reassembly_queue_.RestoreFromState(state);
 }
 }  // namespace dcsctp

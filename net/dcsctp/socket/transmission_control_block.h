@@ -145,8 +145,10 @@ class TransmissionControlBlock : public Context {
 
   HandoverReadinessStatus GetHandoverReadiness() const;
 
-  void AddHandoverState(DcSctpSocketHandoverState& state);
-  void RestoreFromState(const DcSctpSocketHandoverState& handover_state);
+  void AddHandoverState(DcSctpSocketHandoverState& state,
+                        webrtc::Timestamp now);
+  void RestoreFromState(const DcSctpSocketHandoverState& handover_state,
+                        webrtc::Timestamp now);
 
  private:
   // Will be called when the retransmission timer (t3-rtx) expires.

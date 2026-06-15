@@ -853,13 +853,133 @@ TEST(RRSendQueueTest, WillHandoverPriority) {
   q.SetStreamPriority(StreamID(2), StreamPriority(42));
 
   DcSctpSocketHandoverState state;
-  q.AddHandoverState(state);
+  q.AddHandoverState(state, webrtc::Timestamp::Zero());
 
   RRSendQueue q2("log: ", &cb, kMtu, kDefaultPriority,
                  kBufferedAmountLowThreshold);
-  q2.RestoreFromState(state);
+  q2.RestoreFromState(state, webrtc::Timestamp::Zero());
   EXPECT_EQ(q2.GetStreamPriority(StreamID(1)), StreamPriority(42));
   EXPECT_EQ(q2.GetStreamPriority(StreamID(2)), StreamPriority(42));
+}
+
+TEST(RRSendQueueTest, RestoreFromHandoverStateQueuedMessages) {
+  testing::NiceMock<MockDcSctpSocketCallbacks> cb;
+  DcSctpSocketHandoverState state;
+  state.tx.next_outgoing_message_id = 2;
+  state.tx.streams.push_back({.id = kStreamID.value(),
+                              .next_ssn = 11,
+                              .next_unordered_mid = 33,
+                              .next_ordered_mid = 22,
+                              .priority = 42});
+  state.tx.queued_messages.push_back({.stream_id = kStreamID.value(),
+                                      .ppid = kPPID.value(),
+                                      .payload = {1, 2, 3},
+                                      .expires_in_ms = -1,
+                                      .max_retransmissions = 0,
+                                      .unordered = false,
+                                      .lifecycle_id = 0,
+                                      .is_partially_sent = true,
+                                      .message_id = 0,
+                                      .remaining_offset = 1,
+                                      .mid = 21,
+                                      .ssn = 10,
+                                      .fsn = 1});
+  state.tx.queued_messages.push_back({.stream_id = kStreamID.value(),
+                                      .ppid = kPPID.value(),
+                                      .payload = {4, 5, 6},
+                                      .expires_in_ms = -1,
+                                      .max_retransmissions = 0,
+                                      .unordered = false,
+                                      .lifecycle_id = 0,
+                                      .is_partially_sent = false,
+                                      .message_id = 1,
+                                      .remaining_offset = 0,
+                                      .mid = static_cast<uint32_t>(-1),
+                                      .ssn = static_cast<uint32_t>(-1),
+                                      .fsn = 0});
+
+  RRSendQueue q("log: ", &cb, kMtu, kDefaultPriority,
+                kBufferedAmountLowThreshold);
+  q.RestoreFromState(state, webrtc::Timestamp::Zero());
+  EXPECT_EQ(q.GetStreamPriority(kStreamID), StreamPriority(42));
+  EXPECT_EQ(q.buffered_amount(kStreamID), 2u + 3u);
+  ASSERT_HAS_VALUE_AND_ASSIGN(SendQueue::DataToSend chunk1,
+                              q.Produce(kNow, 100));
+  EXPECT_EQ(chunk1.data.stream_id, kStreamID);
+  EXPECT_EQ(chunk1.data.ppid, kPPID);
+  EXPECT_EQ(chunk1.message_id, OutgoingMessageId(0));
+  EXPECT_THAT(chunk1.data.payload, SizeIs(2));
+  EXPECT_EQ(chunk1.data.payload[0], 2);
+  EXPECT_EQ(chunk1.data.mid, MID(21));
+  EXPECT_EQ(chunk1.data.ssn, SSN(10));
+  EXPECT_EQ(chunk1.data.fsn, FSN(1));
+  EXPECT_FALSE(chunk1.data.is_beginning);
+  EXPECT_TRUE(chunk1.data.is_end);
+
+  ASSERT_HAS_VALUE_AND_ASSIGN(SendQueue::DataToSend chunk2,
+                              q.Produce(kNow, 100));
+  EXPECT_EQ(chunk2.data.stream_id, kStreamID);
+  EXPECT_EQ(chunk2.data.ppid, kPPID);
+  EXPECT_EQ(chunk2.message_id, OutgoingMessageId(1));
+  EXPECT_THAT(chunk2.data.payload, SizeIs(3));
+  EXPECT_EQ(chunk2.data.payload[0], 4);
+  EXPECT_EQ(chunk2.data.mid, MID(22));
+  EXPECT_EQ(chunk2.data.ssn, SSN(11));
+  EXPECT_EQ(chunk2.data.fsn, FSN(0));
+  EXPECT_TRUE(chunk2.data.is_beginning);
+  EXPECT_TRUE(chunk2.data.is_end);
+  EXPECT_FALSE(q.Produce(kNow, 1).has_value());
+}
+
+TEST(RRSendQueueTest, HandoverPartiallySentMessage) {
+  testing::NiceMock<MockDcSctpSocketCallbacks> cb;
+  RRSendQueue q("", &cb, kMtu, kDefaultPriority, kBufferedAmountLowThreshold);
+
+  // Message 1: Will be partially sent.
+  q.Add(kNow, DcSctpMessage(kStreamID, kPPID, {1, 2, 3, 4, 5, 6}));
+  // Message 2: Will not be sent.
+  q.Add(kNow, DcSctpMessage(kStreamID, kPPID, {7, 8, 9}));
+
+  // Produce first fragment of message 1.
+  ASSERT_HAS_VALUE_AND_ASSIGN(SendQueue::DataToSend chunk1, q.Produce(kNow, 4));
+  EXPECT_EQ(chunk1.message_id, OutgoingMessageId(0));
+  EXPECT_TRUE(chunk1.data.is_beginning);
+  EXPECT_FALSE(chunk1.data.is_end);
+  EXPECT_THAT(chunk1.data.payload, SizeIs(4));
+  EXPECT_EQ(chunk1.data.payload[0], 1);
+  EXPECT_EQ(q.buffered_amount(kStreamID),
+            5u);  // 2 bytes from msg1, 3 from msg2
+
+  DcSctpSocketHandoverState state;
+  q.AddHandoverState(state, webrtc::Timestamp::Zero());
+
+  RRSendQueue q2("log: ", &cb, kMtu, kDefaultPriority,
+                 kBufferedAmountLowThreshold);
+  q2.RestoreFromState(state, webrtc::Timestamp::Zero());
+
+  EXPECT_EQ(q2.buffered_amount(kStreamID), 5u);
+
+  // Produce second fragment of message 1 from restored queue.
+  ASSERT_HAS_VALUE_AND_ASSIGN(SendQueue::DataToSend chunk2,
+                              q2.Produce(kNow, 4));
+  EXPECT_EQ(chunk2.message_id, OutgoingMessageId(0));
+  EXPECT_FALSE(chunk2.data.is_beginning);
+  EXPECT_TRUE(chunk2.data.is_end);
+  EXPECT_THAT(chunk2.data.payload, SizeIs(2));
+  EXPECT_EQ(chunk2.data.payload[0], 5);
+  EXPECT_EQ(q2.buffered_amount(kStreamID), 3u);
+
+  // Produce message 2 from restored queue.
+  ASSERT_HAS_VALUE_AND_ASSIGN(SendQueue::DataToSend chunk3,
+                              q2.Produce(kNow, 4));
+  EXPECT_EQ(chunk3.message_id, OutgoingMessageId(1));
+  EXPECT_TRUE(chunk3.data.is_beginning);
+  EXPECT_TRUE(chunk3.data.is_end);
+  EXPECT_THAT(chunk3.data.payload, SizeIs(3));
+  EXPECT_EQ(chunk3.data.payload[0], 7);
+  EXPECT_EQ(q2.buffered_amount(kStreamID), 0u);
+
+  EXPECT_FALSE(q2.Produce(kNow, 1).has_value());
 }
 
 TEST(RRSendQueueTest, WillSendMessagesByPrio) {

@@ -153,8 +153,10 @@ class RetransmissionQueue {
 
   HandoverReadinessStatus GetHandoverReadiness() const;
 
-  void AddHandoverState(DcSctpSocketHandoverState& state);
-  void RestoreFromState(const DcSctpSocketHandoverState& state);
+  void AddHandoverState(DcSctpSocketHandoverState& state,
+                        webrtc::Timestamp now);
+  void RestoreFromState(const DcSctpSocketHandoverState& state,
+                        webrtc::Timestamp now);
 
  private:
   enum class CongestionAlgorithmPhase {

@@ -16,6 +16,7 @@
 
 #include "api/units/timestamp.h"
 #include "net/dcsctp/common/internal_types.h"
+#include "net/dcsctp/public/dcsctp_handover_state.h"
 #include "net/dcsctp/public/types.h"
 #include "net/dcsctp/tx/send_queue.h"
 #include "test/gmock.h"
@@ -56,6 +57,14 @@ class MockSendQueue : public SendQueue {
               (StreamID stream_id, size_t bytes),
               (override));
   MOCK_METHOD(void, EnableMessageInterleaving, (bool enabled), (override));
+  MOCK_METHOD(void,
+              AddHandoverState,
+              (DcSctpSocketHandoverState & state, webrtc::Timestamp now),
+              (const, override));
+  MOCK_METHOD(void,
+              RestoreFromState,
+              (const DcSctpSocketHandoverState& state, webrtc::Timestamp now),
+              (override));
 };
 
 }  // namespace dcsctp

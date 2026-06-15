@@ -46,6 +46,47 @@ struct DcSctpSocketHandoverState {
   };
   Capabilities capabilities;
 
+  // StreamMessage represents a message in SendQueue that needs to be persisted
+  // during handover.
+  struct StreamMessage {
+    uint16_t stream_id = 0;
+    uint32_t ppid = 0;
+    std::vector<uint8_t> payload;
+    int64_t expires_in_ms = 0;
+    uint16_t max_retransmissions = 0;
+    bool unordered = false;
+    uint64_t lifecycle_id = 0;
+    bool is_partially_sent = false;
+    // The message_id refers to RRSendQueue::OutgoingStream::Item::message_id,
+    // which is used to identify messages within the send queue - mainly for
+    // discarding messages using OutgoingMessageId.
+    uint64_t message_id = 0;
+    size_t remaining_offset = 0;
+    uint32_t mid = 0;
+    uint32_t ssn = 0;
+    uint32_t fsn = 0;
+  };
+
+  struct OutstandingData {
+    uint32_t tsn = 0;
+    uint32_t mid = 0;
+    uint16_t stream_id = 0;
+    uint16_t ssn = 0;
+    uint32_t fsn = 0;
+    uint32_t ppid = 0;
+    std::vector<uint8_t> payload;
+    int64_t expires_in_ms = 0;
+    uint16_t max_retransmissions = 0;
+    bool is_beginning = false;
+    bool is_end = false;
+    bool is_unordered = false;
+    uint64_t lifecycle_id = 0;
+    int64_t time_since_sent_ms = 0;
+    uint16_t retransmission_count = 0;
+    bool acked = false;
+    uint64_t message_id = 0;
+  };
+
   struct OutgoingStream {
     uint32_t id = 0;
     uint32_t next_ssn = 0;
@@ -53,14 +94,19 @@ struct DcSctpSocketHandoverState {
     uint32_t next_ordered_mid = 0;
     uint16_t priority = 0;
   };
+
   struct Transmission {
     uint32_t next_tsn = 0;
     uint32_t next_reset_req_sn = 0;
+    uint64_t next_outgoing_message_id = 1;
     uint32_t cwnd = 0;
     uint32_t rwnd = 0;
     uint32_t ssthresh = 0;
     uint32_t partial_bytes_acked = 0;
     std::vector<OutgoingStream> streams;
+    std::vector<StreamMessage> queued_messages;
+    std::vector<OutstandingData> outstanding_data;
+    uint32_t last_cumulative_tsn_ack = 0;
   };
   Transmission tx;
 

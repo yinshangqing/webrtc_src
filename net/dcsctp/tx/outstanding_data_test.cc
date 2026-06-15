@@ -772,5 +772,44 @@ TEST_F(OutstandingDataTest, HandlesSacksWithOutOfBoundsTsns) {
   EXPECT_EQ(buf_.unacked_items(), 2u);  // 13, 15
 }
 
+TEST_F(OutstandingDataTest, HandoverAndRestorePreservesState) {
+  buf_.Insert(kMessageId, gen_.Ordered({1}, "B"), kNow);
+  buf_.Insert(kMessageId, gen_.Ordered({1}, ""), kNow);
+
+  DcSctpSocketHandoverState state;
+  buf_.AddHandoverState(state, kNow);
+
+  EXPECT_THAT(state.tx.outstanding_data, testing::SizeIs(2));
+
+  OutstandingData restored_buf(DataChunk::kHeaderSize,
+                               unwrapper_.Unwrap(TSN(9)),
+                               on_discard_.AsStdFunction());
+  restored_buf.RestoreFromState(state, kNow, unwrapper_.Unwrap(TSN(9)));
+
+  EXPECT_EQ(restored_buf.unacked_items(), 2u);
+  EXPECT_EQ(restored_buf.last_cumulative_tsn_ack().Wrap(), TSN(9));
+}
+
+TEST_F(OutstandingDataTest, HandoverAndRestorePreservesRetransmissionCount) {
+  buf_.Insert(kMessageId, gen_.Ordered({1}, "BE"), kNow);
+  buf_.NackAll();
+  buf_.GetChunksToBeRetransmitted(1000);
+
+  DcSctpSocketHandoverState state;
+  buf_.AddHandoverState(state, kNow);
+  ASSERT_THAT(state.tx.outstanding_data, testing::SizeIs(1));
+  EXPECT_EQ(state.tx.outstanding_data[0].retransmission_count, 1u);
+
+  OutstandingData restored_buf(DataChunk::kHeaderSize,
+                               unwrapper_.Unwrap(TSN(9)),
+                               on_discard_.AsStdFunction());
+  restored_buf.RestoreFromState(state, kNow, unwrapper_.Unwrap(TSN(9)));
+
+  DcSctpSocketHandoverState restored_state;
+  restored_buf.AddHandoverState(restored_state, kNow);
+  ASSERT_THAT(restored_state.tx.outstanding_data, testing::SizeIs(1));
+  EXPECT_EQ(restored_state.tx.outstanding_data[0].retransmission_count, 1u);
+}
+
 }  // namespace
 }  // namespace dcsctp

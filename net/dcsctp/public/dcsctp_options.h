@@ -213,6 +213,8 @@ struct DcSctpOptions {
   // RFC8260 Stream Schedulers and User Message Interleaving
   bool enable_message_interleaving = false;
 
+  bool enable_handover_with_outstanding_data = false;
+
   // If RTO should be added to heartbeat_interval
   bool heartbeat_interval_include_rtt = true;
 
