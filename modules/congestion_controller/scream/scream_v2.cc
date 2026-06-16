@@ -64,9 +64,23 @@ void ScreamV2::OnTransportPacketsFeedback(const TransportPacketsFeedback& msg) {
   }
   max_data_in_flight_this_rtt_ =
       std::max(max_data_in_flight_this_rtt_, feedback.data_in_flight);
+  accumulated_received_bytes_ += feedback.received;
+
+  if (last_received_rate_update_time_.IsInfinite() ||
+      feedback.feedback_time - last_received_rate_update_time_ >=
+          TimeDelta::Millis(100)) {
+    TimeDelta duration =
+        last_received_rate_update_time_.IsInfinite()
+            ? TimeDelta::Millis(100)
+            : feedback.feedback_time - last_received_rate_update_time_;
+    received_rate_ = accumulated_received_bytes_ / duration;
+    accumulated_received_bytes_ = DataSize::Zero();
+    last_received_rate_update_time_ = feedback.feedback_time;
+  }
 
   if (params_.enable_alr.Get()) {
-    is_application_limited_ = max_allowed_ref_window() < ref_window_;
+    is_application_limited_ = max_allowed_ref_window() < ref_window_ &&
+                              received_rate_ < 0.9 * target_rate_;
   }
 
   delay_based_congestion_control_.Update(feedback, is_application_limited_);

@@ -793,5 +793,107 @@ TEST(ScreamControllerTest, ReportsIsBandwidthLimitedEvenIfTargetRateClamped) {
   EXPECT_TRUE(alr_detected);
 }
 
+TEST(ScreamControllerTest, AlrRecoversDuringPeriodicPadding) {
+  SimulatedClock clock(Timestamp::Zero());
+  // Set periodic padding and padding duration to 1s so it aligns exactly with
+  // warmup and activates repeatedly in the final loop.
+  Environment env = CreateTestEnvironment({.time = &clock});
+  CcFeedbackGenerator::Config config;
+  config.network_config.queue_delay_ms = 50;
+  config.network_config.link_capacity = DataRate::KilobitsPerSec(2000);
+  CcFeedbackGenerator feedback_generator(std::move(config));
+
+  NetworkControllerConfig controller_config(env);
+  ScreamNetworkController scream_controller(controller_config);
+
+  StreamsConfig streams_config;
+  streams_config.max_total_allocated_bitrate = DataRate::KilobitsPerSec(10'000);
+  scream_controller.OnStreamsConfig(streams_config);
+
+  TargetRateConstraints rate_constraints;
+  rate_constraints.max_data_rate = DataRate::KilobitsPerSec(10'000);
+  rate_constraints.starting_rate = DataRate::KilobitsPerSec(300);
+  scream_controller.OnTargetRateConstraints(rate_constraints);
+
+  NetworkControlUpdate update = scream_controller.OnNetworkAvailability(
+      {.at_time = clock.CurrentTime(), .network_available = true});
+  DataRate target_rate = DataRate::KilobitsPerSec(300);
+
+  // Warmup loop: allow BWE to adapt up to the 2 Mbps link capacity.
+  Timestamp warmup_start = clock.CurrentTime();
+  while (clock.CurrentTime() - warmup_start < TimeDelta::Seconds(10)) {
+    TransportPacketsFeedback feedback =
+        feedback_generator.ProcessUntilNextFeedback(
+            target_rate, clock, [&](const SentPacket& packet) {
+              scream_controller.OnSentPacket(packet);
+            });
+    update = scream_controller.OnTransportPacketsFeedback(feedback);
+    if (update.target_rate.has_value()) {
+      target_rate = update.target_rate->target_rate;
+    }
+  }
+  EXPECT_GE(target_rate, DataRate::KilobitsPerSec(1800));
+
+  // ALR entry: ensure we enter ALR by sending below capacity.
+  bool alr_detected = false;
+  Timestamp alr_start = clock.CurrentTime();
+  while (clock.CurrentTime() - alr_start < TimeDelta::Seconds(1)) {
+    TransportPacketsFeedback feedback =
+        feedback_generator.ProcessUntilNextFeedback(
+            DataRate::KilobitsPerSec(100), clock,
+            [&](const SentPacket& packet) {
+              scream_controller.OnSentPacket(packet);
+            });
+    update = scream_controller.OnTransportPacketsFeedback(feedback);
+    if (update.target_rate.has_value()) {
+      target_rate = update.target_rate->target_rate;
+      if (!update.target_rate->is_bandwidth_limited) {
+        alr_detected = true;
+        break;
+      }
+    }
+  }
+  EXPECT_TRUE(alr_detected);
+
+  // Recovery loop: create a new channel with higher capacity (10 Mbps) and
+  // lower delay (5ms). Even though the application only sends at `target_rate`
+  // (which was frozen by ALR), active periodic padding automatically unblocks
+  // ALR, allowing BWE to adapt upwards close to the new 10 Mbps link capacity.
+  CcFeedbackGenerator::Config high_cap_config;
+  high_cap_config.network_config.queue_delay_ms = 5;
+  high_cap_config.network_config.link_capacity =
+      DataRate::KilobitsPerSec(10'000);
+  CcFeedbackGenerator high_cap_feedback_generator(std::move(high_cap_config));
+
+  bool alr_recovered = false;
+  std::optional<PacerConfig> active_pacer_config;
+  Timestamp recovery_start = clock.CurrentTime();
+  while (clock.CurrentTime() - recovery_start < TimeDelta::Seconds(15)) {
+    if (update.pacer_config.has_value()) {
+      active_pacer_config = update.pacer_config;
+    }
+    DataRate send_rate = target_rate;
+    if (active_pacer_config.has_value() &&
+        active_pacer_config->pad_rate() > send_rate) {
+      send_rate = active_pacer_config->pad_rate();
+    }
+    TransportPacketsFeedback feedback =
+        high_cap_feedback_generator.ProcessUntilNextFeedback(
+            send_rate, clock, [&](const SentPacket& packet) {
+              scream_controller.OnSentPacket(packet);
+            });
+    update = scream_controller.OnTransportPacketsFeedback(feedback);
+    if (update.target_rate.has_value()) {
+      target_rate = update.target_rate->target_rate;
+      if (update.target_rate->is_bandwidth_limited) {
+        alr_recovered = true;
+      }
+    }
+  }
+
+  EXPECT_TRUE(alr_recovered);
+  EXPECT_GE(target_rate, DataRate::KilobitsPerSec(5000));
+}
+
 }  // namespace
 }  // namespace webrtc
