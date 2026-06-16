@@ -16,6 +16,24 @@
       "message": "Please take a look.",
       "revId": "f5d084bee0f173e12b3a0a917bfbf698f8f07b2c",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e5c58bf1_1e05693b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5087
+      },
+      "writtenOn": "2026-06-16T08:50:54Z",
+      "side": 1,
+      "message": "LGTM and sorry for not getting back on this yet.",
+      "parentUuid": "5c13886d_0cdd0a10",
+      "revId": "f5d084bee0f173e12b3a0a917bfbf698f8f07b2c",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
