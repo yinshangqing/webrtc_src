@@ -18,8 +18,9 @@ import android.media.AudioManager;
 import android.media.AudioTrack;
 import android.os.Build;
 import android.os.Process;
+
 import androidx.annotation.Nullable;
-import java.nio.ByteBuffer;
+
 import org.jni_zero.NativeMethods;
 import org.webrtc.CalledByNative;
 import org.webrtc.Logging;
@@ -27,6 +28,8 @@ import org.webrtc.ThreadUtils;
 import org.webrtc.audio.JavaAudioDeviceModule.AudioTrackErrorCallback;
 import org.webrtc.audio.JavaAudioDeviceModule.AudioTrackStartErrorCode;
 import org.webrtc.audio.JavaAudioDeviceModule.AudioTrackStateCallback;
+
+import java.nio.ByteBuffer;
 
 class WebRtcAudioTrack {
   private static final String TAG = "WebRtcAudioTrackExternal";
@@ -179,12 +182,24 @@ class WebRtcAudioTrack {
 
   @CalledByNative
   private int initPlayout(int sampleRate, int channels, double bufferSizeFactor) {
-    threadChecker.checkIsOnValidThread();
+    try {
+      threadChecker.checkIsOnValidThread();
+    } catch (IllegalStateException e) {
+      reportWebRtcAudioTrackInitError("threadChecker.checkIsOnValidThread failed: " +
+                                      e.getMessage());
+      return -1;
+    }
     Logging.d(TAG,
-        "initPlayout(sampleRate=" + sampleRate + ", channels=" + channels
+        "initPlayout(sampleRate=" + ", channels=" + channels
             + ", bufferSizeFactor=" + bufferSizeFactor + ")");
     final int bytesPerFrame = channels * (BITS_PER_SAMPLE / 8);
-    byteBuffer = ByteBuffer.allocateDirect(bytesPerFrame * (sampleRate / BUFFERS_PER_SECOND));
+    try {
+      byteBuffer =
+          ByteBuffer.allocateDirect(bytesPerFrame * (sampleRate / BUFFERS_PER_SECOND));
+    } catch (OutOfMemoryError e) {
+      reportWebRtcAudioTrackInitError("allocateDirect failed: " + e.getMessage());
+      return -1;
+    }
     Logging.d(TAG, "byteBuffer.capacity: " + byteBuffer.capacity());
     emptyBytes = new byte[byteBuffer.capacity()];
     // Rather than passing the ByteBuffer with every callback (requiring
@@ -242,6 +257,11 @@ class WebRtcAudioTrack {
       }
     } catch (IllegalArgumentException e) {
       reportWebRtcAudioTrackInitError(e.getMessage());
+      releaseAudioResources();
+      return -1;
+    } catch (Throwable t) {
+      reportWebRtcAudioTrackInitError("InitPlayout error: " + t.getClass().getSimpleName() +
+                                      ": " + t.getMessage());
       releaseAudioResources();
       return -1;
     }
