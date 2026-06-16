@@ -34,6 +34,23 @@
       "parentUuid": "5c13886d_0cdd0a10",
       "revId": "f5d084bee0f173e12b3a0a917bfbf698f8f07b2c",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "07ab8349_cb1f0848",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5279
+      },
+      "writtenOn": "2026-06-16T10:10:04Z",
+      "side": 1,
+      "message": "boivie: Can I get a second stamp please?",
+      "revId": "f5d084bee0f173e12b3a0a917bfbf698f8f07b2c",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
