@@ -1108,6 +1108,10 @@ void OpenSSLStreamAdapter::Cleanup(uint8_t alert) {
 
   // Clear the DTLS timer
   timeout_task_.Stop();
+  RTC_LOG(LS_INFO) << "OpenSSLStreamAdapter::Cleanup";
+#ifdef OPENSSL_IS_BORINGSSL
+  clock_for_testing_.reset();
+#endif
 }
 
 #ifdef OPENSSL_IS_BORINGSSL
