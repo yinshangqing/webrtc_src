@@ -80,7 +80,7 @@ deps = {
     'condition': 'checkout_android',
   },
   'src/ios': {
-    'url': 'https://chromium.googlesource.com/chromium/src/ios@c3df8a6ea5001c4809095e137c17ec106b676d37',
+    'url': 'https://chromium.googlesource.com/chromium/src/ios@refs/changes/23/7961523/1',
     'condition': 'checkout_ios',
   },
   'src/testing':
