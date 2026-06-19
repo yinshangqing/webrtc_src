@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "093fc1ba_00464d3e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 21734
+      },
+      "writtenOn": "2026-06-19T07:51:11Z",
+      "side": 1,
+      "message": "This CL contains a fix for a bug, causing codec collision. More details about the scenario is in the webrtc ticket. Could you please review?",
+      "revId": "5228ee2d401549dc2de7fb79a7fca544a7f4de98",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
