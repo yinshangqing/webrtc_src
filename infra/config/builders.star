@@ -11,10 +11,12 @@
 """ CQ and CI bots """
 
 load("@chromium-luci//xcode.star", "xcode")
+load("@chromium-luci//gardener_rotations.star", "register_gardener_builder")
 
 WEBRTC_XCODE = "17a5305k"
 DEFAULT_CPU = "x86-64"
 WEBRTC_GIT = "https://webrtc.googlesource.com/src"
+WEBRTC_TROOPER_EMAIL = "webrtc-troopers-robots@google.com"
 
 # Add names of builders to remove from LKGR finder to this list. This is
 # useful when a failure can be safely ignored while fixing it without
@@ -165,13 +167,20 @@ def ci_builder(
         kwargs["priority"] = 29
 
     add_milo(name, {"ci": ci_cat, "perf": perf_cat})
-    if ci_cat and not perf_cat:
-        lkgr_builders.append(name)
     dimensions = ({"os": os_from_name(name), "pool": "luci.webrtc.ci", "cpu": kwargs.pop("cpu", DEFAULT_CPU)})
     dimensions["builderless"] = "1"
     properties = properties or {}
     properties["builder_group"] = "client.webrtc"
     properties.update(make_siso_properties("rbe-webrtc-trusted"))
+
+    if ci_cat and not perf_cat:
+        lkgr_builders.append(name)
+        properties["gardener_rotations"] = ["webrtc"]
+        register_gardener_builder(
+            bucket = "ci",
+            builder = name,
+            gardener_rotations = [WEBRTC_TROOPER_EMAIL],
+        )
 
     notifies = ["post_submit_failure_notifier", "infra_failure_notifier"]
     notifies += ["webrtc_tree_closer"] if name not in skipped_lkgr_bots else []

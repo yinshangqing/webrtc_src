@@ -1,0 +1,36 @@
+ci/Android32 Builder x86
+ci/Android32 Builder x86 (dbg)
+ci/Android64
+ci/Android64 (dbg)
+ci/Android64 (more configs)
+ci/Android64 Builder x64 (dbg)
+ci/Fuchsia Release
+ci/Linux (more configs)
+ci/Linux Asan
+ci/Linux MSan
+ci/Linux Tsan v2
+ci/Linux UBSan
+ci/Linux UBSan vptr
+ci/Linux32 Debug
+ci/Linux32 Debug (ARM)
+ci/Linux32 Release
+ci/Linux32 Release (ARM)
+ci/Linux64 Debug
+ci/Linux64 Debug (ARM)
+ci/Linux64 Release
+ci/Linux64 Release (ARM)
+ci/Linux64 Release (Libfuzzer)
+ci/Mac Asan
+ci/Mac64 Debug
+ci/Mac64 Release
+ci/MacARM64 M1 Release
+ci/Win (more configs)
+ci/Win32 Debug (Clang)
+ci/Win32 Release (Clang)
+ci/Win64 ASan
+ci/Win64 Debug (Clang)
+ci/Win64 Release (Clang)
+ci/iOS API Framework Builder
+ci/iOS Debug (simulator)
+ci/iOS64 Debug
+ci/iOS64 Release

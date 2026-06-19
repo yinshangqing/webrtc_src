@@ -36,6 +36,7 @@ luci.builder.defaults.test_presentation.set(
 lucicfg.config(
     config_dir = "generated",
     tracked_files = [
+        "builder-owners/*.txt",
         "luci/commit-queue.cfg",
         "luci/cr-buildbucket.cfg",
         "luci/luci-analysis.cfg",
@@ -63,6 +64,10 @@ chromium_luci.configure_builder_health_indicators(
 chromium_luci.configure_ci(
     test_results_bq_dataset_name = "resultdb",
     resultdb_index_by_timestamp = False,
+)
+
+chromium_luci.configure_gardener_rotations(
+    rotation_files_path = "builder-owners",
 )
 
 chromium_luci.configure_recipe_experiments(
