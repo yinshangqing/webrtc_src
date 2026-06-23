@@ -1,0 +1,108 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "687f8608_2d204bfc",
+        "filename": "video/video_send_stream_impl.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 669,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-06-23T14:30:39Z",
+      "side": 1,
+      "message": "why not create next_frames inside the if statement below? if no rids, create key frames. \notherwise create delta frames.",
+      "range": {
+        "startLine": 669,
+        "startChar": 30,
+        "endLine": 669,
+        "endChar": 41
+      },
+      "revId": "a8b3a4a0feca475fed1bf6b020966b43f74306f6",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4aa7d633_a64357e6",
+        "filename": "video/video_send_stream_impl.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 685,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-06-23T14:30:39Z",
+      "side": 1,
+      "message": "Move this check first in the function and return early if null.",
+      "range": {
+        "startLine": 685,
+        "startChar": 6,
+        "endLine": 685,
+        "endChar": 27
+      },
+      "revId": "a8b3a4a0feca475fed1bf6b020966b43f74306f6",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "acf6f3fa_f19f2e19",
+        "filename": "video/video_send_stream_impl_unittest.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 1514,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-06-23T14:30:39Z",
+      "side": 1,
+      "message": "No expectations? What is this testing?",
+      "fixSuggestions": [
+        {
+          "fixId": "3a496284_ae4160ad",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "video/video_send_stream_impl_unittest.cc",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "  EXPECT_CALL(*video_stream_encoder_, GenerateKeyFrame(ElementsAreArray({\"c\"})));\n"
+            }
+          ]
+        }
+      ],
+      "revId": "a8b3a4a0feca475fed1bf6b020966b43f74306f6",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3575e5b5_fe35da41",
+        "filename": "video/video_send_stream_impl_unittest.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 1515,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-06-23T14:30:39Z",
+      "side": 1,
+      "message": "in what sence is this a mismatch? Isnt it valid to request a keyframe on rid c but not the others?",
+      "range": {
+        "startLine": 1515,
+        "startChar": 32,
+        "endLine": 1515,
+        "endChar": 33
+      },
+      "revId": "a8b3a4a0feca475fed1bf6b020966b43f74306f6",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    }
+  ]
+}
