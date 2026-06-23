@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5468399d_ceda4f18",
+        "filename": "video/video_send_stream_impl.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 669,
+      "author": {
+        "id": 5524
+      },
+      "writtenOn": "2026-06-23T14:46:53Z",
+      "side": 1,
+      "message": "I\u0027m not sure that\u0027s any easier? We have three different paths we can take:\n1. No rids \u003d\u003e all keyframes\n2. Have rids, but no matching rid \u003d\u003e all deltas\n3. Have rids, match found \u003d\u003e mix of delta(s) and keyframe.\n\nI don\u0027t see a pretty way to lazy instantiate those.",
+      "parentUuid": "687f8608_2d204bfc",
+      "range": {
+        "startLine": 669,
+        "startChar": 30,
+        "endLine": 669,
+        "endChar": 41
+      },
+      "revId": "a8b3a4a0feca475fed1bf6b020966b43f74306f6",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4aa7d633_a64357e6",
         "filename": "video/video_send_stream_impl.cc",
         "patchSetId": 1
@@ -37,6 +61,30 @@
       "writtenOn": "2026-06-23T14:30:39Z",
       "side": 1,
       "message": "Move this check first in the function and return early if null.",
+      "range": {
+        "startLine": 685,
+        "startChar": 6,
+        "endLine": 685,
+        "endChar": 27
+      },
+      "revId": "a8b3a4a0feca475fed1bf6b020966b43f74306f6",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "11cd0e29_ab25ceb4",
+        "filename": "video/video_send_stream_impl.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 685,
+      "author": {
+        "id": 5524
+      },
+      "writtenOn": "2026-06-23T14:46:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4aa7d633_a64357e6",
       "range": {
         "startLine": 685,
         "startChar": 6,
@@ -82,6 +130,24 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b946dc07_19ad7842",
+        "filename": "video/video_send_stream_impl_unittest.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 1514,
+      "author": {
+        "id": 5524
+      },
+      "writtenOn": "2026-06-23T14:46:53Z",
+      "side": 1,
+      "message": "Prevents a possible crash.",
+      "parentUuid": "acf6f3fa_f19f2e19",
+      "revId": "a8b3a4a0feca475fed1bf6b020966b43f74306f6",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3575e5b5_fe35da41",
@@ -95,6 +161,30 @@
       "writtenOn": "2026-06-23T14:30:39Z",
       "side": 1,
       "message": "in what sence is this a mismatch? Isnt it valid to request a keyframe on rid c but not the others?",
+      "range": {
+        "startLine": 1515,
+        "startChar": 32,
+        "endLine": 1515,
+        "endChar": 33
+      },
+      "revId": "a8b3a4a0feca475fed1bf6b020966b43f74306f6",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "18d87427_cce9c0fb",
+        "filename": "video/video_send_stream_impl_unittest.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 1515,
+      "author": {
+        "id": 5524
+      },
+      "writtenOn": "2026-06-23T14:46:53Z",
+      "side": 1,
+      "message": "Added a comment, `TestVideoEncoderConfig` creates encoder config with a single simulcast layer - so only \"a\" is valid.",
+      "parentUuid": "3575e5b5_fe35da41",
       "range": {
         "startLine": 1515,
         "startChar": 32,
