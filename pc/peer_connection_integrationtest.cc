@@ -28,6 +28,8 @@
 #include "absl/algorithm/container.h"
 #include "absl/memory/memory.h"
 #include "absl/strings/string_view.h"
+#include "api/audio_codecs/audio_decoder_factory.h"
+#include "api/audio_codecs/audio_encoder_factory.h"
 #include "api/candidate.h"
 #include "api/crypto/crypto_options.h"
 #include "api/data_channel_interface.h"
@@ -4903,12 +4905,16 @@ TEST_P(PeerConnectionIntegrationTest, DtlsPqc) {
       "caller", &options, &config, PeerConnectionDependencies(nullptr),
       /* event_log_factory= */ nullptr,
       /* reset_encoder_factory= */ false,
-      /* reset_decoder_factory= */ false, create_media_engine));
+      /* reset_decoder_factory= */ false, create_media_engine,
+      /* audio_encoder_factory= */ scoped_refptr<AudioEncoderFactory>(),
+      /* audio_decoder_factory= */ scoped_refptr<AudioDecoderFactory>()));
   SetCalleePcWrapperAndReturnCurrent(CreatePeerConnectionWrapper(
       "callee", &options, &config, PeerConnectionDependencies(nullptr),
       /* event_log_factory= */ nullptr,
       /* reset_encoder_factory= */ false,
-      /* reset_decoder_factory= */ false, create_media_engine));
+      /* reset_decoder_factory= */ false, create_media_engine,
+      /* audio_encoder_factory= */ scoped_refptr<AudioEncoderFactory>(),
+      /* audio_decoder_factory= */ scoped_refptr<AudioDecoderFactory>()));
 
   ConnectFakeSignaling();
 
@@ -4940,12 +4946,16 @@ TEST_P(PeerConnectionIntegrationTest, DtlsPqcFieldTrial) {
       "caller", &options, &config, PeerConnectionDependencies(nullptr),
       /* event_log_factory= */ nullptr,
       /* reset_encoder_factory= */ false,
-      /* reset_decoder_factory= */ false, create_media_engine));
+      /* reset_decoder_factory= */ false, create_media_engine,
+      /* audio_encoder_factory= */ scoped_refptr<AudioEncoderFactory>(),
+      /* audio_decoder_factory= */ scoped_refptr<AudioDecoderFactory>()));
   SetCalleePcWrapperAndReturnCurrent(CreatePeerConnectionWrapper(
       "callee", &options, &config, PeerConnectionDependencies(nullptr),
       /* event_log_factory= */ nullptr,
       /* reset_encoder_factory= */ false,
-      /* reset_decoder_factory= */ false, create_media_engine));
+      /* reset_decoder_factory= */ false, create_media_engine,
+      /* audio_encoder_factory= */ scoped_refptr<AudioEncoderFactory>(),
+      /* audio_decoder_factory= */ scoped_refptr<AudioDecoderFactory>()));
 
   ConnectFakeSignaling();
 
@@ -4980,12 +4990,16 @@ TEST_P(PeerConnectionIntegrationTest, PerPeerConnectionHeaderExtensions) {
       "caller", &options, &config, PeerConnectionDependencies(nullptr),
       /* event_log_factory= */ nullptr,
       /* reset_encoder_factory= */ false,
-      /* reset_decoder_factory= */ false, create_media_engine));
+      /* reset_decoder_factory= */ false, create_media_engine,
+      /* audio_encoder_factory= */ scoped_refptr<AudioEncoderFactory>(),
+      /* audio_decoder_factory= */ scoped_refptr<AudioDecoderFactory>()));
   SetCalleePcWrapperAndReturnCurrent(CreatePeerConnectionWrapper(
       "callee", &options, &config, PeerConnectionDependencies(nullptr),
       /* event_log_factory= */ nullptr,
       /* reset_encoder_factory= */ false,
-      /* reset_decoder_factory= */ false, create_media_engine));
+      /* reset_decoder_factory= */ false, create_media_engine,
+      /* audio_encoder_factory= */ scoped_refptr<AudioEncoderFactory>(),
+      /* audio_decoder_factory= */ scoped_refptr<AudioDecoderFactory>()));
 
   const std::string uri =
       "http://www.webrtc.org/experiments/rtp-hdrext/video-frame-tracking-id";

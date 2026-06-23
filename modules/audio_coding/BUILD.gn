@@ -268,6 +268,8 @@ rtc_library("webrtc_opus") {
     ":audio_network_adaptor",
     "../../api:bitrate_allocation",
     "../../api:field_trials_view",
+    "../../api:ref_count",
+    "../../api:sequence_checker",
     "../../api/audio_codecs:audio_codecs_api",
     "../../api/audio_codecs/opus:audio_decoder_opus_config",
     "../../api/audio_codecs/opus:audio_encoder_opus_config",
@@ -285,6 +287,7 @@ rtc_library("webrtc_opus") {
     "../../rtc_base:safe_minmax",
     "../../rtc_base:stringutils",
     "../../rtc_base/synchronization:mutex",
+    "../../rtc_base/system:no_unique_address",
     "../../system_wrappers",
     "../rtp_rtcp:rtp_rtcp_format",
     "//third_party/abseil-cpp/absl/functional:any_invocable",
@@ -297,6 +300,30 @@ rtc_library("webrtc_opus") {
       [ ":webrtc_opus_wrapper" ]
 
   defines = audio_codec_defines
+}
+
+rtc_library("latency_aware_opus_audio_factories") {
+  visibility += [ "*" ]
+  poisonous = [ "audio_codecs" ]
+  sources = [
+    "codecs/opus/latency_aware_audio_decoder_factory.cc",
+    "codecs/opus/latency_aware_audio_decoder_factory.h",
+    "codecs/opus/latency_aware_audio_encoder_factory.cc",
+    "codecs/opus/latency_aware_audio_encoder_factory.h",
+  ]
+  deps = [
+    ":webrtc_opus",
+    "../../api:make_ref_counted",
+    "../../api:scoped_refptr",
+    "../../api/audio_codecs:audio_codecs_api",
+    "../../api/audio_codecs/opus:audio_decoder_opus",
+    "../../api/audio_codecs/opus:audio_decoder_opus_config",
+    "../../api/audio_codecs/opus:audio_encoder_opus",
+    "../../api/audio_codecs/opus:audio_encoder_opus_config",
+    "../../api/environment",
+    "../../rtc_base/system:rtc_export",
+    "//third_party/abseil-cpp/absl/strings",
+  ]
 }
 
 rtc_library("webrtc_multiopus") {
@@ -1356,6 +1383,7 @@ if (rtc_include_tests) {
         "codecs/opus/audio_encoder_opus_unittest.cc",
         "codecs/opus/e2e_latency_header_unittest.cc",
         "codecs/opus/end_to_end_latency_manager_unittest.cc",
+        "codecs/opus/latency_aware_audio_factories_unittest.cc",
         "codecs/opus/opus_bandwidth_unittest.cc",
         "codecs/opus/opus_unittest.cc",
         "codecs/red/audio_encoder_copy_red_unittest.cc",
@@ -1416,6 +1444,7 @@ if (rtc_include_tests) {
         ":audio_network_adaptor",
         ":audio_network_adaptor_config",
         ":g711",
+        ":latency_aware_opus_audio_factories",
         ":legacy_encoded_audio_frame",
         ":mocks",
         ":neteq",

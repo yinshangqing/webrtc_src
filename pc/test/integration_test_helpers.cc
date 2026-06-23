@@ -25,6 +25,8 @@
 #include "absl/memory/memory.h"
 #include "absl/strings/string_view.h"
 #include "api/audio/builtin_audio_processing_builder.h"
+#include "api/audio_codecs/audio_decoder_factory.h"
+#include "api/audio_codecs/audio_encoder_factory.h"
 #include "api/audio_options.h"
 #include "api/candidate.h"
 #include "api/create_modular_peer_connection_factory.h"
@@ -754,7 +756,9 @@ bool PeerConnectionIntegrationWrapper::Init(
     std::unique_ptr<FakeRtcEventLogFactory> event_log_factory,
     bool reset_encoder_factory,
     bool reset_decoder_factory,
-    bool create_media_engine) {
+    bool create_media_engine,
+    scoped_refptr<AudioEncoderFactory> audio_encoder_factory,
+    scoped_refptr<AudioDecoderFactory> audio_decoder_factory) {
   // There's an error in this test code if Init ends up being called twice.
   RTC_DCHECK(!peer_connection_);
   RTC_DCHECK(!peer_connection_factory_);
@@ -790,6 +794,10 @@ bool PeerConnectionIntegrationWrapper::Init(
     // explicitly injecting the factory.
     pc_factory_dependencies.audio_processing_builder =
         std::make_unique<BuiltinAudioProcessingBuilder>();
+    pc_factory_dependencies.audio_encoder_factory =
+        std::move(audio_encoder_factory);
+    pc_factory_dependencies.audio_decoder_factory =
+        std::move(audio_decoder_factory);
     EnableMediaWithDefaults(pc_factory_dependencies);
   }
 
@@ -1244,7 +1252,9 @@ PeerConnectionIntegrationTestBase::CreatePeerConnectionWrapper(
     std::unique_ptr<FakeRtcEventLogFactory> event_log_factory,
     bool reset_encoder_factory,
     bool reset_decoder_factory,
-    bool create_media_engine) {
+    bool create_media_engine,
+    scoped_refptr<AudioEncoderFactory> audio_encoder_factory,
+    scoped_refptr<AudioDecoderFactory> audio_decoder_factory) {
   RTCConfiguration modified_config;
   if (config) {
     modified_config = *config;
@@ -1270,7 +1280,9 @@ PeerConnectionIntegrationTestBase::CreatePeerConnectionWrapper(
   if (!client->Init(options, &modified_config, std::move(dependencies),
                     fss_.get(), network_thread_.get(), worker_thread_.get(),
                     std::move(event_log_factory), reset_encoder_factory,
-                    reset_decoder_factory, create_media_engine)) {
+                    reset_decoder_factory, create_media_engine,
+                    std::move(audio_encoder_factory),
+                    std::move(audio_decoder_factory))) {
     return nullptr;
   }
   return client;

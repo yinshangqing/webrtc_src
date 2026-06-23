@@ -2550,6 +2550,26 @@ if (rtc_include_tests && !build_with_chromium) {
     ]
   }
 
+  rtc_cc_test("latency_aware_integration_test") {
+    sources = [ "latency_aware_integration_test.cc" ]
+    deps = [
+      ":integration_test_helpers",
+      "../api:make_ref_counted",
+      "../api:peer_connection_interface",
+      "../api:rtc_error_matchers",
+      "../api:scoped_refptr",
+      "../api/audio_codecs:builtin_audio_decoder_factory",
+      "../api/audio_codecs:builtin_audio_encoder_factory",
+      "../modules/audio_coding:latency_aware_opus_audio_factories",
+      "../modules/audio_coding:webrtc_opus",
+      "../rtc_base:logging",
+      "../rtc_base/synchronization:mutex",
+      "../system_wrappers",
+      "../test:test_support",
+      "../test:wait_until",
+    ]
+  }
+
   rtc_cc_test("ice_server_parsing_unittest") {
     sources = [ "ice_server_parsing_unittest.cc" ]
     deps = [
@@ -4147,6 +4167,7 @@ if (rtc_include_tests && !build_with_chromium) {
       ":ice_server_parsing_unittest",
       ":jitter_buffer_delay_unittest",
       ":jsep_session_description_unittest",
+      ":latency_aware_integration_test",
       ":legacy_stats_collector_unittest",
       ":local_audio_source_unittest",
       ":media_stream_unittest",
@@ -4285,6 +4306,7 @@ if (rtc_include_tests && !build_with_chromium) {
       "../api:sequence_checker",
       "../api:time_controller",
       "../api/audio:builtin_audio_processing_builder",
+      "../api/audio_codecs:audio_codecs_api",
       "../api/crypto:options",
       "../api/environment",
       "../api/environment:environment_factory",

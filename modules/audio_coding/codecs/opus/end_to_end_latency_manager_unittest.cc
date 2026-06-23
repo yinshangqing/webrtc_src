@@ -17,6 +17,8 @@
 
 #include "api/audio_codecs/opus/audio_decoder_opus_config.h"
 #include "api/audio_codecs/opus/audio_encoder_opus_config.h"
+#include "api/make_ref_counted.h"
+#include "api/scoped_refptr.h"
 #include "api/units/time_delta.h"
 #include "modules/audio_coding/codecs/opus/e2e_latency_header.h"
 #include "system_wrappers/include/clock.h"
@@ -31,14 +33,15 @@ using ::testing::Not;
 class EndToEndLatencyManagerTest : public ::testing::Test {
  protected:
   SimulatedClock clock_{10000};
-  EndToEndLatencyManager manager_{&clock_};
+  scoped_refptr<EndToEndLatencyManager> manager_ =
+      make_ref_counted<EndToEndLatencyManager>(&clock_);
 };
 
 TEST_F(EndToEndLatencyManagerTest, UpdatesEncoderConfig) {
   AudioEncoderOpusConfig config;
   config.e2e_latency_enabled = true;
 
-  manager_.UpdateEncoderConfig(config);
+  manager_->UpdateEncoderConfig(config);
 
   EXPECT_TRUE(config.e2e_latency_enabled);
   EXPECT_TRUE(config.append_latency_metadata);
@@ -48,7 +51,7 @@ TEST_F(EndToEndLatencyManagerTest, UpdatesDecoderConfig) {
   AudioDecoderOpusConfig config;
   config.e2e_latency_enabled = true;
 
-  manager_.UpdateDecoderConfig(config);
+  manager_->UpdateDecoderConfig(config);
 
   EXPECT_TRUE(config.e2e_latency_enabled);
   EXPECT_TRUE(config.on_latency_metadata);
@@ -57,7 +60,7 @@ TEST_F(EndToEndLatencyManagerTest, UpdatesDecoderConfig) {
 TEST_F(EndToEndLatencyManagerTest, AppendsPingWhenIntervalPassed) {
   AudioEncoderOpusConfig config;
   config.e2e_latency_enabled = true;
-  manager_.UpdateEncoderConfig(config);
+  manager_->UpdateEncoderConfig(config);
   ASSERT_TRUE(config.append_latency_metadata);
 
   std::vector<uint8_t> payload = {1, 2, 3};
@@ -88,11 +91,10 @@ TEST_F(EndToEndLatencyManagerTest, AppendsPingWhenIntervalPassed) {
 TEST_F(EndToEndLatencyManagerTest, RespondsWithPong) {
   AudioEncoderOpusConfig enc_config;
   enc_config.e2e_latency_enabled = true;
-  manager_.UpdateEncoderConfig(enc_config);
-
+  manager_->UpdateEncoderConfig(enc_config);
   AudioDecoderOpusConfig dec_config;
   dec_config.e2e_latency_enabled = true;
-  manager_.UpdateDecoderConfig(dec_config);
+  manager_->UpdateDecoderConfig(dec_config);
 
   // 1. Simulate receiving a Ping.
   int64_t ping_send_time = 1000;

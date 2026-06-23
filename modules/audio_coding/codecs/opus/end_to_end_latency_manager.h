@@ -16,15 +16,19 @@
 #include <span>
 #include <vector>
 
+#include "absl/functional/any_invocable.h"
 #include "api/audio_codecs/opus/audio_decoder_opus_config.h"
 #include "api/audio_codecs/opus/audio_encoder_opus_config.h"
+#include "api/ref_count.h"
+#include "api/sequence_checker.h"
 #include "rtc_base/synchronization/mutex.h"
+#include "rtc_base/system/no_unique_address.h"
 #include "rtc_base/thread_annotations.h"
 #include "system_wrappers/include/clock.h"
 
 namespace webrtc {
 
-class EndToEndLatencyManager {
+class EndToEndLatencyManager : public RefCountInterface {
  public:
   explicit EndToEndLatencyManager(Clock* clock);
   ~EndToEndLatencyManager();
@@ -40,10 +44,21 @@ class EndToEndLatencyManager {
   void OnGetMetadata(uint32_t rtp_timestamp, std::vector<uint8_t>& metadata);
   void OnDecoderMetadata(std::span<const uint8_t> payload);
 
+  void SetPingInterval(int64_t ping_interval_ms);
+  void SetRttObserver(absl::AnyInvocable<void(int64_t)> observer);
+
+  std::optional<int64_t> GetLastRttMs() const {
+    MutexLock lock(&mutex_);
+    return last_rtt_ms_;
+  }
+
  private:
   Clock* const clock_;
 
-  Mutex mutex_;
+  RTC_NO_UNIQUE_ADDRESS SequenceChecker decoder_checker_;
+  RTC_NO_UNIQUE_ADDRESS SequenceChecker encoder_checker_;
+
+  mutable Mutex mutex_;
   // Protocol:
   // Receiver echoes Ping timestamp + Receiver Delay.
   // Sender records Ping sent time.
@@ -63,6 +78,9 @@ class EndToEndLatencyManager {
 
   // Last RTT measurement.
   std::optional<int64_t> last_rtt_ms_ RTC_GUARDED_BY(mutex_);
+
+  int64_t ping_interval_ms_ RTC_GUARDED_BY(mutex_) = kPingIntervalMs;
+  absl::AnyInvocable<void(int64_t)> rtt_observer_ RTC_GUARDED_BY(mutex_);
 };
 
 }  // namespace webrtc

@@ -22,4 +22,9 @@ specific_include_rules = {
     "+json/reader.h",
     "+json/value.h",
   ],
+  "latency_aware_integration_test.cc": [
+    "+modules/audio_coding/codecs/opus/end_to_end_latency_manager.h",
+    "+modules/audio_coding/codecs/opus/latency_aware_audio_decoder_factory.h",
+    "+modules/audio_coding/codecs/opus/latency_aware_audio_encoder_factory.h",
+  ],
 }

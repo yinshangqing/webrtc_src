@@ -27,6 +27,9 @@
 
 #include "absl/functional/any_invocable.h"
 #include "absl/strings/string_view.h"
+#include "api/audio_codecs/audio_decoder_factory.h"
+#include "api/audio_codecs/audio_encoder_factory.h"
+#include "api/audio_options.h"
 #include "api/candidate.h"
 #include "api/data_channel_interface.h"
 #include "api/dtls_transport_interface.h"
@@ -543,7 +546,9 @@ class PeerConnectionIntegrationWrapper : public PeerConnectionObserver,
             std::unique_ptr<FakeRtcEventLogFactory> event_log_factory,
             bool reset_encoder_factory,
             bool reset_decoder_factory,
-            bool create_media_engine);
+            bool create_media_engine,
+            scoped_refptr<AudioEncoderFactory> audio_encoder_factory,
+            scoped_refptr<AudioDecoderFactory> audio_decoder_factory);
 
   scoped_refptr<PeerConnectionInterface> CreatePeerConnection(
       const PeerConnectionInterface::RTCConfiguration* config,
@@ -918,9 +923,13 @@ class PeerConnectionIntegrationTestBase : public ::testing::Test {
       const RTCConfiguration* config,
       PeerConnectionDependencies dependencies,
       std::unique_ptr<FakeRtcEventLogFactory> event_log_factory,
-      bool reset_encoder_factory,
-      bool reset_decoder_factory,
-      bool create_media_engine = true);
+      bool reset_encoder_factory = false,
+      bool reset_decoder_factory = false,
+      bool create_media_engine = true,
+      scoped_refptr<AudioEncoderFactory> audio_encoder_factory =
+          scoped_refptr<AudioEncoderFactory>(),
+      scoped_refptr<AudioDecoderFactory> audio_decoder_factory =
+          scoped_refptr<AudioDecoderFactory>());
 
   std::unique_ptr<PeerConnectionIntegrationWrapper>
   CreatePeerConnectionWrapperWithFakeRtcEventLog(
