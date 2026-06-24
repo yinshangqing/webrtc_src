@@ -358,6 +358,8 @@ void RtpTransportControllerSend::OnNetworkRouteChanged(
   }
   const NetworkRoute old_route = kv->second;
   kv->second = network_route;
+  transport_overhead_bytes_per_packet_ = network_route.packet_overhead;
+  transport_feedback_adapter_.SetNetworkRoute(network_route);
 
   // Check if the new/old route is significantly different from the old route.
   // If it is, restart BWE.
@@ -371,8 +373,12 @@ void RtpTransportControllerSend::OnNetworkRouteChanged(
   bool is_controller_supporting_ecn = rfc_8888_feedback_negotiated_ &&
                                       controller_ &&
                                       controller_->SupportsEcnAdaptation();
+  bool overhead_changed =
+      !env_.field_trials().IsDisabled(
+          "WebRTC-IncludeSrtpOverheadInNetworkRoute") &&
+      old_route.packet_overhead != network_route.packet_overhead;
 
-  if (!restart_bwe && !is_controller_supporting_ecn) {
+  if (!restart_bwe && !is_controller_supporting_ecn && !overhead_changed) {
     // Nothing changed - no need to notify the controller.
     return;
   }
@@ -388,8 +394,6 @@ void RtpTransportControllerSend::OnNetworkRouteChanged(
 
   env_.event_log().Log(std::make_unique<RtcEventRouteChange>(
       network_route.connected, network_route.packet_overhead));
-  transport_overhead_bytes_per_packet_ = network_route.packet_overhead;
-  transport_feedback_adapter_.SetNetworkRoute(network_route);
 
   // Reset the congested state.
   is_congested_ = false;

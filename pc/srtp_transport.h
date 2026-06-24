@@ -93,6 +93,7 @@ class SrtpTransport : public RtpTransport {
  protected:
   // If the writable state changed, fire the SignalWritableState.
   void MaybeUpdateWritableState();
+  void MaybeUpdateNetworkRoute();
 
  private:
   void ConnectToRtpTransport();
