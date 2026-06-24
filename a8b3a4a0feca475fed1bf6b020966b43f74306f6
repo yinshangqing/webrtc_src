@@ -48,6 +48,30 @@
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b314fdc_c5e29dd5",
+        "filename": "video/video_send_stream_impl.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 669,
+      "author": {
+        "id": 5524
+      },
+      "writtenOn": "2026-06-24T07:38:54Z",
+      "side": 1,
+      "message": "Keeping as is for now to minimize the change.",
+      "parentUuid": "5468399d_ceda4f18",
+      "range": {
+        "startLine": 669,
+        "startChar": 30,
+        "endLine": 669,
+        "endChar": 41
+      },
+      "revId": "a8b3a4a0feca475fed1bf6b020966b43f74306f6",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4aa7d633_a64357e6",
