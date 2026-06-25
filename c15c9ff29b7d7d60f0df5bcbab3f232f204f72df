@@ -16,6 +16,78 @@
       "message": "Please?",
       "revId": "c15c9ff29b7d7d60f0df5bcbab3f232f204f72df",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3065adff_72d98396",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 21
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-06-25T10:19:01Z",
+      "side": 1,
+      "message": "Adding danil as per just-before-leaving procedure.\n\nWill the additional \"route changed\" calls add any overhead?",
+      "revId": "c15c9ff29b7d7d60f0df5bcbab3f232f204f72df",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f5059f30_1b8d3ea1",
+        "filename": "pc/rtp_transport.cc",
+        "patchSetId": 21
+      },
+      "lineNbr": 118,
+      "author": {
+        "id": 5634
+      },
+      "writtenOn": "2026-06-25T10:19:01Z",
+      "side": 1,
+      "message": "Given that this is done twice, I\u0027d rather have a (non-virtual) function that makes the decision on which function to call.",
+      "fixSuggestions": [
+        {
+          "fixId": "e0c3bd7e_2e32899a",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/rtp_transport.cc",
+              "range": {
+                "startLine": 118,
+                "startChar": 0,
+                "endLine": 123,
+                "endChar": 0
+              },
+              "replacement": "    MaybeSendNetworkRouteChanged(std::optional\u003cNetworkRoute\u003e());\n"
+            },
+            {
+              "path": "pc/rtp_transport.cc",
+              "range": {
+                "startLine": 152,
+                "startChar": 0,
+                "endLine": 157,
+                "endChar": 0
+              },
+              "replacement": "    MaybeSendNetworkRouteChanged(new_packet_transport-\u003enetwork_route());\n"
+            },
+            {
+              "path": "pc/rtp_transport.cc",
+              "range": {
+                "startLine": 1,
+                "startChar": 0,
+                "endLine": 1,
+                "endChar": 0
+              },
+              "replacement": "void RtpTransport::MaybeSendNetworkRouteChanged(\n    std::optional\u003cNetworkRoute\u003e network_route) {\n  if (update_network_route_on_srtp_activation_) {\n    OnNetworkRouteChanged(network_route);\n  } else {\n    SendNetworkRouteChanged(network_route);\n  }\n}\n\n"
+            }
+          ]
+        }
+      ],
+      "revId": "c15c9ff29b7d7d60f0df5bcbab3f232f204f72df",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
