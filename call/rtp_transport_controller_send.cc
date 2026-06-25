@@ -65,7 +65,6 @@
 namespace webrtc {
 namespace {
 const int64_t kRetransmitWindowSizeMs = 500;
-const size_t kMaxOverheadBytes = 500;
 
 constexpr TimeDelta kPacerQueueUpdateInterval = TimeDelta::Millis(25);
 
@@ -304,6 +303,10 @@ void RtpTransportControllerSend::RegisterTargetTransferRateObserver(
   RTC_DCHECK(observer_ == nullptr);
   observer_ = observer;
   observer_->OnStartRateUpdate(*initial_config_.constraints.starting_rate);
+  if (transport_overhead_bytes_per_packet_ > 0) {
+    observer_->OnTransportOverheadChanged(
+        DataSize::Bytes(transport_overhead_bytes_per_packet_));
+  }
   MaybeCreateControllers();
 }
 
@@ -336,6 +339,17 @@ void RtpTransportControllerSend::OnNetworkRouteChanged(
     return;
   }
 
+  if (transport_overhead_bytes_per_packet_ !=
+      static_cast<size_t>(network_route.packet_overhead)) {
+    transport_overhead_bytes_per_packet_ = network_route.packet_overhead;
+    pacer_.SetTransportOverhead(
+        DataSize::Bytes(transport_overhead_bytes_per_packet_));
+    if (observer_) {
+      observer_->OnTransportOverheadChanged(
+          DataSize::Bytes(transport_overhead_bytes_per_packet_));
+    }
+  }
+
   // Check whether the network route has changed on each transport.
   auto result = network_routes_.insert(
       // Explicit conversion of transport_name to std::string here is necessary
@@ -352,7 +366,6 @@ void RtpTransportControllerSend::OnNetworkRouteChanged(
     }
   }
   if (inserted) {
-    transport_overhead_bytes_per_packet_ = network_route.packet_overhead;
     // No need to reset BWE if this is the first time the network connects.
     return;
   }
@@ -388,7 +401,6 @@ void RtpTransportControllerSend::OnNetworkRouteChanged(
 
   env_.event_log().Log(std::make_unique<RtcEventRouteChange>(
       network_route.connected, network_route.packet_overhead));
-  transport_overhead_bytes_per_packet_ = network_route.packet_overhead;
   transport_feedback_adapter_.SetNetworkRoute(network_route);
 
   // Reset the congested state.
@@ -545,25 +557,6 @@ void RtpTransportControllerSend::SetClientBitratePreferences(
     RTC_LOG(LS_VERBOSE)
         << "WebRTC.RtpTransportControllerSend.SetClientBitratePreferences: "
            "nothing to update";
-  }
-}
-
-void RtpTransportControllerSend::OnTransportOverheadChanged(
-    size_t transport_overhead_bytes_per_packet) {
-  RTC_DCHECK_RUN_ON(worker_thread_);
-  if (transport_overhead_bytes_per_packet >= kMaxOverheadBytes) {
-    RTC_LOG(LS_ERROR) << "Transport overhead exceeds " << kMaxOverheadBytes;
-    return;
-  }
-
-  pacer_.SetTransportOverhead(
-      DataSize::Bytes(transport_overhead_bytes_per_packet));
-
-  // TODO(holmer): Call AudioRtpSenders when they have been moved to
-  // RtpTransportControllerSend.
-  for (auto& rtp_video_sender : video_rtp_senders_) {
-    rtp_video_sender->OnTransportOverheadChanged(
-        transport_overhead_bytes_per_packet);
   }
 }
 

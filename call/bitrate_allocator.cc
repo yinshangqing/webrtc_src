@@ -501,49 +501,18 @@ void BitrateAllocator::OnNetworkEstimateChanged(TargetTransferRate msg) {
     last_bwe_log_time_ = now;
   }
 
-  auto allocation = AllocateBitrates(allocatable_tracks_, last_target_bps_,
-                                     upper_elastic_rate_limit_);
+  ReallocateAndNotifyObservers(msg.cwnd_reduce_ratio);
+}
 
-  for (auto& track : allocatable_tracks_) {
-    uint32_t allocated_bitrate = allocation[track.observer];
-    BitrateAllocationUpdate update;
-    update.target_bitrate = DataRate::BitsPerSec(allocated_bitrate);
-    update.packet_loss_ratio = last_fraction_loss_ / 256.0;
-    update.round_trip_time = TimeDelta::Millis(last_rtt_);
-    update.bwe_period = TimeDelta::Millis(last_bwe_period_ms_);
-    update.cwnd_reduce_ratio = msg.cwnd_reduce_ratio;
-    uint32_t protection_bitrate = track.observer->OnBitrateUpdated(update);
-
-    if (allocated_bitrate == 0 && track.allocated_bitrate_bps > 0) {
-      if (last_target_bps_ > 0)
-        ++num_pause_events_;
-      // The protection bitrate is an estimate based on the ratio between media
-      // and protection used before this observer was muted.
-      uint32_t predicted_protection_bps =
-          (1.0 - track.media_ratio) * track.config.min_bitrate_bps;
-      RTC_LOG(LS_INFO) << "Pausing observer " << track.observer
-                       << " with configured min bitrate "
-                       << track.config.min_bitrate_bps
-                       << " and current estimate of " << last_target_bps_
-                       << " and protection bitrate "
-                       << predicted_protection_bps;
-    } else if (allocated_bitrate > 0 && track.allocated_bitrate_bps == 0) {
-      if (last_target_bps_ > 0)
-        ++num_pause_events_;
-      RTC_LOG(LS_INFO) << "Resuming observer " << track.observer
-                       << ", configured min bitrate "
-                       << track.config.min_bitrate_bps
-                       << ", current allocation " << allocated_bitrate
-                       << " and protection bitrate " << protection_bitrate;
-    }
-
-    // Only update the media ratio if the observer got an allocation.
-    if (allocated_bitrate > 0)
-      track.media_ratio = MediaRatio(allocated_bitrate, protection_bitrate);
-    track.allocated_bitrate_bps = allocated_bitrate;
-    track.last_used_bitrate = track.observer->GetUsedRate();
+void BitrateAllocator::OnTransportOverheadChanged(DataSize transport_overhead) {
+  RTC_DCHECK_RUN_ON(&sequenced_checker_);
+  if (transport_overhead_ == transport_overhead)
+    return;
+  bool overhead_increased = transport_overhead > transport_overhead_;
+  transport_overhead_ = transport_overhead;
+  if (overhead_increased || last_target_bps_ == 0) {
+    ReallocateAndNotifyObservers();
   }
-  UpdateAllocationLimits();
 }
 
 void BitrateAllocator::AddObserver(BitrateAllocatorObserver* observer,
@@ -561,37 +530,7 @@ void BitrateAllocator::AddObserver(BitrateAllocatorObserver* observer,
     allocatable_tracks_.push_back(AllocatableTrack(observer, config));
   }
 
-  if (last_target_bps_ > 0) {
-    // Calculate a new allocation and update all observers.
-
-    auto allocation = AllocateBitrates(allocatable_tracks_, last_target_bps_,
-                                       upper_elastic_rate_limit_);
-    for (auto& track : allocatable_tracks_) {
-      uint32_t allocated_bitrate = allocation[track.observer];
-      BitrateAllocationUpdate update;
-      update.target_bitrate = DataRate::BitsPerSec(allocated_bitrate);
-      update.packet_loss_ratio = last_fraction_loss_ / 256.0;
-      update.round_trip_time = TimeDelta::Millis(last_rtt_);
-      update.bwe_period = TimeDelta::Millis(last_bwe_period_ms_);
-      uint32_t protection_bitrate = track.observer->OnBitrateUpdated(update);
-      track.allocated_bitrate_bps = allocated_bitrate;
-      track.last_used_bitrate = track.observer->GetUsedRate();
-      if (allocated_bitrate > 0)
-        track.media_ratio = MediaRatio(allocated_bitrate, protection_bitrate);
-    }
-  } else {
-    // Currently, an encoder is not allowed to produce frames.
-    // But we still have to return the initial config bitrate + let the
-    // observer know that it can not produce frames.
-
-    BitrateAllocationUpdate update;
-    update.target_bitrate = DataRate::Zero();
-    update.packet_loss_ratio = last_fraction_loss_ / 256.0;
-    update.round_trip_time = TimeDelta::Millis(last_rtt_);
-    update.bwe_period = TimeDelta::Millis(last_bwe_period_ms_);
-    observer->OnBitrateUpdated(update);
-  }
-  UpdateAllocationLimits();
+  ReallocateAndNotifyObservers();
 }
 
 bool BitrateAllocator::RecomputeAllocationIfNeeded() {
@@ -637,28 +576,74 @@ bool BitrateAllocator::RecomputeAllocationIfNeeded() {
     return false;
 
   if (need_recompute && last_target_bps_ > 0) {
-    // Calculate a new allocation and update all observers.
-    auto allocation = AllocateBitrates(allocatable_tracks_, last_target_bps_,
-                                       upper_elastic_rate_limit_);
+    ReallocateAndNotifyObservers();
+  }
+  return true;
+}
+
+void BitrateAllocator::ReallocateAndNotifyObservers(double cwnd_reduce_ratio) {
+  RTC_DCHECK_RUN_ON(&sequenced_checker_);
+  if (allocatable_tracks_.empty())
+    return;
+  if (last_target_bps_ == 0) {
     for (auto& track : allocatable_tracks_) {
-      DataRate allocated_bitrate =
-          DataRate::BitsPerSec(allocation[track.observer]);
       BitrateAllocationUpdate update;
-      update.target_bitrate = allocated_bitrate;
+      update.target_bitrate = DataRate::Zero();
       update.packet_loss_ratio = last_fraction_loss_ / 256.0;
       update.round_trip_time = TimeDelta::Millis(last_rtt_);
       update.bwe_period = TimeDelta::Millis(last_bwe_period_ms_);
-      DataRate protection_bitrate =
-          DataRate::BitsPerSec(track.observer->OnBitrateUpdated(update));
-      track.allocated_bitrate_bps = allocated_bitrate.bps();
-      track.last_used_bitrate = track.observer->GetUsedRate();
-      if (allocated_bitrate.bps() > 0)
-        track.media_ratio =
-            MediaRatio(allocated_bitrate.bps(), protection_bitrate.bps());
+      update.cwnd_reduce_ratio = cwnd_reduce_ratio;
+      update.packet_overhead = transport_overhead_;
+      track.observer->OnBitrateUpdated(update);
     }
     UpdateAllocationLimits();
+    return;
   }
-  return true;
+
+  auto allocation = AllocateBitrates(allocatable_tracks_, last_target_bps_,
+                                     upper_elastic_rate_limit_);
+
+  for (auto& track : allocatable_tracks_) {
+    uint32_t allocated_bitrate = allocation[track.observer];
+    BitrateAllocationUpdate update;
+    update.target_bitrate = DataRate::BitsPerSec(allocated_bitrate);
+    update.packet_loss_ratio = last_fraction_loss_ / 256.0;
+    update.round_trip_time = TimeDelta::Millis(last_rtt_);
+    update.bwe_period = TimeDelta::Millis(last_bwe_period_ms_);
+    update.cwnd_reduce_ratio = cwnd_reduce_ratio;
+    update.packet_overhead = transport_overhead_;
+    uint32_t protection_bitrate = track.observer->OnBitrateUpdated(update);
+
+    if (allocated_bitrate == 0 && track.allocated_bitrate_bps > 0) {
+      if (last_target_bps_ > 0)
+        ++num_pause_events_;
+      // The protection bitrate is an estimate based on the ratio between media
+      // and protection used before this observer was muted.
+      uint32_t predicted_protection_bps =
+          (1.0 - track.media_ratio) * track.config.min_bitrate_bps;
+      RTC_LOG(LS_INFO) << "Pausing observer " << track.observer
+                       << " with configured min bitrate "
+                       << track.config.min_bitrate_bps
+                       << " and current estimate of " << last_target_bps_
+                       << " and protection bitrate "
+                       << predicted_protection_bps;
+    } else if (allocated_bitrate > 0 && track.allocated_bitrate_bps == 0) {
+      if (last_target_bps_ > 0)
+        ++num_pause_events_;
+      RTC_LOG(LS_INFO) << "Resuming observer " << track.observer
+                       << ", configured min bitrate "
+                       << track.config.min_bitrate_bps
+                       << ", current allocation " << allocated_bitrate
+                       << " and protection bitrate " << protection_bitrate;
+    }
+
+    // Only update the media ratio if the observer got an allocation.
+    if (allocated_bitrate > 0)
+      track.media_ratio = MediaRatio(allocated_bitrate, protection_bitrate);
+    track.allocated_bitrate_bps = allocated_bitrate;
+    track.last_used_bitrate = track.observer->GetUsedRate();
+  }
+  UpdateAllocationLimits();
 }
 
 void BitrateAllocator::UpdateAllocationLimits() {
