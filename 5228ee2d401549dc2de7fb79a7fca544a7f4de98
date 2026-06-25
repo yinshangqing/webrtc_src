@@ -33,6 +33,41 @@
       "message": "Thanks for spotting this!\n\nHowever, I don\u0027t think this fix is a fix for the issue described in the bug line. What happened to make you spot it?\n\nThis is a timing issue, probably introduced by the CL that introduced bundle groups to the fake payload type suggester. The fake has a separate bundle introducer; the real thing (sdp_) has a bundle mapping managed by the transport controller.\n\nThe transport controller supports rollback; the fake doesn\u0027t.\n\nThe correct fix is to ensure that these two are setting bundle groups in exactly the same sequence, and support rollback at the right time; introducing the \"proposed_bundle_groups_\" internal variable seems like the wrong approach.\nRollback state is supported in several other places in the code, usually by saving the old state on setting a possibly-temporary state and restoring it on rollback (we expect the non-rollback case to be the normal case, so want to optimize that path).",
       "revId": "5228ee2d401549dc2de7fb79a7fca544a7f4de98",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "22b38ae9_f1a15aed",
+        "filename": "pc/sdp_payload_type_suggester.cc",
+        "patchSetId": 2
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 5508
+      },
+      "writtenOn": "2026-06-25T07:27:51Z",
+      "side": 1,
+      "message": "this isn\u0027t necessary here since there aren\u0027t calls to other webrtc code that might possibly block.",
+      "fixSuggestions": [
+        {
+          "fixId": "9d807f59_28d373fb",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "pc/sdp_payload_type_suggester.cc",
+              "range": {
+                "startLine": 127,
+                "startChar": 0,
+                "endLine": 128,
+                "endChar": 0
+              },
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "revId": "5228ee2d401549dc2de7fb79a7fca544a7f4de98",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
