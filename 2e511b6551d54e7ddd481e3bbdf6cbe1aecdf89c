@@ -16,6 +16,24 @@
       "message": "This removal (here and above) will presumably leave the transport overhead at zero until SRTP activates. Is this the correct number to use while we wait for SRTP activation?",
       "revId": "2e511b6551d54e7ddd481e3bbdf6cbe1aecdf89c",
       "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "156fe5b2_00ca9a7d",
+        "filename": "call/rtp_transport_controller_send.cc",
+        "patchSetId": 21
+      },
+      "lineNbr": 391,
+      "author": {
+        "id": 5578
+      },
+      "writtenOn": "2026-06-25T14:05:41Z",
+      "side": 0,
+      "message": "no, it is just moved to line 339.",
+      "parentUuid": "eb184a6b_73e29287",
+      "revId": "2e511b6551d54e7ddd481e3bbdf6cbe1aecdf89c",
+      "serverId": "58829da1-049c-39fb-b951-ebdcd0984767"
     }
   ]
 }
