@@ -1,0 +1,28 @@
+# Copyright 2026 The WebRTC project authors. All Rights Reserved.
+#
+# Use of this source code is governed by a BSD-style license
+# that can be found in the LICENSE file in the root of the source
+# tree. An additional intellectual property rights grant can be found
+# in the file PATENTS.  All contributing project authors may
+# be found in the AUTHORS file in the root of the source tree.
+
+import("../../webrtc.gni")
+
+group("sframe") {
+  deps = [ ":sframe_decrypt_error_reporter" ]
+}
+
+rtc_library("sframe_decrypt_error_reporter") {
+  visibility = [ "*" ]
+  sources = [
+    "sframe_decrypt_error_reporter.cc",
+    "sframe_decrypt_error_reporter.h",
+  ]
+  deps = [
+    "../../api:frame_transformer_interface",
+    "../../api:make_ref_counted",
+    "../../api:ref_count",
+    "../../api:scoped_refptr",
+    "../../api:sframe_decryptor_interface",
+  ]
+}
